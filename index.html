@@ -1,48 +1,171 @@
-
 <!doctype html>
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="theme-color" content="#0a1220" />
-    <meta name="robots" content="index, follow" />
-    <meta name="author" content="FieldProof" />
+    <meta name="color-scheme" content="dark" />
+    <meta name="format-detection" content="telephone=no" />
+    <meta name="referrer" content="strict-origin-when-cross-origin" />
 
-    <title>FieldProof — Field Work Verification &amp; GPS Attendance</title>
-
+    <!-- Primary SEO -->
+    <title>FieldProof | GPS Attendance &amp; Field Work Verification App</title>
     <meta
       name="description"
-      content="FieldProof verifies field attendance with GPS check-ins and photo proof, helping managers assign work and approve completed field visits."
+      content="FieldProof verifies field attendance with GPS check-ins and photo proof. Assign tasks, approve visits and generate payslips for your field team."
+    />
+    <meta
+      name="keywords"
+      content="field workforce management, GPS attendance app, field attendance verification, photo proof of work, field staff tracking, proof of visit, field task management, field team management software, geofenced check-in, field worker payroll, attendance verification Pakistan, FieldProof"
+    />
+    <meta name="author" content="FieldProof" />
+    <meta name="application-name" content="FieldProof" />
+    <meta
+      name="robots"
+      content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1"
+    />
+    <meta
+      name="googlebot"
+      content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1"
     />
 
     <link rel="canonical" href="https://feildproof.vercel.app/" />
-    <link rel="icon" type="image/png" href="/feildProofLogo.png" />
+    <link rel="alternate" hreflang="en" href="https://feildproof.vercel.app/" />
+    <link rel="alternate" hreflang="x-default" href="https://feildproof.vercel.app/" />
+
+    <!-- Icons -->
+    <link rel="icon" type="image/png" href="/favicon.png" />
     <link rel="apple-touch-icon" href="/feildProofLogo.png" />
+
+    <!-- Mobile web app -->
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="FieldProof" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
 
     <!-- Open Graph -->
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="FieldProof" />
-    <meta property="og:title" content="FieldProof — Field Work Verification &amp; GPS Attendance" />
-    <meta property="og:description" content="Verify field attendance with GPS check-ins and photo proof. Assign tasks and approve completed visits with FieldProof." />
+    <meta property="og:title" content="FieldProof | GPS Attendance &amp; Field Work Verification App" />
+    <meta
+      property="og:description"
+      content="Verify field attendance with GPS check-ins and photo proof. Assign tasks, approve completed visits and generate payslips with FieldProof."
+    />
     <meta property="og:url" content="https://feildproof.vercel.app/" />
     <meta property="og:image" content="https://feildproof.vercel.app/og-image.png" />
     <meta property="og:image:secure_url" content="https://feildproof.vercel.app/og-image.png" />
     <meta property="og:image:type" content="image/png" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
-    <meta property="og:image:alt" content="FieldProof field workforce GPS attendance and photo proof" />
+    <meta property="og:image:alt" content="FieldProof: GPS attendance and photo proof for field teams" />
     <meta property="og:locale" content="en_PK" />
 
     <!-- Twitter / X -->
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="FieldProof — Field Work Verification &amp; GPS Attendance" />
-    <meta name="twitter:description" content="Verify field attendance with GPS check-ins and photo proof, then approve work in one place." />
+    <meta name="twitter:title" content="FieldProof | GPS Attendance &amp; Field Work Verification App" />
+    <meta
+      name="twitter:description"
+      content="GPS check-ins and photo proof for field teams. Assign tasks, approve visits and generate payslips in one place."
+    />
     <meta name="twitter:image" content="https://feildproof.vercel.app/og-image.png" />
-    <meta name="twitter:image:alt" content="FieldProof field workforce GPS attendance and photo proof" />
+    <meta name="twitter:image:alt" content="FieldProof: GPS attendance and photo proof for field teams" />
+
+    <!-- Structured data (JSON-LD) -->
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "Organization",
+            "@id": "https://feildproof.vercel.app/#organization",
+            "name": "FieldProof",
+            "url": "https://feildproof.vercel.app/",
+            "logo": {
+              "@type": "ImageObject",
+              "url": "https://feildproof.vercel.app/feildProofLogo.png"
+            }
+          },
+          {
+            "@type": "WebSite",
+            "@id": "https://feildproof.vercel.app/#website",
+            "url": "https://feildproof.vercel.app/",
+            "name": "FieldProof",
+            "description": "GPS attendance and field work verification for field teams.",
+            "inLanguage": "en",
+            "publisher": { "@id": "https://feildproof.vercel.app/#organization" }
+          },
+          {
+            "@type": "SoftwareApplication",
+            "@id": "https://feildproof.vercel.app/#app",
+            "name": "FieldProof",
+            "url": "https://feildproof.vercel.app/",
+            "applicationCategory": "BusinessApplication",
+            "operatingSystem": "Web",
+            "description": "FieldProof verifies field attendance with GPS check-ins and photo proof. Managers assign tasks, review submitted work and approve it, and workers receive payslips for approved tasks.",
+            "featureList": [
+              "GPS check-ins for field attendance",
+              "Photo proof of completed work",
+              "Task assignment for field workers",
+              "Manager review and approval",
+              "Payslips for approved tasks",
+              "Real-time notifications",
+              "Team invitations and chat"
+            ],
+            "offers": {
+              "@type": "Offer",
+              "price": "0",
+              "priceCurrency": "PKR",
+              "description": "Free plan available"
+            },
+            "publisher": { "@id": "https://feildproof.vercel.app/#organization" }
+          }
+        ]
+      }
+    </script>
   </head>
 
   <body>
     <div id="root"></div>
+
+    <!-- Crawlable fallback for bots and users without JavaScript -->
+    <noscript>
+      <main
+        style="
+          min-height: 100vh;
+          padding: 48px 20px;
+          background: #0a1220;
+          color: #e2e8f0;
+          font-family: system-ui, -apple-system, 'Segoe UI', sans-serif;
+          line-height: 1.6;
+        "
+      >
+        <div style="max-width: 720px; margin: 0 auto">
+          <h1 style="font-size: 28px; margin: 0 0 12px">
+            FieldProof: GPS attendance and field work verification
+          </h1>
+          <p style="margin: 0 0 24px; color: #94a3b8">
+            FieldProof helps teams verify field attendance with GPS check-ins and photo proof.
+            Managers assign tasks, review submitted work and approve completed visits, and
+            workers get payslips for approved tasks.
+          </p>
+
+          <h2 style="font-size: 20px; margin: 0 0 8px">What you can do with FieldProof</h2>
+          <ul style="margin: 0 0 24px; padding-left: 20px; color: #cbd5e1">
+            <li>Verify attendance with GPS check-ins</li>
+            <li>Collect photo proof of completed work</li>
+            <li>Assign tasks to field workers</li>
+            <li>Review and approve submitted work</li>
+            <li>Generate payslips for approved tasks</li>
+            <li>Get real-time notifications and chat with your team</li>
+          </ul>
+
+          <p style="color: #94a3b8">
+            FieldProof needs JavaScript to run. Please enable JavaScript in your browser to use
+            the app.
+          </p>
+        </div>
+      </main>
+    </noscript>
 
     <script type="module" src="/src/main.jsx"></script>
   </body>
