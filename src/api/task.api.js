@@ -10,7 +10,11 @@ const api = axios.create({
 });
 
 export const createTask = async (taskData) => {
-    const response = await api.post("/create", taskData);
+    const response = await api.post("/create", taskData,{
+        headers: {
+            "Content-Type": "multipart/form-data",
+        },
+    });
     return response.data;
 }
 

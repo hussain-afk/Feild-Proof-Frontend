@@ -3,6 +3,7 @@ import {
   useState,
   useMemo,
   useCallback,
+  useRef,
   useDeferredValue,
   memo,
 } from "react";
@@ -94,8 +95,7 @@ const hasCoordinates = (loc) =>
 
 const isManager = (user) => user?.role?.toLowerCase() === "manager";
 
-const normalizeStatus = (status) =>
-  String(status || "pending").toLowerCase();
+const normalizeStatus = (status) => String(status || "pending").toLowerCase();
 
 const formatDateTime = (value) =>
   value
@@ -123,6 +123,30 @@ function Home() {
   const [statusFilter, setStatusFilter] = useState("all");
   const [taskSearch, setTaskSearch] = useState("");
 
+  const [taskImages, setTaskImages] = useState([]);
+
+  const imageInputRef = useRef(null);
+
+  const openImagePicker = () => {
+    imageInputRef.current?.click();
+  };
+
+  const onImagesSelected = (e) => {
+    const files = Array.from(e.target.files || []);
+    if (files.length === 0) return;
+
+    // sirf images
+    const onlyImages = files.filter((f) => f.type.startsWith("image/"));
+    setTaskImages((prev) => [...prev, ...onlyImages]);
+
+    // same file dubara select ho sake
+    e.target.value = "";
+  };
+
+  const removeTaskImage = (index) => {
+    setTaskImages((prev) => prev.filter((_, i) => i !== index));
+  };
+
   const {
     myWorkers = [],
     allTasks = [],
@@ -133,7 +157,6 @@ function Home() {
 
   const { handleCreateTask } = useTasks();
 
-  /* ---------- Statistics ---------- */
   const counts = useMemo(() => {
     const c = {
       all: allTasks.length,
@@ -157,13 +180,11 @@ function Home() {
       ? `${Math.round(((n || 0) / counts.all) * 100)}% of all tasks`
       : "No tasks yet";
 
-  /* ---------- Task list filtering ---------- */
   const visibleTasks = useMemo(() => {
     const text = taskSearch.trim().toLowerCase();
     return allTasks.filter((t) => {
       const matchStatus =
-        statusFilter === "all" ||
-        normalizeStatus(t.status) === statusFilter;
+        statusFilter === "all" || normalizeStatus(t.status) === statusFilter;
       const matchText =
         !text ||
         `${t.title || ""} ${t.siteLocation?.name || ""}`
@@ -173,12 +194,12 @@ function Home() {
     });
   }, [allTasks, statusFilter, taskSearch]);
 
-  /* ---------- Form helpers ---------- */
   const resetForm = () => {
     setFormData(emptyForm);
     setWorkerSearch("");
     setFormError("");
     setAddLocation(true);
+    setTaskImages([]);
   };
 
   const closeCreateModal = () => {
@@ -193,7 +214,6 @@ function Home() {
     }));
   };
 
-  /* ---------- Worker selection ---------- */
   const deferredSearch = useDeferredValue(workerSearch);
 
   const filteredUsers = useMemo(() => {
@@ -236,7 +256,6 @@ function Home() {
   const clearSelection = () =>
     setFormData((prev) => ({ ...prev, assignedWorker: [] }));
 
-  /* ---------- Create task ---------- */
   const handleSubmit = async (e) => {
     e.preventDefault();
 
@@ -250,14 +269,50 @@ function Home() {
       return;
     }
 
-    const taskWithoutLocation = { ...formData };
-    delete taskWithoutLocation.siteLocation;
-    const payload = addLocation ? formData : taskWithoutLocation;
-
     setFormError("");
     setIsSubmitting(true);
+
     try {
-      await handleCreateTask(payload);
+      // images hain to FormData, warna normal object
+      if (taskImages.length > 0) {
+        const data = new FormData();
+
+        data.append("title", formData.title);
+        data.append("description", formData.description || "");
+        data.append("dueDate", formData.dueDate);
+
+        formData.assignedWorker.forEach((id) => {
+          data.append("assignedWorker", id);
+        });
+
+        if (addLocation) {
+          data.append("siteLocation[name]", formData.siteLocation.name || "");
+          data.append(
+            "siteLocation[latitude]",
+            String(formData.siteLocation.latitude ?? "")
+          );
+          data.append(
+            "siteLocation[longitude]",
+            String(formData.siteLocation.longitude ?? "")
+          );
+          data.append(
+            "siteLocation[radiusInMeters]",
+            String(formData.siteLocation.radiusInMeters ?? 100)
+          );
+        }
+
+        taskImages.forEach((file) => {
+          data.append("images", file);
+        });
+
+        await handleCreateTask(data);
+      } else {
+        const taskWithoutLocation = { ...formData };
+        delete taskWithoutLocation.siteLocation;
+        const payload = addLocation ? formData : taskWithoutLocation;
+        await handleCreateTask(payload);
+      }
+
       closeCreateModal();
     } catch (error) {
       console.error("Create task error:", error);
@@ -269,7 +324,6 @@ function Home() {
     }
   };
 
-  /* ---------- Task details: workers ---------- */
   const getWorkers = (task) => {
     const list = Array.isArray(task.assignedWorker)
       ? task.assignedWorker
@@ -308,22 +362,17 @@ function Home() {
     <>
       <div className="min-h-full text-slate-100">
         <div className="mx-auto max-w-7xl p-4 sm:p-6 lg:p-8">
-          {/* ================= HEADER ================= */}
           <header className="mb-8 flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
-            {/* Header Content */}
             <div className="min-w-0">
               <p className="text-sm font-medium text-slate-500">{today}</p>
-
               <h1 className="mt-1 text-2xl font-semibold tracking-tight text-white sm:text-3xl">
                 Field operations
               </h1>
-
               <p className="mt-1.5 max-w-xl text-sm leading-relaxed text-slate-400">
                 Create tasks, assign workers and track work at each site.
               </p>
             </div>
 
-            {/* Header Actions */}
             <div className="flex w-full items-center gap-3 sm:w-auto sm:shrink-0">
               <button
                 type="button"
@@ -333,14 +382,11 @@ function Home() {
                 <Plus className="h-4 w-4" />
                 Create task
               </button>
-
-              {/* <div className="shrink-0">
-                <NotificationDropdown />
-              </div> */}
             </div>
           </header>
+
           <PlanBanner />
-          {/* ================= STATS ================= */}
+
           <section
             aria-label="Task summary"
             className="mb-8 grid grid-cols-3 gap-3 sm:gap-4 lg:grid-cols-6"
@@ -389,7 +435,6 @@ function Home() {
             />
           </section>
 
-          {/* ================= TASK LIST ================= */}
           <section aria-label="Tasks">
             <div className="mb-4 flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
               <div>
@@ -428,15 +473,15 @@ function Home() {
                         aria-selected={active}
                         onClick={() => setStatusFilter(f.key)}
                         className={`flex shrink-0 items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-medium transition ${active
-                          ? "bg-slate-800 text-white"
-                          : "text-slate-400 hover:text-slate-200"
+                            ? "bg-slate-800 text-white"
+                            : "text-slate-400 hover:text-slate-200"
                           }`}
                       >
                         {f.label}
                         <span
                           className={`rounded px-1.5 text-[10px] ${active
-                            ? "bg-slate-700 text-slate-200"
-                            : "text-slate-500"
+                              ? "bg-slate-700 text-slate-200"
+                              : "text-slate-500"
                             }`}
                         >
                           {f.key === "all" ? counts.all : counts[f.key] || 0}
@@ -695,6 +740,52 @@ function Home() {
             )}
           </Panel>
 
+          {/* ---- Add images (UI only) ---- */}
+          {/* ---- Add images ---- */}
+          <input
+            ref={imageInputRef}
+            type="file"
+            accept="image/*"
+            multiple
+            className="hidden"
+            onChange={onImagesSelected}
+          />
+
+          <button
+            type="button"
+            onClick={openImagePicker}
+            className="flex h-10 w-full items-center justify-center gap-2 rounded-lg border border-dashed border-slate-700 bg-[#0b1220] text-sm font-medium text-slate-300 transition hover:border-sky-500/40 hover:bg-sky-500/5 hover:text-sky-300"
+          >
+            <Plus className="h-4 w-4" />
+            Add images
+            {taskImages.length > 0 && (
+              <span className="rounded-full bg-sky-500/15 px-2 py-0.5 text-[11px] text-sky-400">
+                {taskImages.length}
+              </span>
+            )}
+          </button>
+
+          {taskImages.length > 0 && (
+            <ul className="space-y-1.5 rounded-lg border border-slate-800 bg-[#0b1220] p-2">
+              {taskImages.map((file, index) => (
+                <li
+                  key={`${file.name}-${index}`}
+                  className="flex items-center justify-between gap-2 rounded-md px-2 py-1.5 text-xs text-slate-300"
+                >
+                  <span className="truncate">{file.name}</span>
+                  <button
+                    type="button"
+                    onClick={() => removeTaskImage(index)}
+                    className="shrink-0 text-slate-500 transition hover:text-rose-400"
+                    aria-label="Remove image"
+                  >
+                    <X className="h-3.5 w-3.5" />
+                  </button>
+                </li>
+              ))}
+            </ul>
+          )}
+
           {formError && (
             <div
               role="alert"
@@ -763,6 +854,54 @@ function Home() {
                   "No description provided for this task."}
               </p>
             </div>
+
+            {/* Task images */}
+            {(() => {
+              const imgs = Array.isArray(selectedTask.images)
+                ? selectedTask.images
+                : Array.isArray(selectedTask.taskImages)
+                  ? selectedTask.taskImages
+                  : Array.isArray(selectedTask.photos)
+                    ? selectedTask.photos
+                    : [];
+
+              if (imgs.length === 0) return null;
+
+              return (
+                <div className="rounded-lg border border-slate-800 bg-[#0b1220] p-3">
+                  <p className="mb-2 text-xs text-slate-500">
+                    Task images ({imgs.length})
+                  </p>
+                  <div className="grid grid-cols-3 gap-2 sm:grid-cols-4">
+                    {imgs.map((img, index) => {
+                      const src =
+                        typeof img === "string"
+                          ? img
+                          : img?.url || img?.secure_url || img?.path || "";
+
+                      if (!src) return null;
+
+                      return (
+                        <a
+                          key={src + index}
+                          href={src}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="group relative aspect-square overflow-hidden rounded-lg border border-slate-800 bg-[#111827]"
+                        >
+                          <img
+                            src={src}
+                            alt={`Task image ${index + 1}`}
+                            className="h-full w-full object-cover transition group-hover:opacity-90"
+                            loading="lazy"
+                          />
+                        </a>
+                      );
+                    })}
+                  </div>
+                </div>
+              );
+            })()}
 
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
               <InfoBox title="Assigned workers">
@@ -910,10 +1049,10 @@ const WorkerRow = memo(function WorkerRow({ user, checked, onToggle }) {
     <tr
       onClick={() => !disabled && onToggle(id)}
       className={`border-t border-slate-800 transition-colors ${disabled
-        ? "cursor-not-allowed opacity-50"
-        : checked
-          ? "cursor-pointer bg-sky-500/10"
-          : "cursor-pointer hover:bg-slate-800/50"
+          ? "cursor-not-allowed opacity-50"
+          : checked
+            ? "cursor-pointer bg-sky-500/10"
+            : "cursor-pointer hover:bg-slate-800/50"
         }`}
     >
       <td className="w-10 px-3 py-2">
