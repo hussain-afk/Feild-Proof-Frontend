@@ -93,6 +93,7 @@ const ContextProvider = ({ children }) => {
 
   const busy = useRef(false);
   const lastFetch = useRef(0);
+  const initialLoadDone = useRef(false);
   const verifyShown = useRef(false);
   const roleRef = useRef(null);
   const prevUserId = useRef(null);
@@ -186,6 +187,10 @@ const ContextProvider = ({ children }) => {
   const fetchRoleData = useCallback(
     async (userRole, options = {}) => {
       if (!userRole) return;
+
+      // Requests shuru hone se PEHLE time stamp — warna socket connect
+      // (jo load ke doran hota hai) isi data ko dobara fetch kar deta hai.
+      lastFetch.current = Date.now();
 
       if (options.showLoader) {
         setIsLoading(true);
@@ -288,6 +293,9 @@ const ContextProvider = ({ children }) => {
   const refresh = useCallback(async (options = {}) => {
     if (!roleRef.current || busy.current) return;
 
+    // Pehla load mukammal hone tak koi refresh nahi — duplicate calls se bachao
+    if (!options.force && !initialLoadDone.current) return;
+
     if (!options.force && Date.now() - lastFetch.current < REFRESH_GAP) return;
 
     busy.current = true;
@@ -355,7 +363,16 @@ const ContextProvider = ({ children }) => {
 
         if (stop) return;
 
-        if (current.isVerified === false && !verifyShown.current) {
+        // User ne is tab mein pehle dismiss kar diya tha? Phir dobara na dikhao
+        const verifyDismissed =
+          typeof sessionStorage !== "undefined" &&
+          sessionStorage.getItem("fp_verify_dismissed") === "1";
+
+        if (
+          current.isVerified === false &&
+          !verifyShown.current &&
+          !verifyDismissed
+        ) {
           verifyShown.current = true;
           setIsVerifyModalOpen(true);
         }
@@ -369,6 +386,8 @@ const ContextProvider = ({ children }) => {
       } catch {
         // silent
       } finally {
+        initialLoadDone.current = true;
+
         if (!stop) {
           setIsLoading(false);
         }
@@ -387,6 +406,11 @@ const ContextProvider = ({ children }) => {
       roleRef.current = null;
       playedNotifications.current.clear();
       soundEnabled.current = false;
+
+      // Agla user is tab mein khud modal dekh sake
+      if (typeof sessionStorage !== "undefined") {
+        sessionStorage.removeItem("fp_verify_dismissed");
+      }
 
       setAllUsers([]);
       setAllTasks([]);
@@ -709,6 +733,25 @@ const ContextProvider = ({ children }) => {
     };
   }, [userId, role, playNotificationSound, fetchReviewedTasks]);
 
+  // Verification modal band karna — is tab ke liye yaad rakho
+  const dismissVerifyModal = useCallback(() => {
+    if (typeof sessionStorage !== "undefined") {
+      sessionStorage.setItem("fp_verify_dismissed", "1");
+    }
+    setIsVerifyModalOpen(false);
+  }, []);
+
+  const goToProfileForVerification = useCallback(() => {
+    dismissVerifyModal();
+
+    // Sirf in roles ke paas profile page hai
+    const profileRoles = ["admin", "manager", "worker"];
+
+    if (!userId || !profileRoles.includes(role)) return;
+
+    navRef.current(`/${role}/me/${userId}`);
+  }, [dismissVerifyModal, role, userId]);
+
   return (
     <>
       <context.Provider
@@ -788,7 +831,7 @@ const ContextProvider = ({ children }) => {
 
       <Modal
         isOpen={isVerifyModalOpen && user?.isVerified !== true}
-        onClose={() => setIsVerifyModalOpen(false)}
+        onClose={dismissVerifyModal}
         title="Verify your email"
         subtitle="Confirm your email to unlock all features."
       >
@@ -816,13 +859,23 @@ const ContextProvider = ({ children }) => {
             </p>
           </div>
 
-          <button
-            type="button"
-            onClick={() => setIsVerifyModalOpen(false)}
-            className="mt-5 h-11 w-full rounded-xl bg-sky-600 text-sm font-medium text-white transition hover:bg-sky-500"
-          >
-            Got it
-          </button>
+          <div className="mt-5 flex w-full flex-col gap-2 sm:flex-row">
+            <button
+              type="button"
+              onClick={dismissVerifyModal}
+              className="h-11 flex-1 rounded-xl border border-slate-700 bg-slate-800/60 text-sm font-medium text-slate-300 transition hover:bg-slate-800"
+            >
+              Later
+            </button>
+
+            <button
+              type="button"
+              onClick={goToProfileForVerification}
+              className="h-11 flex-1 rounded-xl bg-sky-600 text-sm font-medium text-white transition hover:bg-sky-500"
+            >
+              Verify now
+            </button>
+          </div>
         </div>
       </Modal>
     </>

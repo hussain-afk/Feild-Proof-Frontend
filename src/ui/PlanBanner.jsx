@@ -38,13 +38,22 @@ function Stat({ icon: Icon, label, value, tone }) {
 }
 
 function PlanBanner() {
-  const { user, isLoading } = useContext(context);
+  const { user, isLoading, mySubscription } = useContext(context);
   const [now] = useState(() => Date.now());
   const [dismissed, setDismissed] = useState(false);
 
   if (!user || user.role !== "manager") return null;
-  const mySubscription = user.subscription || null;
-  if (!mySubscription) return null;
+
+  // mySubscription is the canonical source and stays live via socket events.
+  // user.subscription is only a fallback, and only when it is populated
+  // (on a fresh SPA login the API can return a bare ObjectId, not the plan).
+  const populatedUserSubscription =
+    user.subscription && typeof user.subscription === "object"
+      ? user.subscription
+      : null;
+
+  const subscription = mySubscription || populatedUserSubscription;
+  if (!subscription) return null;
 
   const {
     plan = "free",
@@ -52,7 +61,7 @@ function PlanBanner() {
     workerLimit = 0,
     taskLimit = 0,
     endsAt,
-  } = mySubscription;
+  } = subscription;
 
   const normalizedPlan = String(plan).trim().toLowerCase();
   const normalizedStatus = String(status).trim().toLowerCase();
@@ -93,9 +102,9 @@ function PlanBanner() {
 
   // How much of the plan period has passed (needs a start date from the API)
   const startRaw =
-    mySubscription.startsAt ||
-    mySubscription.startedAt ||
-    mySubscription.createdAt;
+    subscription.startsAt ||
+    subscription.startedAt ||
+    subscription.createdAt;
   const startDate = startRaw ? new Date(startRaw) : null;
   const validStart = startDate && !Number.isNaN(startDate.getTime());
   const progress =

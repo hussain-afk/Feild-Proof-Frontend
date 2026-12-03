@@ -17,14 +17,26 @@ import useAuth from "../../../hooks/useAuth";
 import { context } from "../../../context/context.jsx";
 import { NavLink } from "react-router-dom";
 
-const focusRing =
-  "focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-400/60";
+const ACCENT = {
+  pill: "border-amber-500/20 bg-amber-500/10 text-amber-300",
+  dot: "bg-amber-400",
+  tile: "bg-gradient-to-br from-amber-400 to-orange-700 shadow-amber-600/30",
+  glow: "bg-amber-500/10",
+  line: "via-amber-500/40",
+  active:
+    "bg-gradient-to-r from-amber-500/[0.16] via-amber-500/[0.06] to-transparent text-amber-100 ring-1 ring-inset ring-amber-500/20",
+  activeIcon:
+    "bg-amber-500/20 text-amber-300 shadow-[0_0_18px_rgba(245,158,11,0.22)]",
+  activeBar: "from-amber-300 to-amber-500",
+  focus:
+    "focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-400/60",
+};
 
 function UserAvatar({ user, className = "", showStatus = false }) {
   const initial = user?.name ? user.name.charAt(0).toUpperCase() : "A";
   return (
     <div className={`relative shrink-0 ${className}`}>
-      <div className="flex h-full w-full items-center justify-center overflow-hidden rounded-full bg-sky-600 text-sm font-semibold text-white ring-2 ring-slate-800">
+      <div className="flex h-full w-full items-center justify-center overflow-hidden rounded-full bg-gradient-to-br from-amber-500 to-orange-700 text-sm font-semibold text-white ring-2 ring-[#0d1524]">
         {user?.avatar ? (
           <img
             src={user.avatar}
@@ -36,7 +48,9 @@ function UserAvatar({ user, className = "", showStatus = false }) {
         )}
       </div>
       {showStatus && (
-        <span className="absolute bottom-0 right-0 h-3 w-3 rounded-full border-2 border-[#0c1220] bg-emerald-400" />
+        <span className="absolute bottom-0 right-0 flex h-3.5 w-3.5 items-center justify-center rounded-full border-[2.5px] border-[#0d1524] bg-emerald-400 shadow-[0_0_8px_rgba(52,211,153,0.55)]">
+          <span className="h-1 w-1 rounded-full bg-white" />
+        </span>
       )}
     </div>
   );
@@ -96,22 +110,30 @@ function AdminSidebar() {
     };
   }, [isMobileOpen]);
 
+  const rolePill = (
+    <span
+      className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-[11px] font-medium ${ACCENT.pill}`}
+    >
+      <span className={`h-1.5 w-1.5 rounded-full ${ACCENT.dot}`} />
+      Admin
+    </span>
+  );
+
   return (
     <>
       {/* Mobile top bar */}
       <div className="sticky top-0 z-40 flex w-full items-center justify-between border-b border-slate-800/80 bg-[#0a0f1a]/90 px-4 pb-3 pt-[max(0.75rem,env(safe-area-inset-top))] backdrop-blur-md lg:hidden">
         <div className="flex items-center gap-2.5">
           <img src={feildproofLogo} alt="FieldProof Logo" className="h-10 w-auto" />
-          <span className="rounded-full bg-sky-500/10 px-2.5 py-0.5 text-[11px] font-medium text-sky-300">
-            Admin
-          </span>
+          {rolePill}
         </div>
 
         <button
           type="button"
           onClick={() => setIsMobileOpen((o) => !o)}
           aria-label={isMobileOpen ? "Close menu" : "Open menu"}
-          className={`flex h-10 w-10 items-center justify-center rounded-xl border border-slate-800 text-slate-300 transition hover:bg-slate-800 hover:text-white ${focusRing}`}
+          aria-expanded={isMobileOpen}
+          className={`flex h-10 w-10 items-center justify-center rounded-xl border border-slate-800 bg-slate-900/40 text-slate-300 transition hover:border-slate-700 hover:bg-slate-800 hover:text-white ${ACCENT.focus}`}
         >
           {isMobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
         </button>
@@ -119,25 +141,32 @@ function AdminSidebar() {
 
       {isMobileOpen && (
         <div
-          className="fixed inset-0 z-40 bg-black/60 backdrop-blur-[2px] lg:hidden"
+          className="fixed inset-0 z-40 bg-black/65 backdrop-blur-sm lg:hidden"
           onClick={() => setIsMobileOpen(false)}
           aria-hidden="true"
         />
       )}
 
       <aside
-        className={`fixed left-0 top-0 z-50 flex h-[100dvh] shrink-0 flex-col border-r border-slate-800/80 bg-[#0a0f1a] transition-all duration-300 motion-reduce:transition-none lg:sticky
+        aria-label="Admin navigation"
+        className={`fixed left-0 top-0 z-50 flex h-[100dvh] shrink-0 flex-col border-r border-slate-800/80 bg-gradient-to-b from-[#121020] via-[#0a0f1a] to-[#080d15] transition-all duration-300 motion-reduce:transition-none lg:sticky
           ${isMobileOpen ? "w-[272px] translate-x-0 shadow-2xl shadow-black/60" : "-translate-x-full lg:translate-x-0"}
           ${isCollapsed ? "lg:w-[76px]" : "lg:w-[272px]"}
         `}
       >
+        {/* Ambient accent */}
+        <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
+          <div className={`absolute -top-24 left-1/2 h-48 w-48 -translate-x-1/2 rounded-full blur-3xl ${ACCENT.glow}`} />
+          <div className={`absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent to-transparent ${ACCENT.line}`} />
+        </div>
+
         {/* Collapse */}
         <button
           type="button"
           onClick={() => setIsCollapsed((c) => !c)}
           title={isCollapsed ? "Expand sidebar" : "Collapse sidebar"}
           aria-label={isCollapsed ? "Expand sidebar" : "Collapse sidebar"}
-          className={`absolute -right-3 top-8 z-50 hidden h-6 w-6 items-center justify-center rounded-full border border-slate-700 bg-slate-800 text-slate-300 shadow transition hover:bg-slate-700 hover:text-white lg:flex ${focusRing}`}
+          className={`absolute -right-3 top-8 z-50 hidden h-6 w-6 items-center justify-center rounded-full border border-slate-700 bg-[#0d1524] text-slate-400 shadow-lg shadow-black/40 transition hover:border-slate-600 hover:bg-slate-800 hover:text-white lg:flex ${ACCENT.focus}`}
         >
           {isCollapsed ? (
             <ChevronRight className="h-3.5 w-3.5" />
@@ -147,8 +176,8 @@ function AdminSidebar() {
         </button>
 
         {/* Brand */}
-        <div className="flex h-[4.5rem] shrink-0 items-center gap-3 border-b border-slate-800/80 px-4">
-          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-sky-600 text-white shadow-lg shadow-sky-600/25">
+        <div className="relative flex h-[4.5rem] shrink-0 items-center gap-3 border-b border-slate-800/80 px-4">
+          <div className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-white shadow-lg ${ACCENT.tile}`}>
             <ShieldCheck className="h-5 w-5" />
           </div>
           {showLabels && (
@@ -156,36 +185,30 @@ function AdminSidebar() {
               <img
                 src={feildproofLogo}
                 alt="FieldProof Logo"
-                className="h-10 w-auto min-w-0"
+                className="h-9 w-auto min-w-0"
               />
-              <span className="hidden rounded-full bg-sky-500/10 px-2.5 py-0.5 text-[11px] font-medium text-sky-300 lg:inline-block">
-                Admin
-              </span>
+              <span className="ml-auto hidden lg:inline-flex">{rolePill}</span>
             </>
           )}
           <button
             type="button"
             onClick={() => setIsMobileOpen(false)}
             aria-label="Close menu"
-            className={`ml-auto rounded-lg p-1.5 text-slate-400 hover:bg-slate-800 lg:hidden ${focusRing}`}
+            className={`ml-auto rounded-lg p-1.5 text-slate-400 transition hover:bg-slate-800 hover:text-white lg:hidden ${ACCENT.focus}`}
           >
             <X className="h-5 w-5" />
           </button>
         </div>
 
         {/* Nav */}
-        <nav
-          className={`min-h-0 flex-1 px-3 py-5 [scrollbar-width:thin] [scrollbar-color:#1e293b_transparent] ${
-            showLabels ? "overflow-y-auto" : "overflow-visible"
-          }`}
-        >
-
+        <nav className="relative min-h-0 flex-1 overflow-y-auto overflow-x-hidden px-3 py-5 [scrollbar-width:thin] [scrollbar-color:#1e293b_transparent]">
           <div className="space-y-5">
             {sections.map((section, sectionIndex) => (
               <div key={section.title}>
                 {showLabels ? (
-                  <p className="mb-2 px-3 text-xs font-medium text-slate-500">
+                  <p className="mb-2 flex items-center gap-2 px-3 text-[10px] font-semibold uppercase tracking-[0.16em] text-slate-500">
                     {section.title}
+                    <span className="h-px flex-1 bg-slate-800/80" />
                   </p>
                 ) : (
                   sectionIndex > 0 && (
@@ -203,25 +226,29 @@ function AdminSidebar() {
                           to={item.path}
                           end={item.end}
                           onClick={() => setIsMobileOpen(false)}
+                          title={showLabels ? undefined : item.label}
+                          aria-label={item.label}
                           className={({ isActive }) =>
-                            `group relative flex h-11 items-center gap-3 rounded-xl text-[13px] font-medium transition-colors ${focusRing} ${
+                            `group relative flex h-11 items-center gap-3 rounded-xl text-[13px] font-medium transition-all duration-200 ${ACCENT.focus} ${
                               showLabels ? "px-2.5" : "justify-center px-0"
                             } ${
                               isActive
-                                ? "bg-sky-500/10 text-sky-300 ring-1 ring-inset ring-sky-500/15"
-                                : "text-slate-400 hover:bg-white/[0.05] hover:text-slate-100"
+                                ? ACCENT.active
+                                : "text-slate-400 hover:bg-white/[0.06] hover:text-slate-100"
                             }`
                           }
                         >
                           {({ isActive }) => (
                             <>
                               {isActive && (
-                                <span className="absolute -left-3 top-1/2 h-6 w-1 -translate-y-1/2 rounded-r-full bg-sky-400" />
+                                <span
+                                  className={`absolute -left-3 top-1/2 h-6 w-1 -translate-y-1/2 rounded-r-full bg-gradient-to-b ${ACCENT.activeBar}`}
+                                />
                               )}
                               <span
-                                className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg transition-colors ${
+                                className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg transition-all duration-200 ${
                                   isActive
-                                    ? "bg-sky-500/20 text-sky-300"
+                                    ? ACCENT.activeIcon
                                     : "bg-slate-800/40 text-slate-500 group-hover:bg-slate-800 group-hover:text-slate-200"
                                 }`}
                               >
@@ -233,18 +260,10 @@ function AdminSidebar() {
                                 </span>
                               )}
                               {showLabels && item.badge ? (
-                                <span className="shrink-0 rounded-full bg-sky-500/15 px-2 py-0.5 text-[11px] font-semibold text-sky-300">
+                                <span className="shrink-0 rounded-full bg-amber-500/15 px-2 py-0.5 text-[11px] font-semibold text-amber-300">
                                   {item.badge}
                                 </span>
                               ) : null}
-                              {!showLabels && (
-                                <span
-                                  role="tooltip"
-                                  className="pointer-events-none absolute left-full z-50 ml-3 whitespace-nowrap rounded-lg border border-slate-700 bg-slate-800 px-2.5 py-1.5 text-xs font-medium text-white opacity-0 shadow-lg shadow-black/40 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100"
-                                >
-                                  {item.label}
-                                </span>
-                              )}
                             </>
                           )}
                         </NavLink>
@@ -258,20 +277,25 @@ function AdminSidebar() {
         </nav>
 
         {/* Footer */}
-        <div className="shrink-0 border-t border-slate-800/80 p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
+        <div className="relative shrink-0 border-t border-slate-800/80 p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
           {showLabels ? (
-            <div className="flex items-center gap-3 rounded-2xl border border-slate-800/70 bg-[#0c1220] p-2.5">
+            <div className="flex items-center gap-2.5 rounded-2xl border border-slate-800/70 bg-gradient-to-b from-[#0d1524] to-[#0b101b] p-2.5 shadow-[inset_0_1px_0_rgba(255,255,255,0.04)]">
               <NavLink
                 to={profilePath}
                 onClick={() => setIsMobileOpen(false)}
                 title="View profile"
-                className={`flex min-w-0 flex-1 items-center gap-3 rounded-xl p-1 transition hover:bg-white/[0.05] ${focusRing}`}
+                className={`flex min-w-0 flex-1 items-center gap-3 rounded-xl p-1 transition hover:bg-white/[0.05] ${ACCENT.focus}`}
               >
                 <UserAvatar user={user} showStatus className="h-10 w-10" />
                 <div className="min-w-0 flex-1">
-                  <p className="truncate text-sm font-medium text-white">
-                    {user?.name || "Admin"}
-                  </p>
+                  <div className="flex items-center gap-1.5">
+                    <p className="truncate text-sm font-medium text-white">
+                      {user?.name || "Admin"}
+                    </p>
+                    <span className="shrink-0 rounded-full border border-amber-500/20 bg-amber-500/15 px-1.5 py-0.5 text-[9px] font-semibold uppercase tracking-wide text-amber-300">
+                      Admin
+                    </span>
+                  </div>
                   <p className="truncate text-[11px] text-slate-500">
                     {user?.email || "admin@fieldproof.com"}
                   </p>
@@ -282,7 +306,7 @@ function AdminSidebar() {
                 onClick={onLogout}
                 title="Log out"
                 aria-label="Log out"
-                className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-slate-500 transition hover:bg-rose-500/10 hover:text-rose-400 ${focusRing}`}
+                className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-slate-500 transition hover:bg-rose-500/10 hover:text-rose-400 ${ACCENT.focus}`}
               >
                 <LogOut className="h-4 w-4" />
               </button>
@@ -292,7 +316,7 @@ function AdminSidebar() {
               <NavLink
                 to={profilePath}
                 title="View profile"
-                className={`rounded-full ${focusRing}`}
+                className={`rounded-full ${ACCENT.focus}`}
               >
                 <UserAvatar user={user} showStatus className="h-10 w-10" />
               </NavLink>
@@ -301,7 +325,7 @@ function AdminSidebar() {
                 onClick={onLogout}
                 title="Log out"
                 aria-label="Log out"
-                className={`flex h-10 w-10 items-center justify-center rounded-xl text-slate-500 transition hover:bg-rose-500/10 hover:text-rose-400 ${focusRing}`}
+                className={`flex h-10 w-10 items-center justify-center rounded-xl text-slate-500 transition hover:bg-rose-500/10 hover:text-rose-400 ${ACCENT.focus}`}
               >
                 <LogOut className="h-4 w-4" />
               </button>

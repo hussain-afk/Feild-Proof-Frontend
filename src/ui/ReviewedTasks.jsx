@@ -96,6 +96,16 @@ const formatMoney = (amount) =>
     .format(Number(amount || 0))
     .replace(/\u00a0/g, " ");
 
+// Rejection text: naya record `reason` rakhta hai, purane record mein message ke andar hota hai
+const rejectionText = (item) => {
+  if (item.reason) return item.reason;
+
+  const message = item.message || "";
+  const index = message.lastIndexOf("Reason:");
+
+  return index >= 0 ? message.slice(index + 7).trim() : message;
+};
+
 /* ------------------------------------------------------------------ */
 /* Payslip data (modal aur PDF dono isi se banate hain)                 */
 /* ------------------------------------------------------------------ */
@@ -498,7 +508,15 @@ function ReviewRow({ item, open, onToggle, isManager, payingId, onView, onPay })
       {/* Message */}
       <div className="mt-4 border-t border-slate-800 pt-3">
         <p className="mb-1.5 text-xs font-medium text-slate-500">{kind.messageLabel}</p>
-        <MessageText text={item.message || kind.noMessage} open={open} onToggle={onToggle} />
+        <MessageText
+          text={
+            (item.kind === "rejected" && rejectionText(item)) ||
+            item.message ||
+            kind.noMessage
+          }
+          open={open}
+          onToggle={onToggle}
+        />
       </div>
     </article>
   );

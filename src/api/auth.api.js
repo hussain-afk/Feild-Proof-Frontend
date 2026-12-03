@@ -39,7 +39,7 @@ export const loginUser = async (email, password) => {
 
 export const getCurrentUser = async () => {
     try {
-        const response = await api.get("/me");
+        const response = await api.get("/session");
         return response.data;
     } catch (error) {
         throw error.response?.data || error;

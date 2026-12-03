@@ -102,7 +102,10 @@ const WorkerTaskCard = ({ task, onCheckIn, onCheckOut }) => {
       task?.status === "in_progress" ||
       Boolean(task?.isCheckedIn);
 
-  const isLocked = hasCheckedOut || taskApproved || taskRejected;
+  // Rejected task ab locked nahi — worker dobara check-in kar sakta hai
+  const isLocked = hasCheckedOut || taskApproved;
+
+  const rejectionReason = taskRejected ? task?.rejectionReason || "" : "";
 
   const location = task?.siteLocation;
   const hasLocation = hasSiteLocation(location);
@@ -260,6 +263,21 @@ const WorkerTaskCard = ({ task, onCheckIn, onCheckOut }) => {
           </p>
         </div>
 
+        {/* REJECTION REASON */}
+        {rejectionReason && (
+          <div className="px-5 pt-4">
+            <div className="rounded-xl border border-rose-500/25 bg-rose-500/10 p-3.5">
+              <p className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-rose-300">
+                <AlertCircle className="h-3.5 w-3.5 shrink-0" />
+                Rejected — please fix and check in again
+              </p>
+              <p className="mt-1.5 break-words text-sm leading-relaxed text-rose-200/90">
+                {rejectionReason}
+              </p>
+            </div>
+          </div>
+        )}
+
         {/* LOCATION */}
         <div className="px-5 pt-4">
           <div className="rounded-xl border border-slate-800/80 bg-[#0a0f1a] p-3.5">
@@ -370,7 +388,9 @@ const WorkerTaskCard = ({ task, onCheckIn, onCheckOut }) => {
             <p className="mb-2 text-[11px] font-medium uppercase tracking-wider text-slate-400">
               {isCheckedIn
                 ? "Completion / check-out proof photo"
-                : "Check-in arrival photo"}
+                : taskRejected
+                  ? "New arrival photo for re-check-in"
+                  : "Check-in arrival photo"}
               <span className="normal-case tracking-normal text-rose-400">
                 {" "}
                 * required
@@ -397,7 +417,9 @@ const WorkerTaskCard = ({ task, onCheckIn, onCheckOut }) => {
                     <p className="truncate text-xs font-medium text-slate-300 transition group-hover:text-sky-300">
                       {isCheckedIn
                         ? "Select work proof photo"
-                        : "Select site arrival photo"}
+                        : taskRejected
+                          ? "Select a new arrival photo"
+                          : "Select site arrival photo"}
                     </p>
                     <p className="text-[10px] text-slate-600">
                       JPG, PNG or WEBP · max {MAX_IMAGE_MB} MB
@@ -478,12 +500,7 @@ const WorkerTaskCard = ({ task, onCheckIn, onCheckOut }) => {
                       : "bg-sky-600 text-white shadow-lg shadow-sky-600/20 hover:bg-sky-500 active:scale-[0.99]"
               }`}
             >
-              {taskRejected ? (
-                <>
-                  <X className="h-4 w-4 text-rose-400" />
-                  Rejected
-                </>
-              ) : taskApproved ? (
+              {taskApproved ? (
                 <>
                   <CheckCircle2 className="h-4 w-4 text-emerald-400" />
                   Approved
@@ -501,12 +518,17 @@ const WorkerTaskCard = ({ task, onCheckIn, onCheckOut }) => {
               ) : !imageFile ? (
                 <>
                   <UploadCloud className="h-4 w-4 text-slate-500" />
-                  Need photo
+                  {taskRejected ? "Photo needed to retry" : "Need photo"}
                 </>
               ) : isCheckedIn ? (
                 <>
                   <LogOut className="h-4 w-4" />
                   Check out
+                </>
+              ) : taskRejected ? (
+                <>
+                  <Navigation className="h-4 w-4" />
+                  Check in again
                 </>
               ) : (
                 <>
@@ -529,7 +551,9 @@ const WorkerTaskCard = ({ task, onCheckIn, onCheckOut }) => {
 
           {!isLocked && !imageFile && !actionError && (
             <p className="mt-2.5 text-center text-[11px] text-amber-400/80">
-              Please capture or attach a proof photo first.
+              {taskRejected
+                ? "Task reject hua hai — naya photo laga kar dobara check in karein."
+                : "Please capture or attach a proof photo first."}
             </p>
           )}
         </div>
@@ -553,6 +577,21 @@ const WorkerTaskCard = ({ task, onCheckIn, onCheckOut }) => {
           <p className="text-sm leading-relaxed text-slate-400">
             {task?.description || "No description provided for this task."}
           </p>
+
+          {rejectionReason && (
+            <div className="rounded-xl border border-rose-500/25 bg-rose-500/10 p-3.5">
+              <p className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-rose-300">
+                <AlertCircle className="h-3.5 w-3.5 shrink-0" />
+                Rejection reason
+              </p>
+              <p className="mt-1.5 break-words text-sm leading-relaxed text-rose-200/90">
+                {rejectionReason}
+              </p>
+              <p className="mt-2 text-[11px] text-rose-300/70">
+                Naya photo laga kar dobara check-in karein.
+              </p>
+            </div>
+          )}
 
           {taskImages.length > 0 ? (
             <div className="rounded-xl border border-slate-800 bg-[#0b1220] p-3">

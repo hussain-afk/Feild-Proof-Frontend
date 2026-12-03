@@ -103,6 +103,10 @@ const DocsPage = lazyWithRetry(() =>
   import("../ui/docs/Docs.jsx")
 );
 
+const NotFoundPage = lazyWithRetry(() =>
+  import("../ui/NotFound.jsx")
+);
+
 /* -------------------- PAGE SUSPENSE -------------------- */
 
 const Page = ({ children }) => (
@@ -542,6 +546,16 @@ const Routing = () => {
           }
         />
       </Route>
+
+      {/* UNKNOWN URL — blank page ke bajaye saaf 404 */}
+      <Route
+        path="*"
+        element={
+          <Page>
+            <NotFoundPage />
+          </Page>
+        }
+      />
     </Routes>
   );
 };

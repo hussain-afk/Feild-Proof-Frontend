@@ -27,14 +27,15 @@ export const getAllPlans = async () => {
     }
 }
 
-export const updateProfileByAdmin = async (userId, name, email, phone, hourlyRate, role) => {
+export const updateProfileByAdmin = async (userId, name, email, phone, hourlyRate, role, isVerified) => {
     try {
         const response = await api.put(`/update-user/${userId}`, {
             name,
             email,
             phone,
             hourlyRate,
-            role
+            role,
+            isVerified
         });
         return response.data;
     } catch (error) {

@@ -18,7 +18,7 @@ const useAdmin = () => {
     phone,
     hourlyRate,
     role,
-    password
+    isVerified
   ) => {
     try {
       setIsLoading(true);
@@ -29,7 +29,7 @@ const useAdmin = () => {
         phone,
         hourlyRate,
         role,
-        password
+        isVerified
       );
       toast.success("User profile updated successfully");
       return response;
@@ -40,6 +40,7 @@ const useAdmin = () => {
           "Failed to update user profile"
       );
       console.error("Error updating user profile:", error);
+      throw error;
     } finally {
       setIsLoading(false);
     }

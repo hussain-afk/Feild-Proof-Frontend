@@ -261,7 +261,6 @@ const AllUsers = () => {
     isLoading,
     user: currentUser,
   } = useContext(context);
-  console.log("AllUsers allUsers:", allUsers); // Debugging line
   const { updateUserProfileByAdmin, handleBanUser } = useAdmin();
   const { deleteUser } = useAuth();
 
@@ -295,6 +294,7 @@ const AllUsers = () => {
       phone: user.phone || "",
       hourlyRate: user.hourlyRate ?? "",
       role: user.role || "worker",
+      isVerified: Boolean(user.isVerified),
     });
   };
 
@@ -334,7 +334,8 @@ const AllUsers = () => {
         form.email,
         form.phone,
         form.hourlyRate,
-        form.role
+        form.role,
+        Boolean(form.isVerified)
       );
 
       setAllUsers((users) =>
@@ -570,6 +571,29 @@ const AllUsers = () => {
                     </select>
                   </label>
                 </div>
+
+                {/* Email verification — admin manual unlock (SMTP issue ka fix) */}
+                <label className="flex cursor-pointer items-center justify-between gap-3 rounded-xl border border-slate-800/80 bg-[#0a0f1a] p-3.5">
+                  <span className="min-w-0">
+                    <span className="block text-sm font-medium text-slate-200">
+                      Email verified
+                    </span>
+                    <span className="mt-0.5 block text-xs text-slate-500">
+                      Agar verification email nahi aa rahi, to manually tick
+                      karke account unlock karein.
+                    </span>
+                  </span>
+
+                  <input
+                    type="checkbox"
+                    name="isVerified"
+                    checked={Boolean(form.isVerified)}
+                    onChange={(e) =>
+                      setForm({ ...form, isVerified: e.target.checked })
+                    }
+                    className="h-5 w-5 shrink-0 cursor-pointer accent-sky-500"
+                  />
+                </label>
               </>
             ) : (
               <p className="text-sm leading-relaxed text-slate-400">
