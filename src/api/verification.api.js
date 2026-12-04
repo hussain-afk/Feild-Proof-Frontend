@@ -28,7 +28,6 @@ export const getVerificationStatusAPI = async () => {
     return response.data;
 }
 
-// Manager — live tracking modal khulte waqt initial snapshot
 export const getLiveLocations = async (taskId) => {
     const response = await api.get(`/live/${taskId}`, {
         headers: {

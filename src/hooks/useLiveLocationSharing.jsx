@@ -1,21 +1,11 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { socket } from "../services/socket.js";
 
-/**
- * Worker side live tracking.
- *
- * - Jab worker ka `myProgress === "checked_in"` ho, tab hi GPS bhejta hai.
- * - Har 10 second par update.
- * - Multiple active tasks ho to har task ke liye alag emit (server 3s
- *   throttle per socket rakhta hai, is liye stagger kiya gaya hai).
- * - Tab hidden ho to pause, wapas visible par foran bhejta hai.
- * - Check-out / task complete hote hi sharing khud band ho jati hai.
- */
 
-const SEND_INTERVAL_MS = 10000; // 10 seconds
-const MIN_GAP_MS = 8500; // watchPosition ke extra fixes ignore karne ke liye
-const TASK_STAGGER_MS = 3100; // server-side throttle se bachne ke liye
-const MAX_ACCURACY = 10000;
+const SEND_INTERVAL_MS = 4000; //4 secs
+const MIN_GAP_MS = 8500; // watch position gaps
+const TASK_STAGGER_MS = 3100;// stagger between tasks to avoid server overload
+const MAX_ACCURACY = 10000; // max accuracy in meters
 
 export default function useLiveLocationSharing(tasks) {
   const activeTaskIds = useMemo(() => {
