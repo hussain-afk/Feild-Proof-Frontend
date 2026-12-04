@@ -12,6 +12,7 @@ import LoadingState from "../../LoadingState.jsx";
 import { context } from "../../../context/context.jsx";
 import useTasks from "../../../hooks/useTasks.jsx";
 import ManagerTaskCard from "./TaskCard.jsx";
+import LiveTrackingModal from "./LiveTrackingModal.jsx";
 import LocationPicker from "./LocationPicker.jsx";
 import {
   FileText,
@@ -114,6 +115,7 @@ const formatDateTime = (value) =>
 
 function Home() {
   const [selectedTask, setSelectedTask] = useState(null);
+  const [liveTask, setLiveTask] = useState(null);
   const [formData, setFormData] = useState(emptyForm);
   const [workerSearch, setWorkerSearch] = useState("");
   const [formError, setFormError] = useState("");
@@ -519,6 +521,7 @@ function Home() {
                     key={taskItem._id || taskItem.id}
                     task={taskItem}
                     onViewDetails={setSelectedTask}
+                    onSeeLive={setLiveTask}
                   />
                 ))}
               </div>
@@ -526,6 +529,13 @@ function Home() {
           </section>
         </div>
       </div>
+
+      {/* ================= LIVE TRACKING MODAL ================= */}
+      <LiveTrackingModal
+        isOpen={Boolean(liveTask)}
+        task={liveTask}
+        onClose={() => setLiveTask(null)}
+      />
 
       {/* ================= CREATE TASK MODAL ================= */}
       <Modal
@@ -989,6 +999,27 @@ function Home() {
                 </dl>
               )}
             </div>
+
+            {["in-progress", "in_progress"].includes(
+              normalizeStatus(selectedTask.status)
+            ) &&
+              hasCoords && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    const taskForLive = selectedTask;
+                    setSelectedTask(null);
+                    setLiveTask(taskForLive);
+                  }}
+                  className="flex h-10 w-full items-center justify-center gap-2 rounded-lg border border-emerald-500/25 bg-emerald-500/10 text-sm font-medium text-emerald-300 transition hover:bg-emerald-500/20"
+                >
+                  <span className="relative flex h-2 w-2">
+                    <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75" />
+                    <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-500" />
+                  </span>
+                  See live
+                </button>
+              )}
 
             <button
               type="button"

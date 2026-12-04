@@ -16,7 +16,21 @@ import {
 } from "lucide-react";
 import useTasks from "../../../hooks/useTasks.jsx";
 
-function ManagerTaskCard({ task, onViewDetails }) {
+const hasCoordinates = (loc) => {
+  const latRaw = loc?.latitude;
+  const lngRaw = loc?.longitude;
+
+  if (latRaw === "" || lngRaw === "" || latRaw == null || lngRaw == null) {
+    return false;
+  }
+
+  const lat = Number(latRaw);
+  const lng = Number(lngRaw);
+
+  return Number.isFinite(lat) && Number.isFinite(lng) && !(lat === 0 && lng === 0);
+};
+
+function ManagerTaskCard({ task, onViewDetails, onSeeLive }) {
   const [isWorkersOpen, setIsWorkersOpen] = useState(false);
 
   const {
@@ -37,6 +51,13 @@ function ManagerTaskCard({ task, onViewDetails }) {
     : assignedWorker
       ? [assignedWorker]
       : [];
+
+  // Live tracking sirf tab jab koi worker checked-in ho aur site par
+  // coordinates mojood hon.
+  const isLiveNow = ["in-progress", "in_progress"].includes(
+    String(status).toLowerCase()
+  );
+  const canTrackLive = isLiveNow && hasCoordinates(siteLocation);
 
   // -----------------------------
   // Status Badge
@@ -335,6 +356,21 @@ function ManagerTaskCard({ task, onViewDetails }) {
           Card Footer
       -------------------------------- */}
       <div className="border-t border-slate-800/80 bg-[#0a0f1a]/60 px-5 py-4">
+        {canTrackLive && (
+          <button
+            type="button"
+            onClick={() => onSeeLive && onSeeLive(task)}
+            className="mb-2.5 flex h-10 w-full items-center justify-center gap-2 rounded-xl border border-emerald-500/25 bg-emerald-500/10 text-xs font-medium text-emerald-300 transition hover:border-emerald-500/40 hover:bg-emerald-500/20 active:scale-[0.99]"
+          >
+            <span className="relative flex h-2 w-2">
+              <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75" />
+              <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-500" />
+            </span>
+            See live
+            <Radio className="h-3.5 w-3.5" />
+          </button>
+        )}
+
         <div className="flex items-center gap-2.5">
           <button
             type="button"

@@ -28,6 +28,16 @@ export const getVerificationStatusAPI = async () => {
     return response.data;
 }
 
+// Manager — live tracking modal khulte waqt initial snapshot
+export const getLiveLocations = async (taskId) => {
+    const response = await api.get(`/live/${taskId}`, {
+        headers: {
+            "Content-Type": "application/json",
+        },
+    });
+    return response.data;
+}
+
 export const delVerification = async (verificationId) => {
     const response = await api.delete(`/del-verification/${verificationId}`, {
             headers: {

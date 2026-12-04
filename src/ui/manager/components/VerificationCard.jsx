@@ -1,4 +1,3 @@
-
 import { useState } from "react";
 import {
   User,
@@ -35,6 +34,7 @@ const VerificationCard = ({
   onApprove,
   onReject,
   onDeleteVerification,
+  onSeeLive,
 }) => {
   const [isRejecting, setIsRejecting] = useState(false);
   const [reason, setReason] = useState("");
@@ -75,6 +75,9 @@ const VerificationCard = ({
   const hasCheckOut = Boolean(
     checkOut?.time && checkOut?.photoUrl?.length > 0
   );
+
+  // Worker abhi checked-in hai (check-out nahi hua) → live location available
+  const isLiveNow = Boolean(checkIn?.time) && !checkOut?.time;
 
   const isEligibleForReview = hasCheckIn && hasCheckOut;
 
@@ -121,7 +124,7 @@ const VerificationCard = ({
     setIsRejecting(true);
   };
 
-  const closeRejectForm = () => {
+    const closeRejectForm = () => {
     setIsRejecting(false);
     setReason("");
     setReasonError("");
@@ -185,6 +188,21 @@ const VerificationCard = ({
             >
               {isVerified ? "Verified" : "Pending Review"}
             </span>
+
+            {isLiveNow && (
+              <button
+                type="button"
+                onClick={() => onSeeLive && onSeeLive(data)}
+                title="See live location"
+                className="flex h-8 items-center gap-1.5 rounded-lg border border-emerald-500/25 bg-emerald-500/10 px-2.5 text-[11px] font-medium text-emerald-300 transition hover:bg-emerald-500/20 active:scale-95"
+              >
+                <span className="relative flex h-2 w-2">
+                  <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75" />
+                  <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-500" />
+                </span>
+                Live
+              </button>
+            )}
 
             <button
               onClick={() =>

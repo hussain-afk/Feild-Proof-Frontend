@@ -263,6 +263,26 @@ const WorkerTaskCard = ({ task, onCheckIn, onCheckOut }) => {
           </p>
         </div>
 
+                {/* LIVE LOCATION INDICATOR — sirf jab worker abhi checked-in ho */}
+        {isCheckedIn && !hasCheckedOut && (
+          <div className="px-5 pt-4">
+            <div className="flex items-center gap-2.5 rounded-xl border border-emerald-500/25 bg-emerald-500/10 px-3.5 py-2.5">
+              <span className="relative flex h-2 w-2 shrink-0">
+                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75" />
+                <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-500" />
+              </span>
+
+              <p className="text-[11px] font-medium text-emerald-300">
+                Live location sharing is on
+              </p>
+
+              <span className="ml-auto text-[10px] text-emerald-300/70">
+                until check-out
+              </span>
+            </div>
+          </div>
+        )}
+
         {/* REJECTION REASON */}
         {rejectionReason && (
           <div className="px-5 pt-4">

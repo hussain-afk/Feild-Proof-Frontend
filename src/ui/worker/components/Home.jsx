@@ -2,6 +2,7 @@ import { useContext, useMemo, useState } from "react";
 
 import { context } from "../../../context/context";
 import useVerification from "../../../hooks/useVerification";
+import useLiveLocationSharing from "../../../hooks/useLiveLocationSharing";
 import useAuth from "../../../hooks/useAuth";
 
 import WorkerTaskCard from "./TaskCard";
@@ -102,6 +103,7 @@ function WorkerDashboard() {
     () => (Array.isArray(myTasks) ? myTasks : []),
     [myTasks]
   );
+  useLiveLocationSharing(tasks);
 
   // Task counts
   const counts = useMemo(() => {
