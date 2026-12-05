@@ -12,12 +12,14 @@ export default defineConfig({
     babel({ presets: [reactCompilerPreset()] }),
     VitePWA({
       registerType: "autoUpdate",
+      // SW registration src/pwa.js se hoti hai (update checks ke saath).
+      injectRegister: null,
       includeAssets: ["favicon.svg", "icons/*.png"],
       manifest: {
         name: "FieldProof",
         short_name: "FieldProof",
         description:
-          "Field work verification — GPS check-in, photo proof, team management",
+          "Field work verification - GPS check-in, photo proof, team management",
         theme_color: "#0a0f1a",
         background_color: "#0a0f1a",
         display: "standalone",
@@ -45,29 +47,33 @@ export default defineConfig({
         ],
       },
       workbox: {
-        // naya SW purana hata de
         cleanupOutdatedCaches: true,
         clientsClaim: true,
         skipWaiting: true,
 
-        // SPA routes
-        navigateFallback: "/index.html",
-        // API / external ko HTML fallback mat do
-        navigateFallbackDenylist: [/^\/api/, /\/assets\//],
-
-        // hashed assets precache (default bhi karta hai; clear rakhne ke liye)
-        globPatterns: ["**/*.{js,css,html,ico,png,svg,woff2}"],
+        // index.html precache NAHI karte. Purana SW cached HTML serve kar ke
+        // naya UI chhupa deta tha. HTML hamesha network se aayega.
+        globPatterns: ["**/*.{js,css,ico,png,svg,woff2}"],
+        navigateFallback: null,
 
         runtimeCaching: [
-          // API — hamesha network (cache nahi)
+          // Page navigations - network first, offline par cached copy.
+          {
+            urlPattern: ({ request }) => request.mode === "navigate",
+            handler: "NetworkFirst",
+            options: {
+              cacheName: "fieldproof-pages",
+              networkTimeoutSeconds: 4,
+            },
+          },
+          // API - hamesha network (cache nahi)
           {
             urlPattern: ({ url }) =>
               url.pathname.startsWith("/api") ||
               url.hostname.includes("onrender.com"),
             handler: "NetworkOnly",
           },
-          // JS/CSS chunks — pehle cache, phir network update
-          // (hash change pe naya file name = apne aap miss → network)
+          // Hashed JS/CSS chunks - cache first (filename badalne par miss)
           {
             urlPattern: ({ request }) =>
               request.destination === "script" ||
