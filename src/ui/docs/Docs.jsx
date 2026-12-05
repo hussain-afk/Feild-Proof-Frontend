@@ -460,7 +460,7 @@ function DocumentationPage() {
               <ul className="list-disc space-y-2 pl-5">
                 <li>If you hit the worker limit, upgrade or free a seat before inviting more people.</li>
                 <li>Expired paid plans may block invites until you renew or switch to free (with free limits).</li>
-                <li>Billing is handled through the payment provider configured on the platform (e.g. Stripe).</li>
+                <li>Billing is handled through the payment provider configured on the platform (e.g. Safepay).</li>
               </ul>
             </div>
           </section>

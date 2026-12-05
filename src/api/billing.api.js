@@ -23,3 +23,11 @@ export const createCheckoutSession = async (planId) => {
   const response = await api.post("/api/billing/checkout", { planId });
   return response.data;
 };
+
+export const verifyPayment = async (tracker) => {
+  const response = await api.get("/api/billing/verify-payment", {
+    params: { tracker },
+  });
+
+  return response.data;
+};

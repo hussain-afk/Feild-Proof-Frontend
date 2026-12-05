@@ -74,12 +74,11 @@ export const getAvailableWorkers = async () => {
 }
 
 export const updatePaymentMethod = async (userId, paymentData) => {
-    console.log("Updating payment method for user:", userId, "with data:", paymentData);
     try {
         const response = await api.put(`/update-payment/${userId}`, paymentData);
         return response.data;
     } catch (error) {
-        throw error.response.data;
+        throw error.response?.data || error;
     }
 }
 
@@ -93,7 +92,7 @@ export const updateUserProfile = async (userId, profileData) => {
         });
         return response.data;
     } catch (error) {
-        throw error.response.data;
+        throw error.response?.data || error;
     }
 }
 

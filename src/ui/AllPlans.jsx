@@ -20,7 +20,7 @@ import {
   ArrowRight,
 } from "lucide-react";
 import useSubscriptions from "../hooks/useSubscriptions";
-import { getMySubscription } from "../api/billing.api";
+import { verifyPayment } from "../api/billing.api";
 
 /* ------------------------------------------------------------------ */
 /* Helpers                                                              */
@@ -441,53 +441,58 @@ function AllPlans() {
   useEffect(() => {
     if (paymentHandled.current) return;
 
-    const success = searchParams.get("success");
+    const tracker = searchParams.get("tracker");
     const canceled = searchParams.get("canceled");
 
-    if (canceled === "1") {
+    if (canceled) {
       paymentHandled.current = true;
       toast.error("Payment canceled");
       setSearchParams({}, { replace: true });
       return;
     }
 
-    if (success === "1") {
-      paymentHandled.current = true;
-      toast.success("Payment successful. Updating your plan please wait...");
+    if (!tracker) return;
 
-      const sessionId = searchParams.get("session_id");
+    paymentHandled.current = true;
+    toast.success("Payment received. Confirming your plan...");
 
-      const waitForWebhookUpdate = async () => {
-        for (let attempt = 0; attempt < 10; attempt += 1) {
-          try {
-            const subscription = await getMySubscription();
+    const confirmPayment = async () => {
+      for (let attempt = 0; attempt < 10; attempt += 1) {
+        try {
+          const result = await verifyPayment(tracker);
 
-            if (
-              subscription &&
-              (!sessionId || subscription.stripeSessionId === sessionId)
-            ) {
-              setMySubscription(subscription);
-              setSearchParams({}, { replace: true });
-              return;
-            }
-          } catch (error) {
-            console.error("Subscription refresh after payment failed:", error);
+          if (result?.status === "failed") {
+            setSearchParams({}, { replace: true });
+            toast.error("Payment was not completed. Please try again.");
+            return;
           }
 
-          await new Promise((resolve) => setTimeout(resolve, 1000));
+          if (result?.status === "paid" && result.subscription) {
+            setMySubscription(result.subscription);
+            setSearchParams({}, { replace: true });
+            toast.success("Your plan is now active");
+            return;
+          }
+        } catch (error) {
+          console.error("Payment verification failed:", error);
         }
 
-        if (typeof refresh === "function") {
-          await refresh({ force: true });
-        } else if (typeof syncUser === "function") {
-          await syncUser();
-        }
+        await new Promise((resolve) => setTimeout(resolve, 1500));
+      }
 
-        setSearchParams({}, { replace: true });
-      };
+      if (typeof refresh === "function") {
+        await refresh({ force: true });
+      } else if (typeof syncUser === "function") {
+        await syncUser();
+      }
 
-      waitForWebhookUpdate();
-    }
+      setSearchParams({}, { replace: true });
+      toast.error(
+        "Payment is still processing. Please refresh in a minute."
+      );
+    };
+
+    confirmPayment();
   }, [searchParams, setSearchParams, setMySubscription, syncUser, refresh]);
 
   const handleChoosePlan = async (plan) => {
@@ -709,7 +714,7 @@ function AllPlans() {
 
               <p className="mt-2 text-[11px] text-slate-600">
                 Prices in PKR · Free plan cannot be cancelled · Secure payments
-                via Stripe
+                via Safepay
               </p>
             </div>
 
