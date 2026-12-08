@@ -3,6 +3,7 @@ import feildproofLogo from "../../../assets/fieldproof-logo.png";
 import {
   ListTodo,
   ClipboardCheck,
+  FileText,
   UserCircle,
   Users,
   Mail,
@@ -145,6 +146,13 @@ function ManagerSidebar() {
           label: "Review & Payment",
           path: "/manager/reviewed",
           icon: ClipboardCheck,
+          end: false,
+        },
+        {
+          id: "reports",
+          label: "Reports",
+          path: "/manager/reports",
+          icon: FileText,
           end: false,
         },
         {

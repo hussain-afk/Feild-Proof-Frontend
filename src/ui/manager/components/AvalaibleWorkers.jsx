@@ -139,9 +139,6 @@ function AvalaibleWorkers() {
     : availableWorkers?.workers || [];
 
   const handleInvite = (worker) => {
-    // TODO: yahan apni invite API call likho
-    // example: await inviteWorker(worker._id)
-    console.log("Invite clicked:", worker._id);
     handleInviteWorker(worker._id);
   };
 

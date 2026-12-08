@@ -43,7 +43,7 @@ const FORM_FIELDS = [
   { name: "phone", label: "Phone", type: "text", placeholder: "03001234567" },
   {
     name: "hourlyRate",
-    label: "Hourly rate (USD)",
+    label: "Hourly rate (PKR)",
     type: "number",
     placeholder: "e.g. 30",
   },
@@ -188,7 +188,7 @@ function IconButton({ icon: Icon, label, onClick, disabled, hover }) {
 function UserRow({ user, isSelf, onEdit, onBan, onDelete }) {
   const details = [
     [Phone, user.phone || "No phone"],
-    [DollarSign, `${user.hourlyRate ?? 0} per hour`],
+    [DollarSign, `Rs ${user.hourlyRate ?? 0} per hour`],
     [CalendarDays, `Joined ${formatDate(user.createdAt)}`],
   ];
 

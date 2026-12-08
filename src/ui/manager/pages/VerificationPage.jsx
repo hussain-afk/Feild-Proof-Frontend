@@ -14,19 +14,16 @@ function VerificationPage() {
 
   // Manager Approve Handler
   const handleApprove = async (record) => {
-    console.log("Approve Verification ID:", record._id);
     await onApprove(record._id);
   };
 
   // Manager Reject Handler
   const handleReject = async (record, reason) => {
-    console.log("Reject Verification ID:", record._id, "Reason:", reason);
     await onReject(record._id, reason);
   };
 
   // Manager Delete Handler
   const handleDeleteVerification = async (record) => {
-    console.log("Delete Verification ID:", record._id);
     await deleteVerification(record._id);
   };
 

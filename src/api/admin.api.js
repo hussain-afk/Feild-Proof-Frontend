@@ -62,7 +62,6 @@ export const getManagerRequests = async () => {
 }
 
 export const updateRequestStatus = async (requestId, status) => {
-    console.log("Updating request status:", requestId, status);
     try {
         const response = await api.put(`/update-manager-request/${requestId}`,{
             status

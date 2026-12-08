@@ -78,7 +78,6 @@ const LANDING_JSON_LD = {
 const LOGIN_PATH = "/auth";
 const REGISTER_PATH = "/auth";
 
-// TODO: apna GitHub Release .exe link yahan paste karo
 const DOWNLOAD_DESKTOP_URL =
   "https://github.com/hussain-afk/fieldproof-desktop-releases/releases/download/v1.0.0/FieldProof.Setup.1.0.0.exe";
 

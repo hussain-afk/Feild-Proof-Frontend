@@ -12,7 +12,6 @@ const useAuth = () => {
         try {
             setIsLoading(true)
             const response = await registerUser(name, email, password, role)
-            // console.log('User registered successfully:', response)
             setUser(response)
             Toast.success('User registered successfully')
             await fetchRoleData(response.role)
@@ -40,7 +39,6 @@ const useAuth = () => {
         try {
             setIsLoading(true)
             const response = await loginUser(email, password)
-            // console.log('User logged in successfully:', response)
             Toast.success('User logged in successfully')
             setUser(response)
             await fetchRoleData(response.role)
@@ -71,7 +69,6 @@ const useAuth = () => {
         try {
             setIsLoading(true)
             await logoutUser()
-            // console.log('User logged out successfully')
             Toast.success('User logged out successfully')
         } catch (error) {
             console.error('Error logging out user:', error)
@@ -128,7 +125,6 @@ const useAuth = () => {
             formData.append('password', password)
             if (avatar) formData.append('avatar', avatar)
             const response = await updateUserProfile(userId, formData)
-            // console.log('User profile updated successfully:', response)
             setUser(response)
             Toast.success('User profile updated successfully')
             return response

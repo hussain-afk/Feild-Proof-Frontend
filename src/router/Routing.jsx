@@ -95,6 +95,10 @@ const ManagerPendingInvitesPage = lazyWithRetry(() =>
   import("../ui/manager/pages/PendingInvitesPage.jsx")
 );
 
+const ManagerReportsPage = lazyWithRetry(() =>
+  import("../ui/manager/pages/ReportsPage.jsx")
+);
+
 const WorkerPendingInvitesPage = lazyWithRetry(() =>
   import("../ui/worker/pages/MyInvitesPage.jsx")
 );
@@ -463,6 +467,15 @@ const Routing = () => {
           element={
             <Page>
               <ReviewedTasks />
+            </Page>
+          }
+        />
+
+        <Route
+          path="reports"
+          element={
+            <Page>
+              <ManagerReportsPage />
             </Page>
           }
         />

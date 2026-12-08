@@ -853,7 +853,7 @@ const ProfilePage = () => {
                       label="Hourly rate"
                       value={
                         form.hourlyRate !== ""
-                          ? `$${form.hourlyRate} / hour`
+                          ? `Rs ${form.hourlyRate} / hour`
                           : "Not set"
                       }
                     />
@@ -1018,7 +1018,7 @@ const ProfilePage = () => {
                 <Field
                   id="hourly-rate"
                   name="hourlyRate"
-                  label="Hourly rate (USD)"
+                  label="Hourly rate (PKR)"
                   icon={DollarSign}
                   type="number"
                   min="0"

@@ -52,7 +52,6 @@ export const ApproveVerification = async (verificationId) => {
 }
 
 export const RejectVerification = async (verificationId, reason) => {
-    console.log("RejectVerification API called with ID:", verificationId, "and reason:", reason);
     try {
         const response = await api.post(`/reject-verification/${verificationId}`, { reason: reason }, {
             headers: {
@@ -96,11 +95,7 @@ export const getMyRejectedTasks = async () => {
 
 export const approvePayment = async (payslipId) => {
     try {
-        const response = await api.put(`/approve-payment/${payslipId}`, {
-            headers: {
-                "Content-Type": "application/json",
-            },
-        });
+        const response = await api.put(`/approve-payment/${payslipId}`);
         return response.data;
     } catch (error) {
         console.error("Approve Payment API error:", error.response?.data || error);

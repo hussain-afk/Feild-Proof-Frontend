@@ -26,9 +26,8 @@ function PendingInvites() {
 
   const list = Array.isArray(managerInvitations) ? managerInvitations : [];
 
-  const handleCancel = (invite) => {
+  const handleCancel = () => {
     // TODO: yahan cancel / withdraw API likho
-    console.log("Cancel invite:", invite._id);
   };
 
   // Newest first, and only what matches the search
@@ -93,7 +92,7 @@ function PendingInvites() {
                       {CAN_CANCEL && (
                         <button
                           type="button"
-                          onClick={() => handleCancel(invite)}
+                          onClick={() => handleCancel()}
                           className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-slate-700 px-3 text-xs font-medium text-slate-300 transition hover:border-red-500/40 hover:bg-red-500/10 hover:text-red-300"
                         >
                           <XCircle className="h-3.5 w-3.5" />
