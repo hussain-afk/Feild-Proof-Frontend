@@ -1,5 +1,7 @@
+# FieldProof is an authenticated app: only the public landing + docs may be crawled.
 User-agent: *
-Allow: /
+Allow: /$
+Allow: /docs
 Disallow: /worker
 Disallow: /manager
 Disallow: /admin
@@ -9,5 +11,73 @@ Disallow: /auth
 Disallow: /api/
 Disallow: /maintenance
 Disallow: /offline
+Disallow: /_vercel/
+
+# ---- AI crawlers: blocked (they crawl endlessly and eat data transfer) ----
+User-agent: GPTBot
+Disallow: /
+
+User-agent: ChatGPT-User
+Disallow: /
+
+User-agent: OAI-SearchBot
+Disallow: /
+
+User-agent: ClaudeBot
+Disallow: /
+
+User-agent: Claude-Web
+Disallow: /
+
+User-agent: anthropic-ai
+Disallow: /
+
+User-agent: PerplexityBot
+Disallow: /
+
+User-agent: Perplexity-User
+Disallow: /
+
+User-agent: Google-Extended
+Disallow: /
+
+User-agent: Applebot-Extended
+Disallow: /
+
+User-agent: CCBot
+Disallow: /
+
+User-agent: Bytespider
+Disallow: /
+
+User-agent: Amazonbot
+Disallow: /
+
+User-agent: meta-externalagent
+Disallow: /
+
+User-agent: cohere-ai
+Disallow: /
+
+User-agent: ImagesiftBot
+Disallow: /
+
+User-agent: Diffbot
+Disallow: /
+
+User-agent: Omgilibot
+Disallow: /
+
+User-agent: PetalBot
+Disallow: /
+
+User-agent: MJ12bot
+Disallow: /
+
+User-agent: AhrefsBot
+Disallow: /
+
+User-agent: SemrushBot
+Disallow: /
 
 Sitemap: https://feildproof.vercel.app/sitemap.xml
