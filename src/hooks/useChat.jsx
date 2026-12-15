@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { getMessages, sendMessage } from "../api/chat.api.js";
+import { deleteMessage, getMessages, sendMessage } from "../api/chat.api.js";
 import { socket } from "../services/socket.js";
 import toast from "react-hot-toast";
 
@@ -13,6 +13,7 @@ const useChat = (otherUserId) => {
   const [messages, setMessages] = useState([]);
   const [loading, setLoading] = useState(false);
   const [sending, setSending] = useState(false);
+  const [deletingIds, setDeletingIds] = useState(() => new Set());
 
   // object / naya reference se effect loop nahi hoga
   const otherId = getId(otherUserId);
@@ -81,9 +82,19 @@ const useChat = (otherUserId) => {
       });
     };
 
+    // Doosri taraf ya khud koi message delete kare to list se hata do
+    const onMessageDeleted = (data = {}) => {
+      const id = getId(data.messageId || data._id || data.id);
+      if (!id) return;
+
+      setMessages((prev) => prev.filter((m) => getId(m._id) !== id));
+    };
+
     socket.on("chat:message", onMessage);
+    socket.on("chat:message_deleted", onMessageDeleted);
     return () => {
       socket.off("chat:message", onMessage);
+      socket.off("chat:message_deleted", onMessageDeleted);
     };
   }, [otherId]);
 
@@ -112,11 +123,39 @@ const useChat = (otherUserId) => {
     }
   };
 
+  const handleDeleteMessage = async (messageId) => {
+    const id = getId(messageId);
+    if (!id) return false;
+
+    setDeletingIds((prev) => new Set(prev).add(id));
+
+    try {
+      await deleteMessage(id);
+      setMessages((prev) => prev.filter((m) => getId(m._id) !== id));
+      return true;
+    } catch (error) {
+      toast.error(
+        error?.response?.data?.message ||
+          error?.message ||
+          "Failed to delete message"
+      );
+      return false;
+    } finally {
+      setDeletingIds((prev) => {
+        const next = new Set(prev);
+        next.delete(id);
+        return next;
+      });
+    }
+  };
+
   return {
     messages,
     loading,
     sending,
     handleSendMessage,
+    handleDeleteMessage,
+    deletingIds,
     reload: loadMessages,
   };
 };

@@ -828,10 +828,14 @@ function AllPlans() {
 
     loadManualPayments();
     socket.on("subscription", refreshPayments);
+    socket.on("manual_payment_updated", refreshPayments);
+    socket.on("payment_options_updated", loadManualPayments);
 
     return () => {
       cancelled = true;
       socket.off("subscription", refreshPayments);
+      socket.off("manual_payment_updated", refreshPayments);
+      socket.off("payment_options_updated", loadManualPayments);
     };
   }, []);
 

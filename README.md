@@ -1,184 +1,419 @@
-# FieldProof
+# FieldProof — Frontend
 
-**Field work verification platform** — GPS check-ins, photo proof, manager review, and real-time team workflows.
+**Field work verification platform** — GPS check-ins, photo proof, manager review, billing, chat, and real-time team workflows.
 
-FieldProof helps managers assign site tasks, workers prove attendance with location + photos, and teams review work in one place.
+FieldProof helps managers assign site tasks, workers prove attendance with location and photos, and teams review and manage work in one place.
 
-Built with the **MERN stack** (MongoDB, Express, React, Node.js), **Socket.IO**, and **JWT** cookie auth.
+> This repository contains the **React frontend only**. The backend API lives in a separate private repository and is consumed over HTTP + Socket.IO.
 
 ---
 
-## Table of contents
+## Table of Contents
 
 - [Overview](#overview)
 - [Features](#features)
-- [User roles](#user-roles)
-- [Tech stack](#tech-stack)
-- [Architecture](#architecture)
-- [Getting started](#getting-started)
-- [Environment variables](#environment-variables)
-- [API overview](#api-overview)
-- [Real-time events](#real-time-events)
-- [Project structure](#project-structure)
-- [Security notes](#security-notes)
-- [Roadmap](#roadmap)
-- [License](#license)
+- [User Roles](#user-roles)
+- [Tech Stack](#tech-stack)
+- [Getting Started](#getting-started)
+- [Scripts](#scripts)
+- [Configuration](#configuration)
+- [Routes](#routes)
+- [Real-time Updates](#real-time-updates)
+- [Project Structure](#project-structure)
+- [PWA & Offline Support](#pwa--offline-support)
+- [Deployment](#deployment)
+- [Security Notes](#security-notes)
 
 ---
 
 ## Overview
 
-FieldProof is designed for **field teams** (construction, inspections, deliveries, site visits):
+FieldProof is built for field teams such as construction, inspections, deliveries, and site visits:
 
-1. A **manager** creates a task (optional site pin + radius, due date, assigned workers).
-2. A **worker** checks in / out with **GPS** and a **proof photo**.
-3. The **manager** reviews verification (approve / reject with reason).
-4. **Admins** manage users, manager requests, activity, and platform maintenance.
+1. A **manager** creates a task with an optional site location and radius, due date, and assigned workers.
+2. A **worker** checks in and out with GPS + a proof photo.
+3. The **manager** reviews the proof and approves or rejects it with a reason.
+4. **Admins** manage users, manager requests, plans, manual payments, maintenance mode, and platform activity.
 
-Workers join a manager’s team through an **invite → accept** flow (no public `managerId` on register).
+Workers join a manager's team through an **invite → accept** flow. Registration does not link a worker to a manager directly.
 
 ---
 
 ## Features
 
-### Authentication & accounts
+### Authentication & Account
 
 - Email + password registration and login
-- JWT stored in **httpOnly cookie**
-- Roles: `admin`, `manager`, `worker`, `pending_manager`
-- Email verification flow (OTP / code)
-- Profile update (name, phone, avatar, password, etc.)
-- Payment / payout details on profile (manual; not a billing gateway)
-- Ban support and banned landing page
-- Logout with token handling
+- Cookie-based session authentication (`withCredentials`)
+- Email verification flow with code modal
+- Manager access request flow (`pending_manager` role)
+- Profile management (name, phone, avatar, password, payout details)
+- Banned-user landing page with logout
+- Role-protected routes and redirects
+- Maintenance gate that locks the app for non-admin users when maintenance mode is active
 
-### Manager workflow
+### Manager
 
-- Create and manage **field tasks**
-- Optional **site location** (lat/lng + radius in meters)
-- Assign one or more **workers** from your team
-- Task statuses: pending → in progress → completed (derived from worker progress)
-- **Verification queue**: review check-in / check-out proofs
-- Approve or **reject** with a required reason
-- View **approved / rejected** history
-- **Available workers** list (unassigned workers)
-- **Send invites** to free workers
-- **Pending invites** sent by the manager
-- Real-time updates when workers join, tasks change, or proofs arrive
+- Dashboard with tasks, team overview, and live worker tracking
+- Create and delete field tasks
+- Optional site location picker with latitude/longitude and radius
+- Assign one or more workers from the team
+- Verification queue to review worker check-in / check-out proofs
+- Approve or reject verifications with a reason
+- Reviewed tasks history (approved / rejected)
+- Available workers list and team invitations
+- Pending invitations management
+- Reports page with PDF export (jsPDF)
+- Plans & billing page:
+  - View plans and current subscription
+  - Safepay checkout button (shown/hidden dynamically by admin settings)
+  - Manual payment request flow (JazzCash, Easypaisa, or bank transfer)
+  - Upload payment proof screenshot
+  - Pending payment banner and payment history
+- Real-time chat with workers, including media attachments
+- Notification bell with unread badge, sound, and live updates
 
-### Worker workflow
+### Worker
 
-- Register **without** a manager (free worker)
-- **My invites** — accept or reject manager invitations
-- Until a team is joined: dashboard routes stay locked; invites + profile available
+- Register as a free worker (no manager yet)
+- My Invites page to accept or reject manager invitations
+- Until a team is joined, dashboard routes stay locked; invites and profile remain accessible
 - After joining a manager:
-  - **My tasks** list
-  - **Check-in** with GPS + photo
-  - **Check-out** with GPS + photo
-  - Geofence check when the task has a site location
-  - View **reviewed** (approved / rejected) history
-- Notifications for new assignments and review outcomes
+  - My Tasks dashboard
+  - GPS check-in with proof photo
+  - GPS check-out with proof photo
+  - Geofence-aware check-in / check-out
+  - Live location sharing
+  - Reviewed tasks history (approved / rejected)
+- Real-time chat with manager
+- Notification bell with live updates
+- Profile page
 
-### Admin workflow
+### Admin
 
-- Platform **overview** / activity log
-- **All users** management
-- **Manager requests** — approve (`pending_manager` → `manager`) or reject
-- Ban / update users
-- **Maintenance mode** — toggle platform availability and message
-- Admin-only routes protected on the server
+- Platform dashboard with charts and activity log
+- All users management (update, ban, delete)
+- Manager requests approval / rejection
+- Add new plans and view existing plans
+- Payments page:
+  - Money KPI cards (pending, paid, rejected totals)
+  - Manual payment list with receipt thumbnails
+  - Review dialog with approve / reject actions
+  - Safepay checkout visibility toggle
+- Maintenance mode settings (enable/disable + custom message)
+- Profile page
 
-### Maps & location
+### Chat
 
-- Leaflet + OpenStreetMap (no paid Google Maps required)
-- Location picker for task sites
-- Support for coordinates / map search patterns used in the app
-- Client geolocation for check-in / check-out
-- Server-side distance checks (Haversine) when a site is configured
+- One-to-one real-time chat between a manager and their workers
+- Text messages and image/media attachments
+- Live message delivery and deletion sync
+- Delete your own messages (API + UI with confirmation)
+- Chat lock screen when the plan does not include chat access
 
-### Real-time (Socket.IO)
+### Notifications
 
-- Live task assignment and updates
-- Verification updates for managers
-- Invitation events (`invite_received`, `invite_updated`, team list refresh)
-- Notifications
-- Maintenance status broadcast
-- User-room based delivery (server-controlled rooms)
+- Bell dropdown with unread count
+- Sound playback for new notifications
+- Mark-as-read on dropdown open
+- Delete individual notifications
+- Live notification delivery via Socket.IO
+- Notification types include:
+  - New message
+  - Verification approved / rejected
+  - Payment approved / rejected
+  - Task assignments and updates
+
+### Billing & Payments
+
+- Plans page for managers
+- Dynamic Safepay checkout visibility controlled by admin settings
+- Manual payment flow:
+  - Payment instructions from the server (methods, account details)
+  - Payment request submission with reference number and proof upload
+  - One pending request per plan at a time
+  - Payment history with statuses: `pending`, `processing`, `paid`, `failed`, `canceled`, `rejected`
+  - Pending banner updates live after admin approval or rejection
+- Future plan activation updates the UI through the `subscription` socket event
 
 ### Platform UX
 
-- Role-based dashboards and sidebars
-- Dark, modern UI (Tailwind CSS)
-- Loading states and toasts
-- Landing page
-- Responsive layouts (mobile + desktop sidebars)
-- Maintenance page for non-admin users when the platform is locked
-
-### Team model
-
-- A **manager** acts as the company (no separate Organization model)
-- Each worker has at most **one** `managerId`
-- Linking happens only via **invitation accept**, not open registration
+- Dark, modern UI built with Tailwind CSS
+- Role-based layouts and sidebars
+- Fully responsive mobile and desktop layouts
+- Lazy-loaded routes with retry support
+- Loading states and toast notifications
+- Landing page with animations (GSAP)
+- Public docs page
+- Custom 404 page
+- Offline page and PWA support
 
 ---
 
-## User roles
+## User Roles
 
 | Role | Description |
-|------|-------------|
-| **Admin** | Full platform control: users, manager requests, maintenance, activity |
-| **Manager** | Tasks, team invites, verification review, own workers only |
-| **Worker** | Joins one manager, completes assigned tasks with GPS + photo proof |
-| **Pending manager** | Requested manager access; waits for admin approval |
+| --- | --- |
+| **Admin** | Full platform control: users, manager requests, plans, manual payments, maintenance, activity |
+| **Manager** | Tasks, team invites, verification review, reports, billing, chat with own workers |
+| **Worker** | Joins one manager, completes assigned tasks with GPS + photo proof, chat, reviewed history |
+| **Pending Manager** | Requested manager access; waits for admin approval |
 
 ---
 
-## Tech stack
+## Tech Stack
 
-### Frontend
-
-- React (Vite)
-- React Router
-- Tailwind CSS
-- Lucide React icons
-- Axios (cookie credentials)
-- Socket.IO client
-- React Hot Toast
-- Context API for global app state
-- GSAP (landing page animations)
-- Leaflet / OSM for maps
-
-### Backend
-
-- Node.js + Express
-- MongoDB + Mongoose
-- Socket.IO
-- JWT (httpOnly cookie)
-- bcrypt password hashing
-- Image uploads (e.g. ImageKit or similar, as configured)
-- Nodemailer / email provider for verification mail
-
-### Typical hosting
-
-- Frontend: Vercel (or similar)
-- Backend: Render (or similar)
-- Database: MongoDB Atlas
+- **React 19** + **Vite 8**
+- **React Router 7**
+- **Tailwind CSS 4** (`@tailwindcss/vite`)
+- **Axios** with cookie credentials
+- **Socket.IO Client** for realtime events
+- **React Hot Toast** for notifications
+- **Lucide React** icons
+- **Leaflet + React Leaflet** for maps and location picking
+- **Recharts** for dashboard charts
+- **GSAP** for landing page animations
+- **jsPDF** for PDF report export
+- **Vite PWA Plugin** for installable app and offline behavior
+- **Context API** for global app state
+- **ESLint** for linting
 
 ---
 
-## Architecture
+## Getting Started
+
+### Prerequisites
+
+- Node.js **20.19+** (or newer)
+- npm
+- A running FieldProof backend API
+
+### Installation
+
+```bash
+git clone <frontend-repository-url>
+cd frontend
+npm install
+```
+
+### Configure API URL
+
+Open `src/api/config.js` and set the backend URL:
+
+```js
+// Local development
+export const API_URL = "http://localhost:4000";
+
+// Or deployed backend
+// export const API_URL = "https://your-backend-url.example.com";
+```
+
+The same `API_URL` is used for both REST requests and the Socket.IO connection.
+
+### Run Locally
+
+```bash
+npm run dev
+```
+
+Vite starts the development server (usually at `http://localhost:5173`).
+
+---
+
+## Scripts
+
+| Script | Description |
+| --- | --- |
+| `npm run dev` | Start Vite development server |
+| `npm run build` | Create production build in `dist/` |
+| `npm run preview` | Preview the production build locally |
+| `npm run lint` | Run ESLint across the project |
+
+---
+
+## Configuration
+
+### API Base URL
+
+Defined in `src/api/config.js`:
+
+```js
+export const API_URL = "http://localhost:4000";
+```
+
+Update this before building for a different environment.
+
+### Site Metadata
+
+Landing/meta helpers live in `src/config/site.js` and `src/hooks/usePageMeta.jsx`.
+
+### Vercel Rewrites & Headers
+
+`vercel.json` configures:
+
+- SPA rewrites for `/auth`, `/docs`, `/worker/*`, `/manager/*`, `/admin/*`, etc.
+- Long-term caching for hashed assets
+- No-cache headers for `index.html` and service worker files
+- Additional cache headers for images, fonts, and media
+- `X-Robots-Tag: noindex, nofollow` on private/app routes
+
+---
+
+## Routes
+
+| Path | Access | Page |
+| --- | --- | --- |
+| `/` | Public | Landing page |
+| `/docs` | Public | Documentation |
+| `/auth` | Guest only | Login / Register |
+| `/pending` | Pending manager | Waiting for approval |
+| `/banned` | Banned users | Banned account screen |
+| `/worker` | Worker (in a team) | Worker dashboard |
+| `/worker/my-invites` | Worker | Invitations |
+| `/worker/reviewed` | Worker (in a team) | Reviewed tasks |
+| `/worker/chat` | Worker | Chat with manager |
+| `/worker/me/:id` | Worker | Profile |
+| `/manager` | Manager | Manager dashboard |
+| `/manager/verification` | Manager | Verification queue |
+| `/manager/available-workers` | Manager | Available workers |
+| `/manager/pending-invites` | Manager | Pending invitations |
+| `/manager/reviewed` | Manager | Reviewed tasks |
+| `/manager/reports` | Manager | Reports |
+| `/manager/plans` | Manager | Plans & payments |
+| `/manager/chat` | Manager | Chat with workers |
+| `/manager/me/:id` | Manager | Profile |
+| `/admin` | Admin | Admin dashboard |
+| `/admin/users` | Admin | All users |
+| `/admin/requests` | Admin | Manager requests |
+| `/admin/add-plan` | Admin | Plan management |
+| `/admin/payments` | Admin | Manual payments review |
+| `/admin/maintenance` | Admin | Maintenance settings |
+| `/admin/me/:id` | Admin | Profile |
+| `*` | Public | 404 page |
+
+Route guards redirect users based on role, team status (`managerId`), banned state, and auth state. Backend authorization is still enforced on every API call and socket connection.
+
+---
+
+## Real-time Updates
+
+The frontend connects to the backend with Socket.IO using the authenticated cookie session. Events are delivered to server-controlled rooms (user room, `admins`, `managers`, `workers`).
+
+### Main server → client events
+
+| Area | Events |
+| --- | --- |
+| Tasks | `task_created`, `new_task_assigned`, `task_updated`, `task_status_updated`, `task_updated_by_worker`, `task_deleted`, `task_removed` |
+| Verification | `reviewed_tasks_updated`, `verification_updated`, `admin_info_updated` |
+| Team | `my_workers_updated`, `available_workers_updated`, `invite_received`, `invite_updated`, `manager_invites_updated`, `manager_requests_updated` |
+| Billing | `subscription`, `plans_updated`, `manual_payment_updated`, `manual_payments_updated`, `payment_options_updated`, `payment_settings_updated` |
+| Chat | `chat:message`, `chat:message_deleted` |
+| Notifications | `new_notification` |
+| Users | `user_updated`, `admin_info_updated` |
+| Maintenance | `maintenance:updated` |
+| Live location | `live:location`, `worker:location_update` |
+
+### Client → server events
+
+- `join_room` — join the authenticated user room
+- `live:location` — worker live location update
+
+Chat messages and deletes are sent through REST endpoints; the server broadcasts `chat:message` and `chat:message_deleted` events to both participants.
+
+Socket authentication and room membership are handled server-side. Unauthenticated or banned users are rejected or disconnected.
+
+---
+
+## Project Structure
 
 ```text
-┌─────────────────┐     HTTPS + cookies      ┌──────────────────┐
-│  React (Vite)   │ ◄──────────────────────► │  Express API     │
-│  Tailwind UI    │                          │  JWT middleware  │
-│  Context state  │     Socket.IO            │  Mongoose models │
-└────────┬────────┘ ◄──────────────────────► │  Socket server   │
-         │                                   └────────┬─────────┘
-         │                                            │
-         │                                            ▼
-         │                                   ┌──────────────────┐
-         │                                   │    MongoDB       │
-         └──────────────────────────────────►│  Users, Tasks,   │
-                                             │  Verifications…  │
-                                             └──────────────────┘
+frontend/
+├─ public/                  # Static files, icons, manifest assets, robots.txt, sitemap.xml
+├─ src/
+│  ├─ api/                  # Axios API modules per feature
+│  │  ├─ admin.api.js
+│  │  ├─ auth.api.js
+│  │  ├─ billing.api.js
+│  │  ├─ chat.api.js
+│  │  ├─ config.js          # API_URL (REST + Socket.IO)
+│  │  ├─ invitation.api.js
+│  │  ├─ maintenance.api.js
+│  │  ├─ notification.api.js
+│  │  ├─ report.api.js
+│  │  ├─ task.api.js
+│  │  └─ verification.api.js
+│  ├─ config/               # Site metadata config
+│  ├─ context/              # Global app context (auth, data, socket listeners, notifications)
+│  ├─ hooks/                # Feature hooks (useAuth, useTasks, useChat, useSubscriptions, ...)
+│  ├─ router/               # Route definitions and guards
+│  ├─ services/             # Socket.IO client and local storage helpers
+│  ├─ ui/
+│  │  ├─ admin/             # Admin pages and components
+│  │  ├─ manager/           # Manager pages and components
+│  │  ├─ worker/            # Worker pages and components
+│  │  ├─ docs/              # Public documentation page
+│  │  ├─ banned/            # Banned account page
+│  │  ├─ pendingManager/    # Pending manager page
+│  │  ├─ ChatPannel.jsx     # Shared chat panel
+│  │  ├─ NotificationDropdown.jsx
+│  │  ├─ AllPlans.jsx       # Plans + manual payment UI
+│  │  ├─ ReviewedTasks.jsx
+│  │  ├─ ProfilePage.jsx
+│  │  ├─ LandingPage.jsx
+│  │  └─ ...
+│  ├─ utils/                # MaintenanceGate, PlanAccess, PDF helpers, lazy retry
+│  ├─ App.jsx               # App shell, toaster, online/offline handling
+│  ├─ main.jsx              # React root entry
+│  └─ pwa.js                # Service worker registration and update handling
+├─ index.html
+├─ vite.config.js           # Vite, Tailwind, React Compiler, PWA config
+├─ vercel.json              # SPA rewrites and caching headers
+├─ eslint.config.js
+└─ package.json
+```
+
+---
+
+## PWA & Offline Support
+
+- Installable PWA with manifest and icons (`public/icons/`)
+- Service worker registered with auto-update checks (hourly and on tab focus)
+- Navigation requests: **network-first** with offline fallback
+- API requests: **network-only** (never cached)
+- Hashed scripts/styles: **cache-first**
+- `index.html` is intentionally not precached so stale HTML does not hide new deployments
+- Offline detection via `useOnlineStatus` and dedicated `OfflinePage`
+
+---
+
+## Deployment
+
+The project is configured for **Vercel** (`vercel.json`), but works on any static host that supports SPA rewrites.
+
+```bash
+npm run build
+```
+
+Deploy the generated `dist/` directory and ensure:
+
+1. `src/api/config.js` points to the production backend URL.
+2. Backend CORS allows the frontend origin with credentials enabled.
+3. SPA fallback routes are configured (already covered by `vercel.json`).
+
+Live frontend: [https://feildproof.vercel.app](https://feildproof.vercel.app)
+
+---
+
+## Security Notes
+
+- Authentication uses server-set cookies; requests are sent with `withCredentials`.
+- Route guards improve UX only; real authorization is enforced by the backend API and Socket.IO server.
+- Socket rooms are joined server-side after cookie authentication.
+- Private application routes are excluded from search indexing via `vercel.json` headers and `robots.txt`.
+- Uploaded media is validated by the backend; the frontend restricts file pickers and shows upload errors.
+
+---
+
+## License
+
+This project is proprietary. All rights reserved.

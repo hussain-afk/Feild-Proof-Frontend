@@ -7,6 +7,7 @@ import {
   MessageCircle,
   Paperclip,
   Send,
+  Trash2,
   X,
 } from "lucide-react";
 import useChat from "../hooks/useChat.jsx";
@@ -238,13 +239,13 @@ function Media({ media, mine, onOpenImage }) {
   );
 }
 
-function Bubble({ item, myUserId, otherName, onOpenImage }) {
+function Bubble({ item, myUserId, otherName, onOpenImage, onDelete, deleting }) {
   const { msg, media, first, last } = item;
   const mine = getId(msg.sender) === getId(myUserId);
 
   return (
     <div
-      className={`flex items-end gap-2 ${mine ? "justify-end" : "justify-start"} ${
+      className={`group flex items-end gap-2 ${mine ? "justify-end" : "justify-start"} ${
         first ? "mt-3" : "mt-0.5"
       }`}
     >
@@ -253,6 +254,24 @@ function Bubble({ item, myUserId, otherName, onOpenImage }) {
         <div className="w-7 shrink-0">
           {last && <Avatar name={otherName} src={msg.sender?.avatar} />}
         </div>
+      )}
+
+      {/* Apne message par delete button (desktop par hover se, mobile par hamesha) */}
+      {mine && onDelete && (
+        <button
+          type="button"
+          onClick={() => onDelete(msg)}
+          disabled={deleting}
+          aria-label="Delete message"
+          title="Delete message"
+          className={`mb-5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-slate-500 opacity-100 transition hover:bg-rose-500/10 hover:text-rose-400 focus:opacity-100 disabled:opacity-40 sm:opacity-0 sm:group-hover:opacity-100 ${focusRing}`}
+        >
+          {deleting ? (
+            <Loader2 className="h-3.5 w-3.5 animate-spin" />
+          ) : (
+            <Trash2 className="h-3.5 w-3.5" />
+          )}
+        </button>
       )}
 
       <div className={`flex max-w-[78%] flex-col ${mine ? "items-end" : "items-start"}`}>
@@ -488,7 +507,14 @@ function Composer({ onSend, sending }) {
 /* ------------------------------------------------------------------ */
 
 function ChatPanel({ otherUserId, otherName, myUserId }) {
-  const { messages, loading, sending, handleSendMessage } = useChat(otherUserId);
+  const {
+    messages,
+    loading,
+    sending,
+    handleSendMessage,
+    handleDeleteMessage,
+    deletingIds,
+  } = useChat(otherUserId);
   const [atBottom, setAtBottom] = useState(true);
   const [preview, setPreview] = useState(null);
   const bottomRef = useRef(null);
@@ -502,6 +528,16 @@ function ChatPanel({ otherUserId, otherName, myUserId }) {
   const handleScroll = (e) => {
     const el = e.currentTarget;
     setAtBottom(el.scrollHeight - el.scrollTop - el.clientHeight < 80);
+  };
+
+  const handleDeleteRequest = async (msg) => {
+    const id = getId(msg?._id);
+    if (!id) return;
+
+    const confirmed = window.confirm("Delete this message?");
+    if (!confirmed) return;
+
+    await handleDeleteMessage(id);
   };
 
   if (!otherUserId) {
@@ -578,6 +614,8 @@ function ChatPanel({ otherUserId, otherName, myUserId }) {
                   myUserId={myUserId}
                   otherName={otherName}
                   onOpenImage={setPreview}
+                  onDelete={handleDeleteRequest}
+                  deleting={deletingIds?.has(getId(item.msg._id))}
                 />
               )
             )

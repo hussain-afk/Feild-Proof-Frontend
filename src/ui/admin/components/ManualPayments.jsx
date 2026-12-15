@@ -18,6 +18,7 @@ import {
 } from "lucide-react";
 
 import LoadingState from "../../LoadingState.jsx";
+import { socket } from "../../../services/socket.js";
 import {
   approveManualPayment,
   getManualPayments,
@@ -445,6 +446,17 @@ function ManualPayments() {
     load({ silent: true });
   }, [load]);
 
+  // Naya manual payment aaye ya koi admin approve/reject kare to list live refresh
+  useEffect(() => {
+    const onPaymentsUpdated = () => load({ silent: true });
+
+    socket.on("manual_payments_updated", onPaymentsUpdated);
+
+    return () => {
+      socket.off("manual_payments_updated", onPaymentsUpdated);
+    };
+  }, [load]);
+
   useEffect(() => {
     let cancelled = false;
 
@@ -464,8 +476,12 @@ function ManualPayments() {
 
     loadSettings();
 
+    // Doosre admin tab ne toggle kiya ho to yahan bhi sync ho jaye
+    socket.on("payment_settings_updated", loadSettings);
+
     return () => {
       cancelled = true;
+      socket.off("payment_settings_updated", loadSettings);
     };
   }, []);
 

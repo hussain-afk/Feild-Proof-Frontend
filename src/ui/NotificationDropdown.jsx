@@ -3,6 +3,7 @@ import { Bell, MapPin, Trash2, Volume2 } from "lucide-react";
 
 import { context } from "../context/context";
 import useNotification from "../hooks/useNotification";
+import { markNotificationsRead } from "../api/notification.api.js";
 
 const focusRing =
   "focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-400/60";
@@ -105,7 +106,8 @@ function GroupLabel({ children }) {
 /* ------------------------------------------------------------------ */
 
 function NotificationDropdown() {
-  const { notifications, enableNotificationSound } = useContext(context);
+  const { notifications, setNotifications, enableNotificationSound } =
+    useContext(context);
   const { handleDeleteNotification } = useNotification();
 
   const [notifOpen, setNotifOpen] = useState(false);
@@ -119,6 +121,29 @@ function NotificationDropdown() {
   const unreadList = list.filter((n) => !n.isRead);
   const readList = list.filter((n) => n.isRead);
   const unreadCount = unreadList.length;
+
+  // Dropdown kholte hi unread notifications read mark karo (badge clear)
+  useEffect(() => {
+    if (!notifOpen || unreadCount === 0) return;
+
+    let cancelled = false;
+
+    markNotificationsRead()
+      .then(() => {
+        if (cancelled) return;
+
+        setNotifications((items) =>
+          (items || []).map((item) => ({ ...item, isRead: true }))
+        );
+      })
+      .catch(() => {
+        // silent - agli baar try hoga
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [notifOpen, unreadCount, setNotifications]);
 
   useEffect(() => {
     if (!notifOpen) return;

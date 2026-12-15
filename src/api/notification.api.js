@@ -19,6 +19,16 @@ export const getNotifications = async () => {
     }
 }
 
+export const markNotificationsRead = async () => {
+    try {
+        const response = await api.put("/mark-read");
+        return response.data;
+    } catch (error) {
+        console.error("Error marking notifications read:", error);
+        throw error;
+    }
+}
+
 export const deleteNotification = async (notificationId) => {
     try {
         const response = await api.delete(`/del-notification/${notificationId}`);

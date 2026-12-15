@@ -639,6 +639,15 @@ const ContextProvider = ({ children }) => {
       }
     });
 
+    // Admin ne naya plan banaya - plans + subscription data refresh
+    const reloadPlans = debounced(async () => {
+      try {
+        setAllPlans((await getAllPlans()) || []);
+      } catch {
+        // silent
+      }
+    });
+
     const reloadAdmin = debounced(async () => {
       try {
         const [infos, requests] = await Promise.all([
@@ -689,6 +698,7 @@ const ContextProvider = ({ children }) => {
       socket.on("manager_invites_updated", reloadManagerInvites);
       socket.on("invite_updated", reloadManagerInvites);
       socket.on("subscription", handleSubscriptionUpdate);
+      socket.on("plans_updated", reloadPlans);
     }
 
     if (role === "worker") {
@@ -711,6 +721,7 @@ const ContextProvider = ({ children }) => {
       reloadManagerInvites.cancel();
       reloadAdmin.cancel();
       reloadReviewedTasks.cancel();
+      reloadPlans.cancel();
 
       socket.off("new_task_assigned", onNewTask);
       socket.off("new_notification", onNotification);
@@ -729,6 +740,7 @@ const ContextProvider = ({ children }) => {
       socket.off("admin_info_updated", reloadAdmin);
       socket.off("manager_requests_updated", reloadAdmin);
       socket.off("subscription", handleSubscriptionUpdate);
+      socket.off("plans_updated", reloadPlans);
       socket.off("reviewed_tasks_updated", reloadReviewedTasks);
     };
   }, [userId, role, playNotificationSound, fetchReviewedTasks]);

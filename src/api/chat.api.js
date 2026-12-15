@@ -19,6 +19,16 @@ export const getMessages = async (otherUserId) => {
   }
 };
 
+export const deleteMessage = async (messageId) => {
+  try {
+    const response = await api.delete(`/${messageId}`);
+    return response.data;
+  } catch (error) {
+    console.error("Error deleting message:", error);
+    throw error;
+  }
+};
+
 export const sendMessage = async (toUserId, text, file = null) => {
   const formData = new FormData();
   formData.append("toUserId", toUserId);
