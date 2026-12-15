@@ -12,6 +12,7 @@ import {
   Menu,
   ShieldCheck,
   X,
+  Banknote,
 } from "lucide-react";
 import useAuth from "../../../hooks/useAuth";
 import { context } from "../../../context/context.jsx";
@@ -76,6 +77,12 @@ function AdminSidebar() {
       title: "Overview",
       items: [
         { id: "overview", label: "Dashboard", path: "/admin", icon: LayoutDashboard, end: true },
+      ],
+    },
+    {
+      title: "Revenue",
+      items: [
+        { id: "payments", label: "Payments", path: "/admin/payments", icon: Banknote, end: false },
       ],
     },
     {

@@ -13,9 +13,22 @@ import {
   CalendarDays,
   X,
   CheckCircle2,
+  Banknote,
+  Building2,
+  Copy,
+  Loader2,
+  Smartphone,
+  Upload,
+  AlertCircle,
 } from "lucide-react";
 import useSubscriptions from "../hooks/useSubscriptions";
-import { verifyPayment } from "../api/billing.api";
+import { socket } from "../services/socket.js";
+import {
+  verifyPayment,
+  getPaymentOptions,
+  getMyPayments,
+  submitManualPaymentRequest,
+} from "../api/billing.api";
 
 /* ------------------------------------------------------------------ */
 /* Helpers                                                              */
@@ -116,7 +129,16 @@ const formatDate = (value) =>
 /* Plan Card                                                            */
 /* ------------------------------------------------------------------ */
 
-function PlanCard({ plan, isCurrent, isBestValue, onChoose, onCancel }) {
+function PlanCard({
+  plan,
+  isCurrent,
+  isBestValue,
+  onChoose,
+  onCancel,
+  onPayManual,
+  manualEnabled,
+  safepayEnabled,
+}) {
   const [showAll, setShowAll] = useState(false);
 
   const free = isFreePlan(plan);
@@ -201,7 +223,7 @@ function PlanCard({ plan, isCurrent, isBestValue, onChoose, onCancel }) {
                 </button>
               )}
             </>
-          ) : (
+          ) : free || safepayEnabled || !available ? (
             <button
               type="button"
               disabled={!available}
@@ -219,6 +241,22 @@ function PlanCard({ plan, isCurrent, isBestValue, onChoose, onCancel }) {
                   ? "Get started free"
                   : "Choose this plan"
                 : "Not available"}
+            </button>
+          ) : (
+            <div className="flex min-h-10 w-full items-center justify-center rounded-lg border border-dashed border-slate-800 bg-[#0b1220] px-3 text-center text-xs text-slate-500">
+              Card payments are temporarily unavailable
+              {manualEnabled ? " — use bank / JazzCash below" : ""}
+            </div>
+          )}
+
+          {manualEnabled && !isCurrent && !free && available && (
+            <button
+              type="button"
+              onClick={() => onPayManual(plan)}
+              className={`mt-2 flex h-9 w-full items-center justify-center gap-2 rounded-lg border border-slate-700 text-sm font-medium text-slate-300 transition hover:border-amber-500/40 hover:bg-amber-500/10 hover:text-amber-200 ${focusRing}`}
+            >
+              <Banknote size={15} />
+              Pay via bank / JazzCash
             </button>
           )}
         </div>
@@ -371,6 +409,373 @@ function ConfirmCancel({ plan, onClose, onConfirm }) {
 }
 
 /* ------------------------------------------------------------------ */
+/* Manual Payment Modal (JazzCash / Easypaisa / Bank transfer)          */
+/* ------------------------------------------------------------------ */
+
+const METHOD_ICONS = {
+  jazzcash: Smartphone,
+  easypaisa: Smartphone,
+  bank_transfer: Building2,
+};
+
+const copyToClipboard = async (value) => {
+  if (!value) return;
+
+  try {
+    await navigator.clipboard.writeText(String(value));
+    toast.success("Copied");
+  } catch {
+    toast.error("Could not copy. Please type it manually.");
+  }
+};
+
+function ManualPaymentModal({ plan, config, onClose, onSubmitted }) {
+  const methods = Array.isArray(config?.methods) ? config.methods : [];
+
+  const [methodId, setMethodId] = useState(methods[0]?.id || "");
+  const [reference, setReference] = useState("");
+  const [note, setNote] = useState("");
+  const [file, setFile] = useState(null);
+  const [preview, setPreview] = useState("");
+  const [error, setError] = useState("");
+  const [submitting, setSubmitting] = useState(false);
+
+  const selected =
+    methods.find((method) => method.id === methodId) || methods[0] || null;
+
+  useEffect(() => {
+    const onKey = (event) => {
+      if (event.key === "Escape" && !submitting) onClose();
+    };
+
+    document.addEventListener("keydown", onKey);
+
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+
+    return () => {
+      document.removeEventListener("keydown", onKey);
+      document.body.style.overflow = previousOverflow;
+    };
+  }, [onClose, submitting]);
+
+  useEffect(
+    () => () => {
+      if (preview) URL.revokeObjectURL(preview);
+    },
+    [preview]
+  );
+
+  const handleFile = (event) => {
+    const next = event.target.files?.[0] || null;
+
+    if (next && next.size > 10 * 1024 * 1024) {
+      setError("Screenshot must be smaller than 10 MB");
+      return;
+    }
+
+    setError("");
+    setFile(next);
+
+    setPreview((previous) => {
+      if (previous) URL.revokeObjectURL(previous);
+      return next ? URL.createObjectURL(next) : "";
+    });
+  };
+
+  const handleSubmit = async (event) => {
+    event.preventDefault();
+
+    const trimmed = reference.trim();
+
+    if (trimmed.length < 4) {
+      setError("Transaction ID must be at least 4 characters");
+      return;
+    }
+
+    setError("");
+    setSubmitting(true);
+
+    try {
+      const data = await submitManualPaymentRequest({
+        planId: plan._id,
+        method: methodId,
+        reference: trimmed,
+        note: note.trim(),
+        proofFile: file,
+      });
+
+      toast.success(
+        data?.message || "Payment request submitted. An admin will verify it."
+      );
+
+      onSubmitted?.(data?.payment || null);
+      onClose();
+    } catch (submitError) {
+      setError(
+        submitError?.message ||
+          "Could not submit the request. Please try again."
+      );
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  return (
+    <div
+      className="fixed inset-0 z-50 flex items-end justify-center bg-black/70 p-0 backdrop-blur-sm sm:items-center sm:p-4"
+      onClick={() => !submitting && onClose()}
+    >
+      <div
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="manual-payment-title"
+        onClick={(event) => event.stopPropagation()}
+        className="max-h-[92vh] w-full max-w-xl overflow-y-auto rounded-t-2xl border border-slate-800 bg-[#111827] shadow-2xl sm:rounded-2xl"
+      >
+        <div className="flex items-start justify-between gap-3 border-b border-slate-800 p-5">
+          <div>
+            <h2
+              id="manual-payment-title"
+              className="text-lg font-semibold capitalize text-white"
+            >
+              Pay for {plan.plan} — {formatPrice(plan.price)}
+            </h2>
+
+            <p className="mt-1 text-xs text-slate-400">
+              Send the payment, then submit the transaction ID. An admin will
+              verify it and activate your plan.
+            </p>
+          </div>
+
+          <button
+            type="button"
+            onClick={onClose}
+            disabled={submitting}
+            aria-label="Close dialog"
+            className={`rounded-md p-1.5 text-slate-500 hover:bg-slate-800 hover:text-white disabled:opacity-50 ${focusRing}`}
+          >
+            <X size={16} />
+          </button>
+        </div>
+
+        <form onSubmit={handleSubmit} className="space-y-5 p-5">
+          <fieldset>
+            <legend className="text-[11px] font-medium uppercase tracking-wide text-slate-500">
+              Payment method
+            </legend>
+
+            <div className="mt-2 grid gap-2 sm:grid-cols-3">
+              {methods.map((method) => {
+                const Icon = METHOD_ICONS[method.id] || Banknote;
+                const active = method.id === methodId;
+
+                return (
+                  <label
+                    key={method.id}
+                    className={`flex cursor-pointer items-center gap-2 rounded-lg border p-3 text-sm transition ${
+                      active
+                        ? "border-amber-500/50 bg-amber-500/10 text-amber-100"
+                        : "border-slate-800 bg-[#0b1220] text-slate-300 hover:border-slate-700"
+                    }`}
+                  >
+                    <input
+                      type="radio"
+                      name="manual-method"
+                      value={method.id}
+                      checked={active}
+                      onChange={() => setMethodId(method.id)}
+                      className="sr-only"
+                    />
+
+                    <Icon size={16} className="shrink-0" />
+                    <span className="min-w-0 truncate">{method.label}</span>
+                  </label>
+                );
+              })}
+            </div>
+          </fieldset>
+
+          {selected && (
+            <div className="rounded-xl border border-slate-800 bg-[#0b1220] p-4">
+              <p className="text-[11px] font-medium uppercase tracking-wide text-slate-500">
+                Send {formatPrice(plan.price)} to
+              </p>
+
+              <dl className="mt-2 space-y-2 text-sm">
+                {selected.accountTitle && (
+                  <div className="flex items-center justify-between gap-3">
+                    <dt className="text-slate-500">Account title</dt>
+                    <dd className="text-right font-medium text-white">
+                      {selected.accountTitle}
+                    </dd>
+                  </div>
+                )}
+
+                {selected.accountNumber && (
+                  <div className="flex items-center justify-between gap-3">
+                    <dt className="text-slate-500">
+                      {selected.id === "bank_transfer"
+                        ? "Account number"
+                        : "Number"}
+                    </dt>
+                    <dd className="flex items-center gap-2 text-right font-mono font-medium text-white">
+                      {selected.accountNumber}
+                      <button
+                        type="button"
+                        onClick={() => copyToClipboard(selected.accountNumber)}
+                        aria-label="Copy account number"
+                        className={`rounded p-1 text-slate-400 hover:bg-slate-800 hover:text-white ${focusRing}`}
+                      >
+                        <Copy size={13} />
+                      </button>
+                    </dd>
+                  </div>
+                )}
+
+                {selected.iban && (
+                  <div className="flex items-center justify-between gap-3">
+                    <dt className="text-slate-500">IBAN</dt>
+                    <dd className="flex items-center gap-2 break-all text-right font-mono text-xs font-medium text-white">
+                      {selected.iban}
+                      <button
+                        type="button"
+                        onClick={() => copyToClipboard(selected.iban)}
+                        aria-label="Copy IBAN"
+                        className={`rounded p-1 text-slate-400 hover:bg-slate-800 hover:text-white ${focusRing}`}
+                      >
+                        <Copy size={13} />
+                      </button>
+                    </dd>
+                  </div>
+                )}
+
+                {selected.bankName && (
+                  <div className="flex items-center justify-between gap-3">
+                    <dt className="text-slate-500">Bank</dt>
+                    <dd className="text-right font-medium text-white">
+                      {selected.bankName}
+                    </dd>
+                  </div>
+                )}
+              </dl>
+
+              {config?.note && (
+                <p className="mt-3 border-t border-slate-800 pt-3 text-xs leading-relaxed text-slate-400">
+                  {config.note}
+                </p>
+              )}
+            </div>
+          )}
+
+          <div>
+            <label
+              htmlFor="manual-reference"
+              className="text-[11px] font-medium uppercase tracking-wide text-slate-500"
+            >
+              Transaction ID / reference{" "}
+              <span className="text-rose-400">*</span>
+            </label>
+
+            <input
+              id="manual-reference"
+              type="text"
+              value={reference}
+              onChange={(event) => setReference(event.target.value)}
+              maxLength={120}
+              required
+              placeholder="e.g. 1234567890123 (JazzCash TID or bank ref)"
+              className={`mt-2 h-10 w-full rounded-lg border border-slate-800 bg-[#0b1220] px-3 text-sm text-white placeholder:text-slate-600 outline-none transition focus:border-amber-500/60 focus:ring-2 focus:ring-amber-500/20 ${focusRing}`}
+            />
+          </div>
+
+          <div>
+            <p className="text-[11px] font-medium uppercase tracking-wide text-slate-500">
+              Receipt screenshot (recommended)
+            </p>
+
+            <label
+              className={`mt-2 flex cursor-pointer items-center justify-center gap-2 rounded-lg border border-dashed border-slate-700 bg-[#0b1220] px-4 py-5 text-sm text-slate-400 transition hover:border-amber-500/40 hover:text-amber-200 ${focusRing}`}
+            >
+              <Upload size={16} />
+              {file ? file.name : "Upload receipt (max 10 MB)"}
+
+              <input
+                type="file"
+                accept="image/*"
+                onChange={handleFile}
+                className="sr-only"
+              />
+            </label>
+
+            {preview && (
+              <img
+                src={preview}
+                alt="Receipt preview"
+                className="mt-3 max-h-40 w-auto rounded-lg border border-slate-800 object-contain"
+              />
+            )}
+          </div>
+
+          <div>
+            <label
+              htmlFor="manual-note"
+              className="text-[11px] font-medium uppercase tracking-wide text-slate-500"
+            >
+              Note (optional)
+            </label>
+
+            <textarea
+              id="manual-note"
+              value={note}
+              onChange={(event) => setNote(event.target.value)}
+              rows={2}
+              maxLength={500}
+              placeholder="e.g. Sent from my Easypaisa wallet"
+              className={`mt-2 w-full resize-none rounded-lg border border-slate-800 bg-[#0b1220] p-3 text-sm text-white placeholder:text-slate-600 outline-none transition focus:border-amber-500/60 focus:ring-2 focus:ring-amber-500/20 ${focusRing}`}
+            />
+          </div>
+
+          {error && (
+            <div
+              role="alert"
+              className="flex items-start gap-2 rounded-lg border border-rose-500/30 bg-rose-500/10 p-3 text-sm text-rose-200"
+            >
+              <AlertCircle size={16} className="mt-0.5 shrink-0" />
+              <span>{error}</span>
+            </div>
+          )}
+
+          <div className="flex flex-col-reverse gap-2 border-t border-slate-800 pt-4 sm:flex-row sm:justify-end">
+            <button
+              type="button"
+              onClick={onClose}
+              disabled={submitting}
+              className={`h-10 rounded-lg border border-slate-700 px-4 text-sm font-medium text-slate-300 hover:bg-slate-800 disabled:opacity-50 ${focusRing}`}
+            >
+              Cancel
+            </button>
+
+            <button
+              type="submit"
+              disabled={submitting || methods.length === 0}
+              className={`inline-flex h-10 items-center justify-center gap-2 rounded-lg bg-amber-500 px-5 text-sm font-semibold text-slate-950 transition hover:bg-amber-400 disabled:cursor-not-allowed disabled:opacity-60 ${focusRing}`}
+            >
+              {submitting ? (
+                <Loader2 size={16} className="animate-spin" />
+              ) : (
+                <CheckCircle2 size={16} />
+              )}
+              Submit payment request
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  );
+}
+
+/* ------------------------------------------------------------------ */
 /* Page                                                                 */
 /* ------------------------------------------------------------------ */
 
@@ -391,6 +796,55 @@ function AllPlans() {
 
   const [filter, setFilter] = useState("all");
   const [planToCancel, setPlanToCancel] = useState(null);
+  const [manualConfig, setManualConfig] = useState(null);
+  const [manualPlan, setManualPlan] = useState(null);
+  const [myPayments, setMyPayments] = useState([]);
+  const [safepayEnabled, setSafepayEnabled] = useState(true);
+
+  useEffect(() => {
+    let cancelled = false;
+
+    const loadManualPayments = async () => {
+      const [options, payments] = await Promise.all([
+        getPaymentOptions().catch(() => null),
+        getMyPayments().catch(() => []),
+      ]);
+
+      if (cancelled) return;
+
+      setManualConfig(options?.manual || null);
+      setSafepayEnabled(options?.safepayEnabled !== false);
+      setMyPayments(Array.isArray(payments) ? payments : []);
+    };
+
+    // Admin approve karte hi plan activate hota hai aur socket event aata hai.
+    // Us waqt pending banner ko stale na chhodo - payments dobara fetch karo.
+    const refreshPayments = async () => {
+      const payments = await getMyPayments().catch(() => []);
+
+      if (cancelled) return;
+      setMyPayments(Array.isArray(payments) ? payments : []);
+    };
+
+    loadManualPayments();
+    socket.on("subscription", refreshPayments);
+
+    return () => {
+      cancelled = true;
+      socket.off("subscription", refreshPayments);
+    };
+  }, []);
+
+  const pendingManual = useMemo(
+    () =>
+      myPayments.find(
+        (payment) =>
+          payment.provider === "manual" && payment.status === "pending"
+      ) || null,
+    [myPayments]
+  );
+
+  const manualEnabled = manualConfig?.enabled === true;
 
   useEffect(() => {
     if (paymentHandled.current) return;
@@ -450,6 +904,13 @@ function AllPlans() {
   const handleChoosePlan = async (plan) => {
     if (isFreePlan(plan)) {
       toast("The Free plan is available on every account.");
+      return;
+    }
+
+    if (!safepayEnabled) {
+      toast.error(
+        "Card payments are temporarily unavailable. Please use bank / JazzCash."
+      );
       return;
     }
 
@@ -560,6 +1021,38 @@ function AllPlans() {
           </div>
         )}
 
+        {/* Pending manual payment */}
+        {pendingManual && (
+          <div className="mt-4 flex flex-col gap-3 rounded-xl border border-amber-500/30 bg-amber-500/[0.07] p-4 sm:flex-row sm:items-center sm:justify-between">
+            <div className="flex items-start gap-3">
+              <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-amber-500/15 text-amber-300">
+                <Banknote size={18} />
+              </div>
+
+              <div>
+                <p className="text-sm font-medium text-amber-100">
+                  Manual payment under review
+                </p>
+
+                <p className="mt-0.5 text-xs text-amber-200/70">
+                  {formatPrice((pendingManual.amount || 0) / 100)} for{" "}
+                  <span className="capitalize">
+                    {pendingManual.plan || "your"} plan
+                  </span>
+                  {pendingManual.reference
+                    ? ` · Ref ${pendingManual.reference}`
+                    : ""}
+                </p>
+              </div>
+            </div>
+
+            <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-amber-500/30 bg-amber-500/10 px-3 py-1 text-[11px] font-medium text-amber-200">
+              <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-amber-400" />
+              Awaiting admin review
+            </span>
+          </div>
+        )}
+
         {/* Section heading */}
         <div className="mt-10 flex items-center justify-between">
           <h2 className="text-sm font-medium text-slate-300">
@@ -610,6 +1103,9 @@ function AllPlans() {
                   isBestValue={plan._id === bestValueId && !current}
                   onChoose={handleChoosePlan}
                   onCancel={setPlanToCancel}
+                  onPayManual={setManualPlan}
+                  manualEnabled={manualEnabled}
+                  safepayEnabled={safepayEnabled}
                 />
               );
             })}
@@ -621,7 +1117,13 @@ function AllPlans() {
           <div className="flex flex-col items-center justify-between gap-2 text-center sm:flex-row sm:text-left">
             <div className="flex items-center gap-2 text-xs text-slate-500">
               <Shield size={14} className="text-slate-500" />
-              Secure payments via Safepay
+              {safepayEnabled
+                ? manualEnabled
+                  ? "Secure payments via Safepay or manual transfer"
+                  : "Secure payments via Safepay"
+                : manualEnabled
+                  ? "Payments via bank transfer / JazzCash"
+                  : "Payments are temporarily unavailable"}
             </div>
 
             <span className="text-xs text-slate-600">
@@ -637,6 +1139,20 @@ function AllPlans() {
           plan={planToCancel}
           onClose={() => setPlanToCancel(null)}
           onConfirm={handleConfirmCancel}
+        />
+      )}
+
+      {/* Manual payment modal */}
+      {manualPlan && (
+        <ManualPaymentModal
+          plan={manualPlan}
+          config={manualConfig}
+          onClose={() => setManualPlan(null)}
+          onSubmitted={(payment) => {
+            if (payment) {
+              setMyPayments((previous) => [payment, ...previous]);
+            }
+          }}
         />
       )}
     </div>

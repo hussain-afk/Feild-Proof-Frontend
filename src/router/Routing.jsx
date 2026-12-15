@@ -71,6 +71,10 @@ const AddPlanPage = lazyWithRetry(() =>
   import("../ui/admin/pages/AddPlanPage.jsx")
 );
 
+const ManualPaymentsPage = lazyWithRetry(() =>
+  import("../ui/admin/pages/ManualPaymentsPage.jsx")
+);
+
 const AllPlansPage = lazyWithRetry(() =>
   import("../ui/manager/pages/AllPlansPage.jsx")
 );
@@ -546,6 +550,15 @@ const Routing = () => {
           element={
             <Page>
               <AddPlanPage />
+            </Page>
+          }
+        />
+
+        <Route
+          path="payments"
+          element={
+            <Page>
+              <ManualPaymentsPage />
             </Page>
           }
         />
