@@ -1,5 +1,5 @@
 import { useState, useContext, useEffect, useMemo } from "react";
-import feildproofLogo from "../../../assets/fieldproof-logo.png";
+import proovixLogo from "../../../assets/proovix-logo.png";
 import {
   CheckSquare,
   UserCircle,
@@ -10,7 +10,6 @@ import {
   ChevronLeft,
   ChevronRight,
   Menu,
-  ShieldCheck,
   X,
   MessageCircle,
 } from "lucide-react";
@@ -129,8 +128,8 @@ function WorkerSidebar() {
       <div className="sticky top-0 z-40 flex w-full items-center justify-between border-b border-slate-800/80 bg-[#0a0f1a]/90 px-4 pb-3 pt-[max(0.75rem,env(safe-area-inset-top))] backdrop-blur-md lg:hidden">
         <div className="flex items-center gap-2.5">
           <img
-            src={feildproofLogo}
-            alt="FieldProof Logo"
+            src={proovixLogo}
+            alt="Proovix Logo"
             className="h-10 w-auto"
           />
           {rolePill}
@@ -185,14 +184,18 @@ function WorkerSidebar() {
 
         {/* Brand */}
         <div className="relative flex h-[4.5rem] shrink-0 items-center gap-3 border-b border-slate-800/80 px-4">
-          <div className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-white shadow-lg ${ACCENT.tile}`}>
-            <ShieldCheck className="h-5 w-5" />
-          </div>
+          {!showLabels && (
+            <img
+              src="/icons/icon-192.png"
+              alt="Proovix"
+              className="h-10 w-10 shrink-0 rounded-xl"
+            />
+          )}
           {showLabels && (
             <>
               <img
-                src={feildproofLogo}
-                alt="FieldProof Logo"
+                src={proovixLogo}
+                alt="Proovix Logo"
                 className="h-9 w-auto min-w-0"
               />
               <span className="ml-auto hidden lg:inline-flex">{rolePill}</span>
@@ -352,7 +355,7 @@ function WorkerSidebar() {
                     {user?.name || "Worker"}
                   </p>
                   <p className="truncate text-[11px] text-slate-500">
-                    {user?.email || "worker@fieldproof.com"}
+                    {user?.email || "worker@proovix.com"}
                   </p>
                 </div>
               </NavLink>

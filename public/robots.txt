@@ -1,4 +1,4 @@
-# FieldProof is an authenticated app: only the public landing + docs may be crawled.
+# Proovix is an authenticated app: only the public landing + docs may be crawled.
 User-agent: *
 Allow: /$
 Allow: /docs
@@ -80,4 +80,4 @@ Disallow: /
 User-agent: SemrushBot
 Disallow: /
 
-Sitemap: https://feildproof.vercel.app/sitemap.xml
+Sitemap: https://proovix.vercel.app/sitemap.xml

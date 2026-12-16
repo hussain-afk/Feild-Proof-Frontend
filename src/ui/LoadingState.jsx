@@ -1,7 +1,7 @@
 import logo from "/favicon.png";
 
 function LoadingState({
-  message = "Loading FieldProof",
+  message = "Loading Proovix",
   subtext = "Preparing your workspace",
   fullScreen = true, // false: sirf page ke hisse mein dikhe (sidebar/header na dhake)
 }) {

@@ -49,19 +49,19 @@ export default function usePageMeta({
     }
     canonicalLink.setAttribute("href", canonicalUrl);
 
-    const oldJsonLd = document.head.querySelector('script[data-fieldproof-jsonld="true"]');
+    const oldJsonLd = document.head.querySelector('script[data-proovix-jsonld="true"]');
     if (oldJsonLd) oldJsonLd.remove();
 
     if (jsonLd) {
       const script = document.createElement("script");
       script.type = "application/ld+json";
-      script.setAttribute("data-fieldproof-jsonld", "true");
+      script.setAttribute("data-proovix-jsonld", "true");
       script.textContent = JSON.stringify(jsonLd);
       document.head.appendChild(script);
     }
 
     return () => {
-      const script = document.head.querySelector('script[data-fieldproof-jsonld="true"]');
+      const script = document.head.querySelector('script[data-proovix-jsonld="true"]');
       if (script) script.remove();
     };
   }, [title, description, canonical, noIndex, jsonLd]);

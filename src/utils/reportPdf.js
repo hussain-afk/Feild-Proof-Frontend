@@ -1,5 +1,5 @@
 /**
- * FieldProof — report PDF builders.
+ * Proovix — report PDF builders.
  * jsPDF is loaded only when downloading (same pattern as the payslip).
  */
 
@@ -92,7 +92,7 @@ export const downloadMonthlyReportPdf = async (report, options = {}) => {
     doc.setFont("helvetica", "bold");
     doc.setFontSize(17);
     doc.setTextColor(255, 255, 255);
-    doc.text("FieldProof", M, 13);
+    doc.text("Proovix", M, 13);
 
     doc.setFont("helvetica", "normal");
     doc.setFontSize(9);
@@ -373,14 +373,14 @@ export const downloadMonthlyReportPdf = async (report, options = {}) => {
     doc.setFontSize(7.5);
     doc.setTextColor(...MUTED);
     doc.text(
-      `FieldProof • ${options.managerName || "Manager"} • ${monthLabel(report?.month)}`,
+      `Proovix • ${options.managerName || "Manager"} • ${monthLabel(report?.month)}`,
       M,
       H - 9
     );
     doc.text(`Page ${page} of ${pages}`, W - M, H - 9, { align: "right" });
   }
 
-  doc.save(`fieldproof-monthly-${report?.month || "report"}.pdf`);
+  doc.save(`proovix-monthly-${report?.month || "report"}.pdf`);
 };
 
 /* ------------------------------------------------------------------ */
@@ -466,7 +466,7 @@ export const downloadTaskReportPdf = async (row, options = {}) => {
   doc.setFont("helvetica", "bold");
   doc.setFontSize(17);
   doc.setTextColor(255, 255, 255);
-  doc.text("FieldProof", M, 13);
+  doc.text("Proovix", M, 13);
 
   doc.setFont("helvetica", "normal");
   doc.setFontSize(9);
@@ -614,7 +614,7 @@ export const downloadTaskReportPdf = async (row, options = {}) => {
   doc.setFontSize(7.5);
   doc.setTextColor(...MUTED);
   doc.text(
-    `FieldProof • ${options.managerName || "Manager"} • This record was generated from worker GPS and photo proof.`,
+    `Proovix • ${options.managerName || "Manager"} • This record was generated from worker GPS and photo proof.`,
     M,
     H - 10
   );
@@ -625,5 +625,5 @@ export const downloadTaskReportPdf = async (row, options = {}) => {
     .replace(/^-|-$/g, "")
     .slice(0, 30);
 
-  doc.save(`fieldproof-task-${slug || "report"}.pdf`);
+  doc.save(`proovix-task-${slug || "report"}.pdf`);
 };

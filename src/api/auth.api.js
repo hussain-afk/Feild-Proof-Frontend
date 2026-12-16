@@ -3,7 +3,7 @@ import { API_URL } from "./config.js";
 
 const api = axios.create({
     baseURL: `${API_URL}/api/auth/`,
-    // https://feild-proof-backend.onrender.com
+    // The production API host is configured in src/api/config.js.
     headers: {
         "Content-Type": "application/json",
     },

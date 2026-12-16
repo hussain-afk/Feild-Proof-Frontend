@@ -1,7 +1,7 @@
 import { useState, useContext } from "react";
 import useAuth from "../hooks/useAuth";
 import { context } from "../context/context.jsx";
-import feildproofLogo from "../assets/fieldproof-logo.png";
+import proovixLogo from "../assets/proovix-logo.png";
 
 import {
   Mail,
@@ -105,8 +105,8 @@ const inputClass =
 function Logo({ compact = false }) {
   return (
     <img
-      src={feildproofLogo}
-      alt="FieldProof"
+      src={proovixLogo}
+      alt="Proovix"
       className={`w-auto object-contain ${compact ? "h-9" : "h-10"}`}
     />
   );
@@ -217,7 +217,7 @@ function FeaturePanel() {
 
       <div className="mt-6 flex items-center justify-between border-t border-slate-800/80 pt-4">
         <p className="text-[11px] text-slate-600">
-          © {new Date().getFullYear()} FieldProof
+          © {new Date().getFullYear()} Proovix
         </p>
         <span className="flex items-center gap-1.5 text-[11px] text-slate-500">
           <ShieldCheck size={13} className="text-emerald-400" />
@@ -237,9 +237,9 @@ function AuthPage() {
   const { register, login } = useAuth();
 
   usePageMeta({
-    title: "Sign in or Register | FieldProof",
+    title: "Sign in or Register | Proovix",
     description:
-      "Sign in to your FieldProof workspace or create a worker account. Managers can request approval from an administrator.",
+      "Sign in to your Proovix workspace or create a worker account. Managers can request approval from an administrator.",
     canonical: "/auth",
     noIndex: true,
   });
@@ -447,7 +447,7 @@ function AuthPage() {
             <p className="mt-4 border-t border-slate-800/70 pt-4 text-center text-xs text-slate-500">
               {isLogin ? (
                 <>
-                  New to FieldProof?{" "}
+                  New to Proovix?{" "}
                   <button
                     type="button"
                     onClick={() => switchMode("signup")}

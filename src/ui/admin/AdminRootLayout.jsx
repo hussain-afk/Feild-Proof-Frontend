@@ -62,8 +62,8 @@ function TopBar() {
 
 function AdminRootLayout() {
   usePageMeta({
-    title: "Admin Workspace | FieldProof",
-    description: "Private FieldProof administrator workspace.",
+    title: "Admin Workspace | Proovix",
+    description: "Private Proovix administrator workspace.",
     canonical: "/",
     noIndex: true,
   });

@@ -528,7 +528,7 @@ const VerificationCard = ({
         isOpen={isImageModalOpen}
         onClose={closeImageModal}
         title={selectedImageType || "Verification Photo"}
-        subtitle="FieldProof • Verification Evidence"
+        subtitle="Proovix • Verification Evidence"
         maxWidth="w-full"
       >
         <div className="relative flex min-h-full flex-col items-center justify-center gap-5">
@@ -544,7 +544,7 @@ const VerificationCard = ({
 
           {/* Image Info */}
           <p className="text-center text-xs text-slate-500">
-            {selectedImageType} • FieldProof Verification
+            {selectedImageType} • Proovix Verification
           </p>
         </div>
       </Modal>

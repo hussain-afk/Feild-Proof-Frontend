@@ -9,8 +9,8 @@ function Pending() {
   const { logout } = useAuth();
 
   usePageMeta({
-    title: "Approval Pending | FieldProof",
-    description: "This FieldProof manager account is waiting for administrator approval.",
+    title: "Approval Pending | Proovix",
+    description: "This Proovix manager account is waiting for administrator approval.",
     canonical: "/",
     noIndex: true,
   });

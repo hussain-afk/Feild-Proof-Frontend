@@ -1,8 +1,8 @@
-# FieldProof — Frontend
+# Proovix — Frontend
 
 **Field work verification platform** — GPS check-ins, photo proof, manager review, billing, chat, and real-time team workflows.
 
-FieldProof helps managers assign site tasks, workers prove attendance with location and photos, and teams review and manage work in one place.
+Proovix helps managers assign site tasks, workers prove attendance with location and photos, and teams review and manage work in one place.
 
 > This repository contains the **React frontend only**. The backend API lives in a separate private repository and is consumed over HTTP + Socket.IO.
 
@@ -21,6 +21,7 @@ FieldProof helps managers assign site tasks, workers prove attendance with locat
 - [Real-time Updates](#real-time-updates)
 - [Project Structure](#project-structure)
 - [PWA & Offline Support](#pwa--offline-support)
+- [Branding & SEO](#branding--seo)
 - [Deployment](#deployment)
 - [Security Notes](#security-notes)
 
@@ -28,7 +29,7 @@ FieldProof helps managers assign site tasks, workers prove attendance with locat
 
 ## Overview
 
-FieldProof is built for field teams such as construction, inspections, deliveries, and site visits:
+Proovix is built for field teams such as construction, inspections, deliveries, and site visits:
 
 1. A **manager** creates a task with an optional site location and radius, due date, and assigned workers.
 2. A **worker** checks in and out with GPS + a proof photo.
@@ -186,7 +187,7 @@ Workers join a manager's team through an **invite → accept** flow. Registratio
 
 - Node.js **20.19+** (or newer)
 - npm
-- A running FieldProof backend API
+- A running Proovix backend API
 
 ### Installation
 
@@ -386,6 +387,42 @@ frontend/
 
 ---
 
+## Branding & SEO
+
+**Brand:** Proovix · **Domain:** `https://proovix.vercel.app` · **Tagline:** Verify · Track · Grow
+
+### Brand assets
+
+| Asset | Path | Size |
+| --- | --- | --- |
+| Logo (dark UI) | `src/assets/proovix-logo.png` | 425 × 142 |
+| Logo (public) | `public/proovix-logo.png` | 425 × 142 |
+| JSON-LD logo | `public/icons/icon-512.png` | 512 × 512 |
+| Favicon | `public/favicon.png` | 64 × 64 |
+| Apple touch icon | `public/apple-touch-icon.png` | 180 × 180 |
+| PWA icons | `public/icons/icon-192.png`, `icon-512.png` | 192 / 512 |
+| Social share card | `public/og-image.png` | 1200 × 630 |
+| Desktop app icon | `proovix-desktop/build/icon.ico` | multi-size |
+
+### Search engine setup
+
+- `index.html` carries the brand title, description, keywords, canonical URL, Open Graph, Twitter card, and JSON-LD for `Organization`, `WebSite`, `SoftwareApplication` and `FAQPage`.
+- `public/sitemap.xml` lists the landing page and `/docs`.
+- `public/robots.txt` allows only the public landing and docs, and blocks private app routes plus AI crawlers.
+- Private routes also send `X-Robots-Tag: noindex` from `vercel.json`.
+
+### Getting indexed as "Proovix"
+
+1. Open **Google Search Console** → add the property `https://proovix.vercel.app`.
+2. Verify with the HTML file method: download Google's token file and place it in `public/`. The existing `public/google0a635caa2bbba999.html` is the verification token from the previous domain, so it must be replaced with the new one.
+3. Submit `https://proovix.vercel.app/sitemap.xml`.
+4. Use **URL Inspection → Request indexing** for `/` and `/docs`.
+5. Keep the brand name in the page title, H1 area, and body copy — it already appears in the title, hero paragraph, FAQ and footer.
+
+> Indexing is controlled by Google. A new domain usually takes a few days to a few weeks before it appears for the brand query.
+
+---
+
 ## Deployment
 
 The project is configured for **Vercel** (`vercel.json`), but works on any static host that supports SPA rewrites.
@@ -396,11 +433,19 @@ npm run build
 
 Deploy the generated `dist/` directory and ensure:
 
-1. `src/api/config.js` points to the production backend URL.
+1. `src/api/config.js` points to the production backend URL (override with `VITE_API_URL`).
 2. Backend CORS allows the frontend origin with credentials enabled.
 3. SPA fallback routes are configured (already covered by `vercel.json`).
 
-Live frontend: [https://feildproof.vercel.app](https://feildproof.vercel.app)
+Live frontend: [https://proovix.vercel.app](https://proovix.vercel.app)
+
+### Rebrand deployment checklist
+
+- Set the Vercel project domain to `proovix.vercel.app` and keep the old domain as a **301 redirect** to it.
+- On Render, update `FRONTEND_URL` to `https://proovix.vercel.app` (CORS, Socket.IO, checkout redirects).
+- On Render, update `MANUAL_ACCOUNT_TITLE` to `Proovix` if it is still set to the old name.
+- Rebuild and republish the Windows desktop installer (`proovix-desktop`: `npm run build:win`) so the installer name and icon use the new brand.
+- Re-run the Search Console verification and resubmit `sitemap.xml`.
 
 ---
 

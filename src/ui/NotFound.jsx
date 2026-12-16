@@ -9,7 +9,7 @@ import {
   ShieldCheck,
 } from "lucide-react";
 
-import feildproofLogo from "../assets/fieldproof-logo.png";
+import proovixLogo from "../assets/proovix-logo.png";
 import { context } from "../context/context.jsx";
 import usePageMeta from "../hooks/usePageMeta.jsx";
 
@@ -29,9 +29,9 @@ function NotFound() {
   const { pathname } = useLocation();
 
   usePageMeta({
-    title: "Page not found | FieldProof",
+    title: "Page not found | Proovix",
     description:
-      "The page you are looking for does not exist or has moved. Head back to your FieldProof workspace.",
+      "The page you are looking for does not exist or has moved. Head back to your Proovix workspace.",
     noIndex: true,
   });
 
@@ -54,11 +54,11 @@ function NotFound() {
         <Link
           to="/"
           className="flex items-center gap-3 rounded-lg outline-none transition focus-visible:ring-2 focus-visible:ring-sky-500/60"
-          aria-label="FieldProof home"
+          aria-label="Proovix home"
         >
           <img
-            src={feildproofLogo}
-            alt="FieldProof"
+            src={proovixLogo}
+            alt="Proovix"
             className="h-9 w-auto object-contain"
           />
         </Link>

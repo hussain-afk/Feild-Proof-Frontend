@@ -105,8 +105,8 @@ function TopBar() {
 
 function ManagerRootLayout() {
   usePageMeta({
-    title: "Manager Workspace | FieldProof",
-    description: "Private FieldProof manager workspace.",
+    title: "Manager Workspace | Proovix",
+    description: "Private Proovix manager workspace.",
     canonical: "/",
     noIndex: true,
   });

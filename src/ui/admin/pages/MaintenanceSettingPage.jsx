@@ -40,12 +40,12 @@ const CUSTOM_MAX = 1440; // 24 hours
 
 // One click fills the message box
 const TEMPLATES = [
-  { label: "Planned update", text: "We are updating FieldProof to make it faster and more reliable. We will be back shortly." },
+  { label: "Planned update", text: "We are updating Proovix to make it faster and more reliable. We will be back shortly." },
   { label: "Database work", text: "We are running scheduled database maintenance. Your data is safe and the app will return soon." },
   { label: "Urgent fix", text: "We are fixing an issue as quickly as we can. Thank you for your patience." },
 ];
 
-const DEFAULT_MESSAGE = "We are making FieldProof better. We will be back soon.";
+const DEFAULT_MESSAGE = "We are making Proovix better. We will be back soon.";
 
 /* ------------------------------------------------------------------ */
 /* Helpers                                                              */
@@ -575,7 +575,7 @@ export default function MaintenanceSettings() {
           <div>
             <div className="mb-3 inline-flex items-center gap-2 rounded-full border border-sky-400/15 bg-sky-400/[0.07] px-3 py-1.5 text-xs font-medium text-sky-300">
               <ShieldCheck className="h-3.5 w-3.5" />
-              FieldProof control center
+              Proovix control center
             </div>
 
             <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">
@@ -752,7 +752,7 @@ export default function MaintenanceSettings() {
           </button>
         </section>
 
-        <footer className="pb-3 text-center text-xs text-slate-600">FieldProof admin, maintenance management</footer>
+        <footer className="pb-3 text-center text-xs text-slate-600">Proovix admin, maintenance management</footer>
       </div>
 
       <ConfirmDialog

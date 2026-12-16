@@ -1,9 +1,8 @@
 import { useEffect, useRef, useState } from "react";
-import feildprooflogo from "../assets/fieldproof-logo.png";
+import proovixlogo from "../assets/proovix-logo.png";
 import { Link } from "react-router-dom";
 import gsap from "gsap";
 import usePageMeta from "../hooks/usePageMeta.jsx";
-import { SITE_URL } from "../config/site";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import {
   ShieldCheck,
@@ -33,7 +32,7 @@ import {
 } from "lucide-react";
 
 /**
- * FieldProof landing page (header, all sections and footer in this one file)
+ * Proovix landing page (header, all sections and footer in this one file)
  *
  * Setup:   npm i gsap
  * Route:   <Route path="/" element={<LandingPage />} />
@@ -46,38 +45,11 @@ import {
 
 gsap.registerPlugin(ScrollTrigger);
 
-const LANDING_JSON_LD = {
-  "@context": "https://schema.org",
-  "@graph": [
-    {
-      "@type": "Organization",
-      "@id": `${SITE_URL}/#organization`,
-      name: "FieldProof",
-      url: SITE_URL,
-      logo: `${SITE_URL}/feildProofLogo.png`,
-    },
-    {
-      "@type": "WebSite",
-      "@id": `${SITE_URL}/#website`,
-      url: SITE_URL,
-      name: "FieldProof",
-      publisher: { "@id": `${SITE_URL}/#organization` },
-    },
-    {
-      "@type": "SoftwareApplication",
-      name: "FieldProof",
-      applicationCategory: "BusinessApplication",
-      operatingSystem: "Web, Windows",
-      description:
-        "Field workforce attendance software with GPS check-ins, photo proof, task assignment and manager approval.",
-      url: SITE_URL,
-    },
-  ],
-};
-
 const LOGIN_PATH = "/auth";
 const REGISTER_PATH = "/auth";
 
+// Legacy release asset: keep the existing URL so the download keeps working until the
+// desktop installer is rebuilt and published under the new Proovix release repo.
 const DOWNLOAD_DESKTOP_URL =
   "https://github.com/hussain-afk/fieldproof-desktop-releases/releases/download/v1.0.0/FieldProof.Setup.1.0.0.exe";
 
@@ -103,7 +75,7 @@ const FACTS = [
   { icon: KeyRound, value: "6-digit code", label: "Email confirmation for workers" },
 ];
 
-// The kinds of work FieldProof is made for (the scrolling strip under the hero)
+// The kinds of work Proovix is made for (the scrolling strip under the hero)
 const USE_CASES = [
   "Site inspections",
   "Meter reading",
@@ -182,7 +154,7 @@ const STEPS = [
   },
   {
     title: "The worker checks in on site",
-    text: "On their phone, the worker takes a photo and taps check in. FieldProof compares their GPS position with your radius before it accepts.",
+    text: "On their phone, the worker takes a photo and taps check in. Proovix compares their GPS position with your radius before it accepts.",
     tag: "Worker",
   },
   {
@@ -270,7 +242,7 @@ const TONE = {
 const FAQ = [
   {
     q: "What happens if a worker is outside the radius?",
-    a: "FieldProof compares the worker's GPS position with the site radius you set. If they are outside it, check-in is blocked and they see how far away they are.",
+    a: "Proovix compares the worker's GPS position with the site radius you set. If they are outside it, check-in is blocked and they see how far away they are.",
   },
   {
     q: "Can a worker check in without GPS?",
@@ -278,7 +250,7 @@ const FAQ = [
   },
   {
     q: "Do workers need to install an app?",
-    a: "No. FieldProof runs in the browser on any phone. Managers and office users can optionally install the Windows desktop app from this site for a dedicated window.",
+    a: "No. Proovix runs in the browser on any phone. Managers and office users can optionally install the Windows desktop app from this site for a dedicated window.",
   },
   {
     q: "Who can see the activity log?",
@@ -333,11 +305,10 @@ export default function LandingPage() {
   const [pastHero, setPastHero] = useState(false); // shows the sticky "Get started" bar on phones
 
   usePageMeta({
-    title: "FieldProof — Field Work Verification & GPS Attendance",
+    title: "Proovix — Field Work Verification & GPS Attendance",
     description:
-      "Verify field attendance with GPS check-ins and photo proof. Assign tasks, track workers and approve completed visits with FieldProof.",
+      "Verify field attendance with GPS check-ins and photo proof. Assign tasks, track workers and approve completed visits with Proovix.",
     canonical: "/",
-    jsonLd: LANDING_JSON_LD,
   });
 
   useEffect(() => {
@@ -530,8 +501,8 @@ function SectionHeading({ eyebrow, title, text, className = "" }) {
 
 function Logo() {
   return (
-    <a href="#top" className="flex items-center gap-2.5" aria-label="FieldProof home">
-      <img src={feildprooflogo} alt="FieldProof Logo" className="h-12 w-auto" decoding="async" />
+    <a href="#top" className="flex items-center gap-2.5" aria-label="Proovix home">
+      <img src={proovixlogo} alt="Proovix Logo" className="h-12 w-auto" decoding="async" />
     </a>
   );
 }
@@ -705,7 +676,7 @@ function Hero() {
             <span className="flex h-6 w-6 items-center justify-center rounded-full bg-[#38bdf8]/15 text-[#38bdf8]">
               <MapPin className="h-3 w-3" strokeWidth={2.6} />
             </span>
-            GPS and photo proof for field teams
+            Proovix · GPS and photo proof for field teams
           </p>
 
           <h1 className="font-display text-[2.6rem] font-bold leading-[1.02] tracking-[-0.035em] sm:text-6xl lg:text-[4.4rem]">
@@ -720,7 +691,7 @@ function Hero() {
           </h1>
 
           <p className="hero-fade mt-6 max-w-xl text-lg leading-8 text-[#93a4bd]">
-            FieldProof checks every worker&apos;s GPS position and photo against the site you set, so attendance
+            Proovix checks every worker&apos;s GPS position and photo against the site you set, so attendance
             stops being a matter of trust.
           </p>
 
@@ -862,7 +833,7 @@ function Facts() {
   );
 }
 
-// A slow strip of the kinds of work FieldProof is made for. It stops when the mouse is on it.
+// A slow strip of the kinds of work Proovix is made for. It stops when the mouse is on it.
 function UseCases() {
   const chips = (hidden) =>
     USE_CASES.map((name) => (
@@ -898,7 +869,7 @@ function Contrast() {
         <SectionHeading
           eyebrow="Before and after"
           title="Stop guessing who was on site"
-          text="Attendance on paper and in chat groups is a matter of trust. FieldProof turns it into evidence."
+          text="Attendance on paper and in chat groups is a matter of trust. Proovix turns it into evidence."
           className="max-w-2xl"
         />
 
@@ -918,7 +889,7 @@ function Contrast() {
           </div>
 
           <div className="reveal rounded-2xl border border-[#38bdf8]/30 bg-gradient-to-br from-[#0f1a2e] to-[#0c1a2c] p-6 shadow-[0_30px_70px_-40px_rgba(56,189,248,0.5)] sm:p-8">
-            <p className="font-display text-lg font-semibold text-[#38bdf8]">With FieldProof</p>
+            <p className="font-display text-lg font-semibold text-[#38bdf8]">With Proovix</p>
             <ul className="mt-5 space-y-4">
               {CONTRAST.with.map((item) => (
                 <li key={item} className="flex items-start gap-3 text-[#e8eef7]">
@@ -1251,7 +1222,7 @@ function DesktopMock() {
           <span className="h-2.5 w-2.5 rounded-full bg-[#1d2b45]" />
           <span className="h-2.5 w-2.5 rounded-full bg-[#1d2b45]" />
         </span>
-        <span className="mx-auto text-[11px] font-medium text-[#93a4bd]">FieldProof</span>
+        <span className="mx-auto text-[11px] font-medium text-[#93a4bd]">Proovix</span>
         <span className="w-10" aria-hidden="true" />
       </div>
 
@@ -1300,7 +1271,7 @@ function DesktopApp() {
           <SectionHeading
             eyebrow="Desktop app"
             title="Prefer a window of its own?"
-            text="Managers and office users can install FieldProof on Windows. Workers in the field keep using the browser on their phone."
+            text="Managers and office users can install Proovix on Windows. Workers in the field keep using the browser on their phone."
           />
 
           <ul className="mt-8 space-y-4">
@@ -1574,7 +1545,7 @@ function Footer() {
       </div>
 
       <div className="mx-auto mt-12 flex max-w-6xl flex-col items-start justify-between gap-4 border-t border-[#1d2b45] px-5 pt-6 text-sm text-[#93a4bd] sm:flex-row sm:items-center">
-        <span>&copy; {new Date().getFullYear()} FieldProof. All rights reserved.</span>
+        <span>&copy; {new Date().getFullYear()} Proovix. All rights reserved.</span>
         <a
           href="#top"
           className="inline-flex items-center gap-2 rounded-xl border border-[#1d2b45] px-3 py-1.5 transition-colors hover:border-[#2a3b5a] hover:text-[#e8eef7]"

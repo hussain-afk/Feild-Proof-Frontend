@@ -105,8 +105,8 @@ function TopBar() {
 
 function WorkerLayout() {
   usePageMeta({
-    title: "Worker Workspace | FieldProof",
-    description: "Private FieldProof worker workspace.",
+    title: "Worker Workspace | Proovix",
+    description: "Private Proovix worker workspace.",
     canonical: "/",
     noIndex: true,
   });

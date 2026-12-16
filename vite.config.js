@@ -14,19 +14,21 @@ export default defineConfig({
       registerType: "autoUpdate",
       // SW registration src/pwa.js se hoti hai (update checks ke saath).
       injectRegister: null,
-      includeAssets: ["favicon.svg", "icons/*.png"],
+      includeAssets: ["favicon.png", "apple-touch-icon.png", "icons/*.png"],
       manifest: {
-        name: "FieldProof",
-        short_name: "FieldProof",
+        id: "/",
+        name: "Proovix - Field Work Verification",
+        short_name: "Proovix",
         description:
-          "Field work verification - GPS check-in, photo proof, team management",
-        theme_color: "#0a0f1a",
-        background_color: "#0a0f1a",
+          "Proovix field work verification: GPS check-in, photo proof, task approval and team management.",
+        theme_color: "#0a1220",
+        background_color: "#0a1220",
         display: "standalone",
         orientation: "any",
         start_url: "/",
         scope: "/",
         lang: "en",
+        categories: ["business", "productivity", "utilities"],
         icons: [
           {
             src: "/icons/icon-192.png",
@@ -62,7 +64,7 @@ export default defineConfig({
             urlPattern: ({ request }) => request.mode === "navigate",
             handler: "NetworkFirst",
             options: {
-              cacheName: "fieldproof-pages",
+              cacheName: "proovix-pages",
               networkTimeoutSeconds: 4,
             },
           },
@@ -80,7 +82,7 @@ export default defineConfig({
               request.destination === "style",
             handler: "CacheFirst",
             options: {
-              cacheName: "fieldproof-static-assets",
+              cacheName: "proovix-static-assets",
               expiration: {
                 maxEntries: 64,
                 maxAgeSeconds: 60 * 60 * 24 * 30,

@@ -25,7 +25,7 @@ import {
 const AUTH_PATH = "/auth";
 
 const SECTIONS = [
-  { id: "intro", label: "What is FieldProof" },
+  { id: "intro", label: "What is Proovix" },
   { id: "roles", label: "Roles" },
   { id: "start", label: "Get started" },
   { id: "worker", label: "Worker guide" },
@@ -44,9 +44,9 @@ function DocumentationPage() {
   const [active, setActive] = useState("intro");
 
   usePageMeta({
-    title: "FieldProof Documentation | Worker, Manager & Admin Guides",
+    title: "Proovix Documentation | Worker, Manager & Admin Guides",
     description:
-      "Learn how to use FieldProof for worker check-ins, GPS site verification, photo proof, team invites, task approval and account roles.",
+      "Learn how to use Proovix for worker check-ins, GPS site verification, photo proof, team invites, task approval and account roles.",
     canonical: "/docs",
   });
 
@@ -79,7 +79,7 @@ function DocumentationPage() {
             <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-sky-500/15 text-sky-400">
               <ShieldCheck className="h-4 w-4" />
             </span>
-            FieldProof
+            Proovix
             <span className="hidden text-xs font-normal text-slate-500 sm:inline">Docs</span>
           </Link>
 
@@ -160,10 +160,10 @@ function DocumentationPage() {
           <section id="intro" className="scroll-mt-24">
             <p className="text-sm font-medium text-sky-400">Documentation</p>
             <h1 className="mt-2 text-3xl font-semibold tracking-tight text-white sm:text-4xl">
-              FieldProof user guide
+              Proovix user guide
             </h1>
             <p className="mt-4 max-w-2xl text-base leading-relaxed text-slate-400">
-              FieldProof helps field teams prove they were at the job site. Workers check in and
+              Proovix helps field teams prove they were at the job site. Workers check in and
               check out with GPS and a photo. Managers assign tasks and approve work. Admins run
               the platform.
             </p>
@@ -220,7 +220,7 @@ function DocumentationPage() {
           <section id="start" className="scroll-mt-24">
             <SectionTitle icon={LogIn} title="Get started" subtitle="Create an account and sign in" />
             <ol className="mt-6 space-y-4">
-              <Step n={1} title="Open FieldProof">
+              <Step n={1} title="Open Proovix">
                 Go to the website and open <strong className="text-slate-200">Sign in / Create account</strong>{" "}
                 (or open the desktop app, which loads the same site).
               </Step>
@@ -428,7 +428,7 @@ function DocumentationPage() {
             <SectionTitle
               icon={ClipboardCheck}
               title="Approve & reject"
-              subtitle="Manager review of field proof"
+              subtitle="Manager review of submitted evidence"
             />
             <div className="mt-6 space-y-4 text-sm leading-relaxed text-slate-400">
               <p>On the verification screen the manager sees check-in/out photos, map points, and hours.</p>
@@ -470,7 +470,7 @@ function DocumentationPage() {
             <SectionTitle
               icon={Monitor}
               title="Web, desktop & mobile"
-              subtitle="Where you can run FieldProof"
+              subtitle="Where you can run Proovix"
             />
             <div className="mt-6 grid gap-4 sm:grid-cols-3">
               <DeviceCard
@@ -496,7 +496,7 @@ function DocumentationPage() {
             <SectionTitle icon={AlertCircle} title="Tips & common problems" subtitle="Quick fixes" />
             <div className="mt-6 space-y-3">
               <Faq q="Location permission denied">
-                Browser site settings → allow Location for FieldProof. On phones, also enable system GPS.
+                Browser site settings → allow Location for Proovix. On phones, also enable system GPS.
               </Faq>
               <Faq q="GPS accuracy too weak">
                 Stand outdoors, wait a few seconds, retry check-in. Indoors GPS is often too rough for site radius.
@@ -519,7 +519,7 @@ function DocumentationPage() {
             </div>
 
             <div className="mt-10 rounded-2xl border border-sky-500/20 bg-sky-500/5 p-6 text-center">
-              <h3 className="text-lg font-semibold text-white">Ready to try FieldProof?</h3>
+              <h3 className="text-lg font-semibold text-white">Ready to try Proovix?</h3>
               <p className="mx-auto mt-2 max-w-md text-sm text-slate-400">
                 Create an account or sign in to open your dashboard.
               </p>
@@ -534,7 +534,7 @@ function DocumentationPage() {
           </section>
 
           <footer className="border-t border-slate-800 pt-8 text-center text-xs text-slate-600">
-            FieldProof documentation · For product support contact your administrator
+            Proovix documentation · For product support contact your administrator
           </footer>
         </main>
       </div>

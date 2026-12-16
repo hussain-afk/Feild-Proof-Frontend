@@ -8,8 +8,8 @@ function MaintenancePage({ status, onCheck }) {
   const [now, setNow] = useState(null);
 
   usePageMeta({
-    title: "Maintenance | FieldProof",
-    description: "FieldProof is temporarily unavailable while maintenance is in progress.",
+    title: "Maintenance | Proovix",
+    description: "Proovix is temporarily unavailable while maintenance is in progress.",
     canonical: "/",
     noIndex: true,
   });
@@ -61,7 +61,7 @@ function MaintenancePage({ status, onCheck }) {
           {/* Brand */}
           <div className="mb-6 flex items-center justify-center gap-2 text-xs font-medium uppercase tracking-[0.18em] text-sky-400">
             <ShieldCheck className="h-3.5 w-3.5" />
-            FieldProof
+            Proovix
           </div>
 
           {/* Icon */}

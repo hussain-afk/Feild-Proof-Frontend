@@ -6,8 +6,8 @@ const Banned = ({
   supportEmail = "https://muhammadhussainmemon.vercel.app/#contact",
 }) => {
   usePageMeta({
-    title: "Account Restricted | FieldProof",
-    description: "This FieldProof account has restricted access.",
+    title: "Account Restricted | Proovix",
+    description: "This Proovix account has restricted access.",
     canonical: "/",
     noIndex: true,
   });

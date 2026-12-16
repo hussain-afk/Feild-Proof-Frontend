@@ -51,8 +51,8 @@ function OfflinePage({
   const [failedOnce, setFailedOnce] = useState(false);
 
   usePageMeta({
-    title: "Offline | FieldProof",
-    description: "FieldProof is unavailable while this device is offline.",
+    title: "Offline | Proovix",
+    description: "Proovix is unavailable while this device is offline.",
     canonical: "/",
     noIndex: true,
   });
@@ -327,7 +327,7 @@ function OfflinePage({
               <div className="flex items-center gap-2.5">
                 <ShieldCheck size={18} className="text-sky-400" />
                 <div>
-                  <p className="text-xs font-semibold text-slate-200">FieldProof</p>
+                  <p className="text-xs font-semibold text-slate-200">Proovix</p>
                   <p className="mt-1 text-[10px] text-slate-500">Ready to reconnect</p>
                 </div>
               </div>
@@ -390,7 +390,7 @@ function OfflinePage({
         {/* Footer */}
         <footer className="fp-footer mt-auto flex flex-col items-center justify-between gap-3 border-t border-white/[0.07] py-5 text-center sm:flex-row sm:text-left">
           <p className="text-xs text-slate-500">
-            © FieldProof · Field Operations Platform
+            © Proovix · Field Operations Platform
           </p>
 
           <p className="flex items-center gap-2 text-[11px] text-slate-500">
