@@ -2,71 +2,85 @@ import logo from "/favicon.png";
 
 function LoadingState({
   message = "Loading Proovix",
-  subtext = "Preparing your workspace",
-  fullScreen = true, // false: sirf page ke hisse mein dikhe (sidebar/header na dhake)
+  subtext = "Preparing your workspace...",
+  fullScreen = true,
 }) {
   return (
     <div
       role="status"
       aria-live="polite"
       aria-busy="true"
-      className={`flex w-full flex-col items-center justify-center text-center text-slate-100 ${
+      className={`relative flex w-full flex-col items-center justify-center overflow-hidden px-4 text-center select-none ${
         fullScreen
-          ? "fixed inset-0 z-[9999] min-h-screen bg-[#070a12]"
-          : "min-h-[60vh]" 
+          ? "fixed inset-0 z-[9999] min-h-screen bg-[#f8fafc]"
+          : "min-h-[60vh] rounded-2xl bg-transparent"
       }`}
     >
-      {/* Local keyframes for the indeterminate progress bar */}
       <style>{`
-        @keyframes fp-slide {
-          0%   { transform: translateX(-100%); }
-          100% { transform: translateX(350%); }
+        @keyframes px-spin {
+          0% { transform: rotate(0deg); }
+          100% { transform: rotate(360deg); }
+        }
+        @keyframes px-breathe {
+          0%, 100% { transform: scale(1); opacity: 1; }
+          50% { transform: scale(0.96); opacity: 0.88; }
+        }
+        .px-ring {
+          animation: px-spin 1.1s cubic-bezier(0.55, 0.15, 0.45, 0.85) infinite;
+        }
+        .px-logo {
+          animation: px-breathe 2.4s ease-in-out infinite;
         }
         @media (prefers-reduced-motion: reduce) {
-          .fp-bar { animation: none !important; width: 100% !important; }
+          .px-ring, .px-logo { animation: none !important; }
         }
       `}</style>
 
-      {/* Soft background glow (full screen only) */}
+      {/* Subtle ambient backdrop glow (fullScreen only) */}
       {fullScreen && (
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute h-72 w-72 rounded-full bg-sky-500/10 blur-3xl"
+          className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(14,165,233,0.07)_0%,transparent_65%)]"
         />
       )}
 
-      <div className="relative flex h-[96px] w-[96px] items-center justify-center">
-        {/* Static track */}
-        <div className="absolute inset-0 rounded-full border-4 border-slate-800" />
+      {/* Loader Core */}
+      <div className="relative flex h-20 w-20 items-center justify-center">
+        {/* Outer subtle halo */}
+        <div className="absolute -inset-2 rounded-full bg-sky-500/5 blur-md" />
 
-        {/* Spinning arc (only the ring rotates, not the logo) */}
-        <div className="absolute inset-0 animate-spin rounded-full border-4 border-transparent border-t-sky-500 border-r-sky-500/40 motion-reduce:animate-none" />
+        {/* Base Track */}
+        <div className="absolute inset-0 rounded-full border-[3px] border-slate-200/80" />
 
-        {/* Logo stays upright, gentle pulse */}
-        <div className="h-[64px] w-[64px] animate-pulse overflow-hidden rounded-full bg-slate-900 shadow-lg shadow-sky-500/20 ring-1 ring-slate-700 motion-reduce:animate-none">
+        {/* Smooth Gradient-Feel Spinning Arc */}
+        <div className="px-ring absolute inset-0 rounded-full border-[3px] border-transparent border-t-blue-600 border-r-sky-400/50" />
+
+        {/* Crisp White Inner Logo Container */}
+        <div className="px-logo relative flex h-14 w-14 items-center justify-center rounded-full bg-white shadow-[0_4px_20px_-2px_rgba(15,23,42,0.08)] ring-1 ring-slate-900/5">
           <img
             src={logo}
             alt=""
             draggable={false}
-            className="h-full w-full rounded-full select-none object-contain p-2"
+            className="h-8 w-8 object-contain"
           />
         </div>
       </div>
 
-      <p className="mt-6 text-base font-semibold tracking-wide text-white">
-        {message}
-      </p>
-      <p className="mt-1 text-sm text-slate-400">{subtext}</p>
-
-      {/* Indeterminate progress bar */}
-      <div className="mt-5 h-1 w-40 overflow-hidden rounded-full bg-slate-800">
-        <div
-          className="fp-bar h-full w-1/3 rounded-full bg-gradient-to-r from-sky-500 to-cyan-300"
-          style={{ animation: "fp-slide 1.4s ease-in-out infinite" }}
-        />
+      {/* Typography */}
+      <div className="mt-6 flex flex-col items-center">
+        <h2 className="text-[15px] font-semibold tracking-tight text-slate-900">
+          {message}
+        </h2>
+        {subtext && (
+          <p className="mt-1 text-xs font-normal tracking-wide text-slate-500">
+            {subtext}
+          </p>
+        )}
       </div>
 
-      <span className="sr-only">{message}. {subtext}</span>
+      <span className="sr-only">
+        {message}. {subtext}
+      </span>
     </div>
   );
 }

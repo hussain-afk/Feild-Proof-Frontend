@@ -1,4 +1,13 @@
 import { useContext, useMemo, useState } from "react";
+import {
+  ResponsiveContainer,
+  BarChart,
+  Bar,
+  XAxis,
+  YAxis,
+  CartesianGrid,
+  Tooltip,
+} from "recharts";
 
 import { context } from "../../../context/context";
 import useVerification from "../../../hooks/useVerification";
@@ -15,19 +24,42 @@ import {
   PlayCircle,
   Loader2,
   AlertCircle,
+  CalendarDays,
+  CreditCard,
+  Wallet,
+  ArrowRight,
 } from "lucide-react";
 
 import Modal from "../../Modal";
 import LoadingState from "../../LoadingState.jsx";
+import {
+  btnPrimary,
+  btnGhost,
+  chipGhost,
+  inputSoft,
+  focusRing,
+  displayName,
+  greetingWord,
+  Card,
+  CardTitle,
+  PageHead,
+  Pill,
+  StatStrip,
+  StatTile,
+  ChartCard,
+  NoData,
+  EmptyPanel,
+  chartTooltip,
+  axisTick,
+} from "../../DashboardKit.jsx";
 
 /* ------------------------------------------------------------------ */
 /* Helpers                                                            */
 /* ------------------------------------------------------------------ */
 
-const inputClass =
-  "w-full h-10 px-3 rounded-lg bg-[#0b1220] border border-slate-800 text-sm text-white placeholder:text-slate-600 outline-none transition focus:border-sky-500 focus:ring-2 focus:ring-sky-500/20";
+const inputClass = inputSoft;
 
-const labelClass = "block text-xs font-medium text-slate-300 mb-1.5";
+const labelClass = "mb-1.5 block text-[11px] font-medium text-ink3";
 
 // GPS accuracy limit
 const MAX_GPS_ACCURACY = import.meta.env.DEV ? Infinity : 100;
@@ -36,6 +68,35 @@ const GEO_ERRORS = {
   1: "Location permission is blocked. Allow location for this site in your browser settings, then try again.",
   2: "Your location is not available. Turn on GPS (location) on your phone and try again.",
   3: "Getting your location took too long. Go to an open area and try again.",
+};
+
+const STATUS_META = {
+  pending: { label: "Pending", tone: "amber" },
+  "in-progress": { label: "In progress", tone: "blue" },
+  completed: { label: "Completed", tone: "sage" },
+  approved: { label: "Approved", tone: "sage" },
+  rejected: { label: "Rejected", tone: "rose" },
+};
+
+const normalizeStatus = (status) =>
+  String(status || "pending").toLowerCase().replace(/_/g, "-");
+
+const statusMeta = (status) =>
+  STATUS_META[normalizeStatus(status)] || STATUS_META.pending;
+
+const dayKey = (date) =>
+  `${date.getFullYear()}-${date.getMonth()}-${date.getDate()}`;
+
+const formatDueShort = (value) => {
+  if (!value) return "No due date";
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return "No due date";
+  return date.toLocaleString("en-US", {
+    day: "numeric",
+    month: "short",
+    hour: "numeric",
+    minute: "2-digit",
+  });
 };
 
 // Check whether task has a valid site location
@@ -114,19 +175,82 @@ function WorkerDashboard() {
     };
 
     tasks.forEach((task) => {
-      if (result[task.status] !== undefined) {
-        result[task.status] += 1;
+      const key = normalizeStatus(task.status);
+      if (result[key] !== undefined) {
+        result[key] += 1;
       }
     });
 
     return result;
   }, [tasks]);
 
-  // Current date
-  const today = new Date().toLocaleDateString(undefined, {
-    weekday: "long",
+  const percentOfTotal = (n) =>
+    tasks.length
+      ? `${Math.round(((n || 0) / tasks.length) * 100)}% of all tasks`
+      : "No tasks yet";
+
+  // Deadlines over the next 7 days (real due dates)
+  const deadlineData = useMemo(() => {
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+
+    const days = Array.from({ length: 7 }, (_, index) => {
+      const day = new Date(today);
+      day.setDate(today.getDate() + index);
+      return day;
+    });
+
+    const dueCount = {};
+    tasks.forEach((task) => {
+      if (!task.dueDate) return;
+      const date = new Date(task.dueDate);
+      if (Number.isNaN(date.getTime())) return;
+      const key = dayKey(date);
+      dueCount[key] = (dueCount[key] || 0) + 1;
+    });
+
+    return days.map((day, index) => ({
+      label:
+        index === 0
+          ? "Today"
+          : day.toLocaleDateString("en-US", { weekday: "short" }),
+      value: dueCount[dayKey(day)] || 0,
+    }));
+  }, [tasks]);
+
+  const hasDeadlines = deadlineData.some((day) => day.value > 0);
+
+  // Next up: active tasks sorted by nearest due date
+  const nextUp = useMemo(() => {
+    const active = tasks.filter((task) => {
+      const key = normalizeStatus(task.status);
+      return key === "pending" || key === "in-progress";
+    });
+
+    return [...active]
+      .sort((a, b) => {
+        const aTime = a.dueDate ? new Date(a.dueDate).getTime() : Infinity;
+        const bTime = b.dueDate ? new Date(b.dueDate).getTime() : Infinity;
+        return (Number.isNaN(aTime) ? Infinity : aTime) -
+          (Number.isNaN(bTime) ? Infinity : bTime);
+      })
+      .slice(0, 4);
+  }, [tasks]);
+
+  // Payment details status
+  const payment = user?.paymentMethod || null;
+  const hasPayment = Boolean(
+    payment?.bankName && payment?.accountHolderName && payment?.accountNumber
+  );
+  const maskedAccount = payment?.accountNumber
+    ? `••••${String(payment.accountNumber).slice(-4)}`
+    : "";
+
+  // Dates
+  const todayShort = new Date().toLocaleDateString("en-US", {
+    weekday: "short",
     day: "numeric",
-    month: "long",
+    month: "short",
   });
 
   /* ---------------- Payment ---------------- */
@@ -278,77 +402,198 @@ function WorkerDashboard() {
 
   return (
     <>
-      <div className="min-h-full text-slate-100">
-        <div className="mx-auto max-w-7xl space-y-6 p-4 sm:p-6 lg:p-8">
-          {/* ================= HEADER ================= */}
-
-          <header className="flex items-start justify-between gap-4">
-            <div>
-              <p className="text-sm text-slate-500">{today}</p>
-
-              <h1 className="mt-1 text-2xl font-semibold tracking-tight text-white sm:text-3xl">
-                My field tasks
-              </h1>
-
-              <p className="mt-1.5 text-sm text-slate-400">
-                Check in at each site and upload proof of your work.
-              </p>
-            </div>
-
-            {/* Reusable notifications component */}
-            {/* <NotificationDropdown /> */}
-          </header>
-
-          {/* ================= SUMMARY ================= */}
-
-          <section
-            aria-label="Task summary"
-            className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4"
+      <div className="min-h-full text-ink">
+        <div className="mx-auto flex max-w-[1400px] flex-col gap-4 p-4 sm:px-6 sm:py-[22px] lg:px-7">
+          {/* ================= GREETING HEAD ================= */}
+          <PageHead
+            title={`${greetingWord()}, ${displayName(user)}`}
+            sub="Check in at each site and upload proof of your work."
           >
-            <SummaryCard
-              label="Total"
-              value={tasks.length}
+            <span className={chipGhost}>
+              <CalendarDays className="h-3.5 w-3.5 text-ink3" strokeWidth={1.7} />
+              {todayShort}
+            </span>
+            <button
+              type="button"
+              onClick={() => setPaymentModalOpen(true)}
+              className={btnPrimary}
+            >
+              <CreditCard className="h-3.5 w-3.5" strokeWidth={2} />
+              Payment details
+            </button>
+          </PageHead>
+
+          {/* ================= STAT STRIP ================= */}
+          <StatStrip columns={4}>
+            <StatTile
               icon={ListTodo}
               tone="slate"
+              label="Total"
+              value={tasks.length}
+              hint={`${counts.completed} completed`}
             />
-
-            <SummaryCard
-              label="Pending"
-              value={counts.pending}
+            <StatTile
               icon={Clock3}
               tone="amber"
+              label="Pending"
+              value={counts.pending}
+              hint={percentOfTotal(counts.pending)}
             />
-
-            <SummaryCard
+            <StatTile
+              icon={PlayCircle}
+              tone="blue"
               label="In progress"
               value={counts["in-progress"]}
-              icon={PlayCircle}
-              tone="sky"
+              hint={percentOfTotal(counts["in-progress"])}
             />
-
-            <SummaryCard
+            <StatTile
+              icon={CheckCircle2}
+              tone="sage"
               label="Completed"
               value={counts.completed}
-              icon={CheckCircle2}
-              tone="emerald"
+              hint={percentOfTotal(counts.completed)}
             />
+          </StatStrip>
+
+          {/* ================= DEADLINES + NEXT UP ================= */}
+          <section className="grid grid-cols-1 gap-4 xl:grid-cols-[1.62fr_1fr]">
+            <ChartCard
+              title="Deadlines ahead"
+              sub="Your tasks due over the next 7 days"
+              bodyClass="px-[10px] pb-3 pt-1 sm:pl-[6px] sm:pr-3"
+            >
+              {tasks.length === 0 || !hasDeadlines ? (
+                <NoData
+                  label={
+                    tasks.length === 0
+                      ? "No tasks assigned yet"
+                      : "No deadlines in the next 7 days"
+                  }
+                  className="h-[198px]"
+                />
+              ) : (
+                <div
+                  className="h-[198px]"
+                  role="img"
+                  aria-label="Tasks due per day over the next 7 days"
+                >
+                  <ResponsiveContainer width="100%" height="100%">
+                    <BarChart
+                      data={deadlineData}
+                      margin={{ top: 10, right: 10, left: -20, bottom: 0 }}
+                    >
+                      <CartesianGrid stroke="#e8edf2" vertical={false} />
+                      <XAxis
+                        dataKey="label"
+                        tick={axisTick}
+                        axisLine={false}
+                        tickLine={false}
+                      />
+                      <YAxis
+                        tick={axisTick}
+                        axisLine={false}
+                        tickLine={false}
+                        allowDecimals={false}
+                      />
+                      <Tooltip {...chartTooltip} />
+                      <Bar
+                        dataKey="value"
+                        name="Tasks due"
+                        fill="#8ea9c4"
+                        radius={[4, 4, 0, 0]}
+                        maxBarSize={34}
+                      />
+                    </BarChart>
+                  </ResponsiveContainer>
+                </div>
+              )}
+            </ChartCard>
+
+            {/* ---------- Next up + payment status ---------- */}
+            <Card className="flex min-w-0 flex-col">
+              <CardTitle
+                title="Next up"
+                sub={`${nextUp.length} active task${nextUp.length === 1 ? "" : "s"} nearest in due date`}
+              />
+
+              {nextUp.length === 0 ? (
+                <div className="px-[18px] pb-3 pt-2">
+                  <p className="text-[11.5px] leading-relaxed text-ink3">
+                    {tasks.length === 0
+                      ? "Nothing assigned yet. New tasks from your manager will appear here."
+                      : "You're all caught up. No pending or in-progress tasks right now."}
+                  </p>
+                </div>
+              ) : (
+                <ul className="flex flex-col px-[18px] pb-2">
+                  {nextUp.map((task) => {
+                    const meta = statusMeta(task.status);
+                    return (
+                      <li
+                        key={task._id}
+                        className="flex items-center gap-2.5 border-t border-linesoft py-2.5 first:border-t-0 first:pt-1"
+                      >
+                        <div className="min-w-0 flex-1">
+                          <p
+                            title={task.title}
+                            className="truncate text-[11.5px] font-semibold leading-[1.25] text-ink"
+                          >
+                            {task.title || "Untitled task"}
+                          </p>
+                          <p className="mt-0.5 truncate text-[10px] text-ink3">
+                            {task.siteLocation?.name || "No site location"} ·{" "}
+                            {formatDueShort(task.dueDate)}
+                          </p>
+                        </div>
+                        <Pill tone={meta.tone}>{meta.label}</Pill>
+                      </li>
+                    );
+                  })}
+                </ul>
+              )}
+
+              <div className="mt-auto px-[18px] pb-[18px] pt-2">
+                <div className="rounded-[10px] border border-linesoft bg-card2/70 px-3 py-2.5">
+                  <div className="flex items-center gap-2">
+                    <Wallet className="h-3.5 w-3.5 shrink-0 text-ink3" strokeWidth={1.7} />
+                    <span className="text-[11.5px] font-semibold text-ink">
+                      Payment details
+                    </span>
+                    <Pill tone={hasPayment ? "sage" : "amber"} className="ml-auto">
+                      {hasPayment ? "Saved" : "Missing"}
+                    </Pill>
+                  </div>
+                  <p className="mt-1 text-[10.5px] leading-relaxed text-ink3">
+                    {hasPayment
+                      ? `${payment.bankName} · ${maskedAccount}`
+                      : "Add your bank or wallet details so payouts can reach you."}
+                  </p>
+                  <button
+                    type="button"
+                    onClick={() => setPaymentModalOpen(true)}
+                    className={`mt-2 inline-flex items-center gap-1 rounded text-[11px] font-semibold text-accent transition hover:text-accentdeep ${focusRing}`}
+                  >
+                    {hasPayment ? "Update details" : "Add payment details"}
+                    <ArrowRight className="h-3 w-3" strokeWidth={2} />
+                  </button>
+                </div>
+              </div>
+            </Card>
           </section>
 
-          {/* ================= TASKS ================= */}
-
-          <section aria-label="Assigned tasks">
-            <div className="mb-4">
-              <h2 className="text-base font-semibold text-white">
+          {/* ================= ASSIGNED TASKS ================= */}
+          <section aria-label="Assigned tasks" className="flex flex-col gap-3">
+            <div className="min-w-0">
+              <h2 className="font-display text-[14px] font-semibold leading-snug text-ink">
                 Assigned to you
               </h2>
-
-              <p className="mt-0.5 text-xs text-slate-500">
+              <p className="mt-0.5 text-[11px] text-ink3">
                 {tasks.length} task{tasks.length !== 1 ? "s" : ""}
               </p>
             </div>
 
             {tasks.length > 0 ? (
-              <div className="grid grid-cols-1 items-start gap-4 md:grid-cols-2 xl:grid-cols-3">
+              <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
                 {tasks.map((task) => (
                   <WorkerTaskCard
                     key={task._id}
@@ -359,20 +604,11 @@ function WorkerDashboard() {
                 ))}
               </div>
             ) : (
-              <div className="flex min-h-[320px] flex-col items-center justify-center rounded-xl border border-dashed border-slate-700 bg-[#111827]/60 px-6 text-center">
-                <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-xl border border-slate-700 bg-slate-800">
-                  <Inbox className="h-5 w-5 text-slate-400" />
-                </div>
-
-                <h3 className="text-sm font-semibold text-slate-100">
-                  No tasks assigned
-                </h3>
-
-                <p className="mt-1.5 max-w-sm text-xs leading-relaxed text-slate-500">
-                  New site tasks from your manager appear here as soon as
-                  they are assigned. You will also get a notification.
-                </p>
-              </div>
+              <EmptyPanel
+                icon={Inbox}
+                title="No tasks assigned"
+                text="New site tasks from your manager appear here as soon as they are assigned. You will also get a notification."
+              />
             )}
           </section>
         </div>
@@ -456,19 +692,19 @@ function WorkerDashboard() {
           {paymentError && (
             <div
               role="alert"
-              className="flex items-start gap-2 rounded-lg border border-red-500/20 bg-red-500/10 px-3 py-2.5 text-xs text-red-300"
+              className="flex items-start gap-2 rounded-[10px] border border-[#e6cfce] bg-rosebg px-3 py-2.5 text-[11.5px] text-[#9a5552]"
             >
-              <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
+              <AlertCircle className="mt-0.5 h-3.5 w-3.5 shrink-0" strokeWidth={1.8} />
               <span>{paymentError}</span>
             </div>
           )}
 
-          <div className="flex gap-2 border-t border-slate-800 pt-4">
+          <div className="flex gap-2 border-t border-linesoft pt-4">
             <button
               type="button"
               onClick={closePaymentModal}
               disabled={isSaving}
-              className="h-10 flex-1 rounded-lg border border-slate-700 bg-slate-800 text-sm font-medium text-slate-300 transition hover:bg-slate-700 disabled:opacity-50"
+              className={`${btnGhost} h-10 flex-1`}
             >
               Cancel
             </button>
@@ -476,7 +712,7 @@ function WorkerDashboard() {
             <button
               type="submit"
               disabled={isSaving}
-              className="flex h-10 flex-1 items-center justify-center gap-2 rounded-lg bg-sky-600 text-sm font-medium text-white transition hover:bg-sky-500 disabled:cursor-not-allowed disabled:opacity-60"
+              className={`${btnPrimary} h-10 flex-1`}
             >
               {isSaving ? (
                 <>
@@ -491,55 +727,6 @@ function WorkerDashboard() {
         </form>
       </Modal>
     </>
-  );
-}
-
-/* ------------------------------------------------------------------ */
-/* Summary Card                                                       */
-/* ------------------------------------------------------------------ */
-
-const TONES = {
-  slate: {
-    value: "text-white",
-    icon: "text-slate-300",
-    bg: "bg-slate-800",
-  },
-  amber: {
-    value: "text-amber-400",
-    icon: "text-amber-400",
-    bg: "bg-amber-500/10",
-  },
-  sky: {
-    value: "text-sky-400",
-    icon: "text-sky-400",
-    bg: "bg-sky-500/10",
-  },
-  emerald: {
-    value: "text-emerald-400",
-    icon: "text-emerald-400",
-    bg: "bg-emerald-500/10",
-  },
-};
-
-function SummaryCard({ label, value, icon: Icon, tone = "slate" }) {
-  const t = TONES[tone] || TONES.slate;
-
-  return (
-    <div className="flex items-center justify-between rounded-xl border border-slate-800 bg-[#111827] p-4">
-      <div>
-        <p className="text-xs text-slate-400">{label}</p>
-
-        <p className={`mt-1 text-2xl font-semibold tabular-nums ${t.value}`}>
-          {value}
-        </p>
-      </div>
-
-      <div
-        className={`flex h-9 w-9 items-center justify-center rounded-lg ${t.bg}`}
-      >
-        <Icon className={`h-4 w-4 ${t.icon}`} />
-      </div>
-    </div>
   );
 }
 

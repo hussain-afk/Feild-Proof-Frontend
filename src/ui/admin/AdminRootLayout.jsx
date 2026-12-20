@@ -1,9 +1,12 @@
 import { Outlet, useLocation } from "react-router-dom";
-import Sidebar from '../admin/components/Sidebar'
-import { ChevronRight } from "lucide-react";
+import { useContext } from "react";
+import Sidebar from "../admin/components/Sidebar";
+import { DashboardTopBar } from "../DashboardKit.jsx";
+import { context } from "../../context/context.jsx";
 import usePageMeta from "../../hooks/usePageMeta.jsx";
 
 const ROLE_LABEL = "Admin";
+const ROOT_PATH = "/admin";
 const ROOT_TITLE = "Dashboard";
 
 // Ids in the URL (Mongo ids, numbers) should not show in the breadcrumb
@@ -14,51 +17,23 @@ const prettify = (part) =>
     ? "Profile"
     : part.replace(/-/g, " ").replace(/^./, (c) => c.toUpperCase());
 
-// /admin/add-plan -> ["Add plan"], /admin -> ["Dashboard"]
+// /admin/add-plan -> [{ label: "Add plan" }], /admin -> [{ label: "Dashboard" }]
 const getCrumbs = (pathname) => {
-  const parts = pathname
-    .split("/")
-    .filter(Boolean)
-    .slice(1)
-    .filter((part) => !looksLikeId(part));
-  return parts.length ? parts.map(prettify) : [ROOT_TITLE];
-};
+  const parts = pathname.split("/").filter(Boolean);
+  const visible = parts.slice(1).filter((part) => !looksLikeId(part));
 
-function TopBar() {
-  const { pathname } = useLocation();
-  const crumbs = getCrumbs(pathname);
-  const today = new Date().toLocaleDateString("en-US", {
-    weekday: "long",
-    month: "short",
-    day: "numeric",
+  if (!visible.length) return [{ label: ROOT_TITLE }];
+
+  return visible.map((part, index) => {
+    const isLast = index === visible.length - 1;
+    const route = "/" + parts.slice(0, index + 2).join("/");
+
+    return {
+      label: prettify(part),
+      to: isLast ? undefined : route,
+    };
   });
-
-  return (
-    <div className="sticky top-0 z-30 hidden h-14 shrink-0 items-center justify-between border-b border-slate-800/80 bg-[#0b0f19]/85 px-8 backdrop-blur-md lg:flex">
-      <nav aria-label="Breadcrumb">
-        <ol className="flex items-center gap-1.5 text-sm">
-          <li className="text-slate-500">{ROLE_LABEL}</li>
-          {crumbs.map((crumb, index) => {
-            const isLast = index === crumbs.length - 1;
-            return (
-              <li key={`${crumb}-${index}`} className="flex items-center gap-1.5">
-                <ChevronRight className="h-3.5 w-3.5 text-slate-700" />
-                <span
-                  aria-current={isLast ? "page" : undefined}
-                  className={isLast ? "font-medium text-white" : "text-slate-500"}
-                >
-                  {crumb}
-                </span>
-              </li>
-            );
-          })}
-        </ol>
-      </nav>
-
-      <p className="text-xs text-slate-500">{today}</p>
-    </div>
-  );
-}
+};
 
 function AdminRootLayout() {
   usePageMeta({
@@ -68,26 +43,38 @@ function AdminRootLayout() {
     noIndex: true,
   });
 
+  const { user } = useContext(context);
+  const { pathname } = useLocation();
+  const profilePath = user?._id ? `/admin/me/${user._id}` : ROOT_PATH;
+
   return (
-    <div className="flex min-h-screen flex-col overflow-x-hidden bg-[#0b0f19] text-slate-100 lg:flex-row">
+    <div className="flex min-h-screen flex-col overflow-x-hidden bg-canvas text-ink lg:flex-row">
       {/* Skip link for keyboard users */}
       <a
         href="#main-content"
-        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[60] focus:rounded-lg focus:bg-sky-600 focus:px-4 focus:py-2 focus:text-sm focus:font-medium focus:text-white"
+        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[60] focus:rounded-lg focus:bg-btn focus:px-4 focus:py-2 focus:text-sm focus:font-medium focus:text-[#f3f7fb]"
       >
         Skip to content
       </a>
 
-      {/* Responsive Sidebar */}
+      {/* Responsive Sidebar (also renders the mobile top bar) */}
       <Sidebar />
 
       {/* Main Content Area */}
       <main
         id="main-content"
         tabIndex={-1}
-        className="flex min-h-0 w-full min-w-0 flex-1 flex-col outline-none [scrollbar-color:#1e293b_transparent] [scrollbar-width:thin] lg:max-h-screen lg:overflow-y-auto"
+        className="flex min-h-0 w-full min-w-0 flex-1 flex-col outline-none [scrollbar-color:#c5ced8_transparent] [scrollbar-width:thin] lg:max-h-screen lg:overflow-y-auto"
       >
-        <TopBar />
+        <DashboardTopBar
+          roleLabel={ROLE_LABEL}
+          rootPath={ROOT_PATH}
+          crumbs={getCrumbs(pathname)}
+          profilePath={profilePath}
+          user={user}
+          searchPlaceholder="Search users, events..."
+          className="hidden lg:flex"
+        />
         <div className="min-w-0 flex-1">
           <Outlet />
         </div>

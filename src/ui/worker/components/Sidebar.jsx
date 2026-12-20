@@ -1,7 +1,7 @@
-import { useState, useContext, useEffect, useMemo } from "react";
-import proovixLogo from "../../../assets/proovix-logo.png";
+﻿import { useState, useContext, useEffect, useMemo } from "react";
+import proovixLogo from "../../../assets/proovix-logo-light.png";
 import {
-  CheckSquare,
+  LayoutDashboard,
   UserCircle,
   ClipboardCheck,
   Lock,
@@ -16,42 +16,25 @@ import {
 import useAuth from "../../../hooks/useAuth";
 import { context } from "../../../context/context.jsx";
 import { NavLink } from "react-router-dom";
+import { initialsOf, focusRing } from "../../DashboardKit.jsx";
 
-const ACCENT = {
-  pill: "border-sky-500/20 bg-sky-500/10 text-sky-300",
-  dot: "bg-sky-400",
-  tile: "bg-gradient-to-br from-sky-400 to-sky-700 shadow-sky-600/30",
-  glow: "bg-sky-500/10",
-  line: "via-sky-500/40",
-  active:
-    "bg-gradient-to-r from-sky-500/[0.16] via-sky-500/[0.06] to-transparent text-sky-100 ring-1 ring-inset ring-sky-500/20",
-  activeIcon:
-    "bg-sky-500/20 text-sky-300 shadow-[0_0_18px_rgba(56,189,248,0.22)]",
-  activeBar: "from-sky-300 to-sky-500",
-  focus: "focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-400/60",
-};
+function UserAvatar({ user, className = "" }) {
+  const pic = user?.avatar || user?.profilePic;
 
-function UserAvatar({ user, className = "", showStatus = false }) {
-  const initial = user?.name ? user.name.charAt(0).toUpperCase() : "W";
   return (
-    <div className={`relative shrink-0 ${className}`}>
-      <div className="flex h-full w-full items-center justify-center overflow-hidden rounded-full bg-gradient-to-br from-sky-500 to-sky-700 text-sm font-semibold text-white ring-2 ring-[#0d1524]">
-        {user?.avatar ? (
-          <img
-            src={user.avatar}
-            alt={user?.name ? `${user.name} avatar` : "User avatar"}
-            className="h-full w-full object-cover"
-          />
-        ) : (
-          <span>{initial}</span>
-        )}
-      </div>
-      {showStatus && (
-        <span className="absolute bottom-0 right-0 flex h-3.5 w-3.5 items-center justify-center rounded-full border-[2.5px] border-[#0d1524] bg-emerald-400 shadow-[0_0_8px_rgba(52,211,153,0.55)]">
-          <span className="h-1 w-1 rounded-full bg-white" />
-        </span>
+    <span
+      className={`relative flex shrink-0 items-center justify-center overflow-hidden rounded-full bg-chip font-display text-[11px] font-semibold text-chiptext ring-2 ring-card ${className}`}
+    >
+      {pic ? (
+        <img
+          src={pic}
+          alt={user?.name ? `${user.name} avatar` : "User avatar"}
+          className="h-full w-full object-cover"
+        />
+      ) : (
+        initialsOf(user?.name, "W")
       )}
-    </div>
+    </span>
   );
 }
 
@@ -59,10 +42,11 @@ function WorkerSidebar() {
   const [isCollapsed, setIsCollapsed] = useState(false);
   const [isMobileOpen, setIsMobileOpen] = useState(false);
 
-  const { user } = useContext(context);
+  const { user, myTasks } = useContext(context);
   const { logout } = useAuth();
 
   const isFreeWorker = !user?.managerId;
+  const profilePath = user?._id ? `/worker/me/${user._id}` : "/worker";
 
   const onLogout = async () => {
     try {
@@ -77,28 +61,72 @@ function WorkerSidebar() {
       {
         title: "Work",
         items: [
-          { id: "tasks", label: "My tasks", path: "/worker", icon: CheckSquare, end: true, needsTeam: true },
-          { id: "reviewed", label: "Reviewed tasks", path: "/worker/reviewed", icon: ClipboardCheck, end: false, needsTeam: true },
+          {
+            id: "tasks",
+            label: "My tasks",
+            path: "/worker",
+            icon: LayoutDashboard,
+            end: true,
+            needsTeam: true,
+          },
+          {
+            id: "reviewed",
+            label: "Reviewed tasks",
+            path: "/worker/reviewed",
+            icon: ClipboardCheck,
+            end: false,
+            needsTeam: true,
+          },
         ],
       },
       {
         title: "Team",
         items: [
-          { id: "my-invites", label: "My invites", path: "/worker/my-invites", icon: Mail, end: false, needsTeam: false },
-          { id: "chat", label: "Chat", path: "/worker/chat", icon: MessageCircle, end: false, needsTeam: true },
+          {
+            id: "my-invites",
+            label: "My invites",
+            path: "/worker/my-invites",
+            icon: Mail,
+            end: false,
+            needsTeam: false,
+          },
+          {
+            id: "chat",
+            label: "Chat",
+            path: "/worker/chat",
+            icon: MessageCircle,
+            end: false,
+            needsTeam: true,
+          },
         ],
       },
       {
         title: "Account",
         items: [
-          { id: "profile", label: "Profile", path: `/worker/me/${user?._id}`, icon: UserCircle, end: false, needsTeam: false },
+          {
+            id: "profile",
+            label: "Profile",
+            path: profilePath,
+            icon: UserCircle,
+            end: false,
+            needsTeam: false,
+          },
         ],
       },
     ],
-    [user?._id]
+    [profilePath]
   );
 
-  const profilePath = `/worker/me/${user?._id}`;
+  // Task progress mini-card (soft mockup style, real numbers)
+  const taskList = Array.isArray(myTasks) ? myTasks : [];
+  const doneCount = taskList.filter((task) => {
+    const status = String(task?.status || "").toLowerCase();
+    return status === "completed" || status === "approved";
+  }).length;
+  const taskPct = taskList.length
+    ? Math.round((doneCount / taskList.length) * 100)
+    : 0;
+
   const showLabels = !isCollapsed || isMobileOpen;
 
   useEffect(() => {
@@ -114,10 +142,8 @@ function WorkerSidebar() {
   }, [isMobileOpen]);
 
   const rolePill = (
-    <span
-      className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-[11px] font-medium ${ACCENT.pill}`}
-    >
-      <span className={`h-1.5 w-1.5 rounded-full ${ACCENT.dot}`} />
+    <span className="inline-flex items-center gap-1.5 rounded-full border border-line bg-card px-2.5 py-0.5 text-[11px] font-medium text-ink2">
+      <span className="h-1.5 w-1.5 rounded-full bg-sage" />
       Worker
     </span>
   );
@@ -125,13 +151,9 @@ function WorkerSidebar() {
   return (
     <>
       {/* Mobile top bar */}
-      <div className="sticky top-0 z-40 flex w-full items-center justify-between border-b border-slate-800/80 bg-[#0a0f1a]/90 px-4 pb-3 pt-[max(0.75rem,env(safe-area-inset-top))] backdrop-blur-md lg:hidden">
+      <div className="sticky top-0 z-40 flex w-full items-center justify-between border-b border-line bg-panel px-4 pb-3 pt-[max(0.75rem,env(safe-area-inset-top))] backdrop-blur-md lg:hidden">
         <div className="flex items-center gap-2.5">
-          <img
-            src={proovixLogo}
-            alt="Proovix Logo"
-            className="h-10 w-auto"
-          />
+          <img src={proovixLogo} alt="Proovix" className="h-9 w-auto" />
           {rolePill}
         </div>
 
@@ -140,7 +162,7 @@ function WorkerSidebar() {
           onClick={() => setIsMobileOpen((o) => !o)}
           aria-label={isMobileOpen ? "Close menu" : "Open menu"}
           aria-expanded={isMobileOpen}
-          className={`flex h-10 w-10 items-center justify-center rounded-xl border border-slate-800 bg-slate-900/40 text-slate-300 transition hover:border-slate-700 hover:bg-slate-800 hover:text-white ${ACCENT.focus}`}
+          className={`flex h-10 w-10 items-center justify-center rounded-[10px] border border-line bg-card text-ink2 transition hover:bg-card2 hover:text-ink ${focusRing}`}
         >
           {isMobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
         </button>
@@ -148,7 +170,7 @@ function WorkerSidebar() {
 
       {isMobileOpen && (
         <div
-          className="fixed inset-0 z-40 bg-black/65 backdrop-blur-sm lg:hidden"
+          className="fixed inset-0 z-40 bg-[#1f2a36]/45 backdrop-blur-sm lg:hidden"
           onClick={() => setIsMobileOpen(false)}
           aria-hidden="true"
         />
@@ -156,24 +178,18 @@ function WorkerSidebar() {
 
       <aside
         aria-label="Worker navigation"
-        className={`fixed left-0 top-0 z-50 flex h-[100dvh] shrink-0 flex-col border-r border-slate-800/80 bg-gradient-to-b from-[#0b1220] via-[#0a0f1a] to-[#080d15] transition-all duration-300 motion-reduce:transition-none lg:sticky
-          ${isMobileOpen ? "w-[272px] translate-x-0 shadow-2xl shadow-black/60" : "-translate-x-full lg:translate-x-0"}
-          ${isCollapsed ? "lg:w-[76px]" : "lg:w-[272px]"}
+        className={`fixed left-0 top-0 z-50 flex h-[100dvh] shrink-0 flex-col border-r border-line bg-panel transition-all duration-300 motion-reduce:transition-none lg:sticky
+          ${isMobileOpen ? "w-[232px] translate-x-0 shadow-[0_18px_45px_-18px_rgba(47,60,74,0.28)]" : "-translate-x-full lg:translate-x-0"}
+          ${isCollapsed ? "lg:w-[76px]" : "lg:w-[222px]"}
         `}
       >
-        {/* Ambient accent */}
-        <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
-          <div className={`absolute -top-24 left-1/2 h-48 w-48 -translate-x-1/2 rounded-full blur-3xl ${ACCENT.glow}`} />
-          <div className={`absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent to-transparent ${ACCENT.line}`} />
-        </div>
-
         {/* Collapse */}
         <button
           type="button"
           onClick={() => setIsCollapsed((c) => !c)}
           title={isCollapsed ? "Expand sidebar" : "Collapse sidebar"}
           aria-label={isCollapsed ? "Expand sidebar" : "Collapse sidebar"}
-          className={`absolute -right-3 top-8 z-50 hidden h-6 w-6 items-center justify-center rounded-full border border-slate-700 bg-[#0d1524] text-slate-400 shadow-lg shadow-black/40 transition hover:border-slate-600 hover:bg-slate-800 hover:text-white lg:flex ${ACCENT.focus}`}
+          className={`absolute -right-3 top-9 z-50 hidden h-6 w-6 items-center justify-center rounded-full border border-line bg-card text-ink3 shadow-[0_1px_4px_rgba(47,60,74,0.14)] transition hover:bg-card2 hover:text-ink lg:flex ${focusRing}`}
         >
           {isCollapsed ? (
             <ChevronRight className="h-3.5 w-3.5" />
@@ -183,47 +199,43 @@ function WorkerSidebar() {
         </button>
 
         {/* Brand */}
-        <div className="relative flex h-[4.5rem] shrink-0 items-center gap-3 border-b border-slate-800/80 px-4">
-          {!showLabels && (
+        <div
+          className={`flex shrink-0 items-center gap-2 pb-3 pt-[18px] ${
+            showLabels ? "px-4" : "justify-center px-2"
+          }`}
+        >
+          {showLabels ? (
+            <img src={proovixLogo} alt="Proovix" className="h-9 w-auto min-w-0" />
+          ) : (
             <img
               src="/icons/icon-192.png"
               alt="Proovix"
-              className="h-10 w-10 shrink-0 rounded-xl"
+              className="h-9 w-9 shrink-0 rounded-[10px]"
             />
-          )}
-          {showLabels && (
-            <>
-              <img
-                src={proovixLogo}
-                alt="Proovix Logo"
-                className="h-9 w-auto min-w-0"
-              />
-              <span className="ml-auto hidden lg:inline-flex">{rolePill}</span>
-            </>
           )}
           <button
             type="button"
             onClick={() => setIsMobileOpen(false)}
             aria-label="Close menu"
-            className={`ml-auto rounded-lg p-1.5 text-slate-400 transition hover:bg-slate-800 hover:text-white lg:hidden ${ACCENT.focus}`}
+            className={`ml-auto rounded-lg p-1.5 text-ink3 transition hover:bg-card2 hover:text-ink lg:hidden ${focusRing}`}
           >
             <X className="h-5 w-5" />
           </button>
         </div>
 
         {/* Nav */}
-        <nav className="relative min-h-0 flex-1 overflow-y-auto overflow-x-hidden px-3 py-5 [scrollbar-width:thin] [scrollbar-color:#1e293b_transparent]">
+        <nav className="min-h-0 flex-1 overflow-y-auto overflow-x-hidden px-3.5 pb-2">
           {isFreeWorker && showLabels && (
             <NavLink
               to="/worker/my-invites"
               onClick={() => setIsMobileOpen(false)}
-              className={`mb-5 flex items-start gap-3 rounded-2xl border border-amber-500/25 bg-gradient-to-br from-amber-500/[0.14] to-amber-500/[0.04] p-3.5 transition hover:border-amber-500/40 hover:from-amber-500/[0.18] ${ACCENT.focus}`}
+              className={`mb-4 flex items-start gap-2.5 rounded-xl border border-[#e4d5bc] bg-amberbg p-3 transition hover:border-[#d5bf9c] ${focusRing}`}
             >
-              <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-amber-500/15 text-amber-300 ring-1 ring-inset ring-amber-500/20">
-                <Lock className="h-4 w-4" />
+              <span className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-md bg-[#eadcc3] text-[#96703e]">
+                <Lock className="h-3.5 w-3.5" strokeWidth={1.8} />
               </span>
-              <span className="text-[12px] leading-relaxed text-amber-200/90">
-                <span className="block font-medium text-amber-100">
+              <span className="text-[11px] leading-relaxed text-[#8a6a3d]">
+                <span className="block font-semibold text-[#7d5f34]">
                   Tasks are locked
                 </span>
                 Join a manager&apos;s team from My invites to unlock them.
@@ -231,161 +243,168 @@ function WorkerSidebar() {
             </NavLink>
           )}
 
-          <div className="space-y-5">
-            {sections.map((section, sectionIndex) => (
-              <div key={section.title}>
-                {showLabels ? (
-                  <p className="mb-2 flex items-center gap-2 px-3 text-[10px] font-semibold uppercase tracking-[0.16em] text-slate-500">
-                    {section.title}
-                    <span className="h-px flex-1 bg-slate-800/80" />
-                  </p>
-                ) : (
-                  sectionIndex > 0 && (
-                    <div className="mx-auto mb-3 h-px w-6 bg-slate-800" />
-                  )
-                )}
+          {sections.map((section, sectionIndex) => (
+            <div key={section.title} className={sectionIndex === 0 ? "" : "mt-4"}>
+              {showLabels ? (
+                <p className="mb-1.5 px-2.5 text-[9.5px] font-semibold uppercase tracking-[0.13em] text-[#98a4b1]">
+                  {section.title}
+                </p>
+              ) : (
+                sectionIndex > 0 && (
+                  <div className="mx-auto mb-2.5 h-px w-6 bg-line" />
+                )
+              )}
 
-                <ul className="space-y-1">
-                  {section.items.map((item) => {
-                    const Icon = item.icon;
-                    const locked = isFreeWorker && item.needsTeam;
+              <ul className="space-y-0.5">
+                {section.items.map((item) => {
+                  const Icon = item.icon;
+                  const locked = isFreeWorker && item.needsTeam;
 
-                    if (locked) {
-                      return (
-                        <li key={item.id}>
-                          <div
-                            title={
-                              showLabels
-                                ? "Join a team to unlock"
-                                : `${item.label} · Join a team`
-                            }
-                            aria-disabled="true"
-                            className={`flex h-11 cursor-not-allowed items-center gap-3 rounded-xl text-[13px] font-medium text-slate-600 ${
-                              showLabels ? "px-2.5" : "relative justify-center px-0"
-                            }`}
-                          >
-                            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-slate-800/30 text-slate-600">
-                              <Icon className="h-4 w-4" strokeWidth={1.75} />
-                            </span>
-                            {showLabels && (
-                              <>
-                                <span className="min-w-0 flex-1 truncate">
-                                  {item.label}
-                                </span>
-                                <Lock className="h-3.5 w-3.5 shrink-0 text-slate-500" />
-                              </>
-                            )}
-                            {!showLabels && (
-                              <Lock className="absolute bottom-1.5 right-2.5 h-3 w-3 text-slate-500" />
-                            )}
-                          </div>
-                        </li>
-                      );
-                    }
-
+                  if (locked) {
                     return (
                       <li key={item.id}>
-                        <NavLink
-                          to={item.path}
-                          end={item.end}
-                          onClick={() => setIsMobileOpen(false)}
-                          title={showLabels ? undefined : item.label}
-                          aria-label={item.label}
-                          className={({ isActive }) =>
-                            `group relative flex h-11 items-center gap-3 rounded-xl text-[13px] font-medium transition-all duration-200 ${ACCENT.focus} ${
-                              showLabels ? "px-2.5" : "justify-center px-0"
-                            } ${
-                              isActive
-                                ? ACCENT.active
-                                : "text-slate-400 hover:bg-white/[0.06] hover:text-slate-100"
-                            }`
+                        <div
+                          title={
+                            showLabels
+                              ? "Join a team to unlock"
+                              : `${item.label} · Join a team`
                           }
+                          aria-disabled="true"
+                          className={`flex min-h-[36px] cursor-not-allowed items-center gap-2.5 rounded-[9px] text-[12.5px] font-medium text-ink3 ${
+                            showLabels
+                              ? "px-2.5 py-2"
+                              : "relative justify-center px-0 py-2"
+                          }`}
                         >
-                          {({ isActive }) => (
+                          <Icon
+                            className="h-4 w-4 shrink-0 text-[#9aa6b3]"
+                            strokeWidth={1.7}
+                          />
+                          {showLabels && (
                             <>
-                              {isActive && (
-                                <span
-                                  className={`absolute -left-3 top-1/2 h-6 w-1 -translate-y-1/2 rounded-r-full bg-gradient-to-b ${ACCENT.activeBar}`}
-                                />
-                              )}
-                              <span
-                                className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg transition-all duration-200 ${
-                                  isActive
-                                    ? ACCENT.activeIcon
-                                    : "bg-slate-800/40 text-slate-500 group-hover:bg-slate-800 group-hover:text-slate-200"
-                                }`}
-                              >
-                                <Icon className="h-4 w-4" strokeWidth={1.75} />
+                              <span className="min-w-0 flex-1 leading-[1.3]">
+                                {item.label}
                               </span>
-                              {showLabels && (
-                                <span className="min-w-0 flex-1 truncate">
-                                  {item.label}
-                                </span>
-                              )}
-                              {showLabels && item.badge ? (
-                                <span className="shrink-0 rounded-full bg-sky-500/15 px-2 py-0.5 text-[11px] font-semibold text-sky-300">
-                                  {item.badge}
-                                </span>
-                              ) : null}
+                              <Lock className="h-3.5 w-3.5 shrink-0" />
                             </>
                           )}
-                        </NavLink>
+                          {!showLabels && (
+                            <Lock className="absolute bottom-1.5 right-2.5 h-3 w-3" />
+                          )}
+                        </div>
                       </li>
                     );
-                  })}
-                </ul>
-              </div>
-            ))}
-          </div>
+                  }
+
+                  return (
+                    <li key={item.id}>
+                      <NavLink
+                        to={item.path}
+                        end={item.end}
+                        onClick={() => setIsMobileOpen(false)}
+                        title={showLabels ? undefined : item.label}
+                        aria-label={item.label}
+                        className={({ isActive }) =>
+                          `group flex min-h-[36px] items-center gap-2.5 rounded-[9px] text-[12.5px] transition-colors ${focusRing} ${
+                            showLabels ? "px-2.5 py-2" : "justify-center px-0 py-2"
+                          } ${
+                            isActive
+                              ? "bg-accentsoft font-semibold text-[#39648f]"
+                              : "font-medium text-ink2 hover:bg-[#e7ecf1] hover:text-ink"
+                          }`
+                        }
+                      >
+                        {({ isActive }) => (
+                          <>
+                            <Icon
+                              className={`h-4 w-4 shrink-0 transition-colors ${
+                                isActive
+                                  ? "text-[#4a78a6]"
+                                  : "text-[#7d8b9a] group-hover:text-ink2"
+                              }`}
+                              strokeWidth={isActive ? 2 : 1.7}
+                            />
+                            {showLabels && (
+                              <span className="min-w-0 flex-1 leading-[1.3]">
+                                {item.label}
+                              </span>
+                            )}
+                          </>
+                        )}
+                      </NavLink>
+                    </li>
+                  );
+                })}
+              </ul>
+            </div>
+          ))}
         </nav>
 
-        {/* Footer */}
-        <div className="relative shrink-0 border-t border-slate-800/80 p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
+        {/* Footer: progress mini-card + user row */}
+        <div className="mt-auto shrink-0 px-3.5 pb-[max(1rem,env(safe-area-inset-bottom))] pt-2">
           {showLabels ? (
-            <div className="flex items-center gap-2.5 rounded-2xl border border-slate-800/70 bg-gradient-to-b from-[#0d1524] to-[#0b101b] p-2.5 shadow-[inset_0_1px_0_rgba(255,255,255,0.04)]">
-              <NavLink
-                to={profilePath}
-                onClick={() => setIsMobileOpen(false)}
-                title="View profile"
-                className={`flex min-w-0 flex-1 items-center gap-3 rounded-xl p-1 transition hover:bg-white/[0.05] ${ACCENT.focus}`}
-              >
-                <UserAvatar user={user} showStatus className="h-10 w-10" />
-                <div className="min-w-0 flex-1">
-                  <p className="truncate text-sm font-medium text-white">
-                    {user?.name || "Worker"}
-                  </p>
-                  <p className="truncate text-[11px] text-slate-500">
-                    {user?.email || "worker@proovix.com"}
-                  </p>
+            <div className="flex flex-col gap-2.5">
+              <div className="rounded-xl border border-line bg-card px-2.5 py-2.5">
+                <div className="flex items-center justify-between gap-2">
+                  <b className="truncate text-[11.5px] font-semibold text-ink">
+                    Task progress
+                  </b>
+                  <span className="shrink-0 text-[10px] tabular-nums text-ink3">
+                    {doneCount} / {taskList.length}
+                  </span>
                 </div>
-              </NavLink>
-              <button
-                type="button"
-                onClick={onLogout}
-                title="Log out"
-                aria-label="Log out"
-                className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-slate-500 transition hover:bg-rose-500/10 hover:text-rose-400 ${ACCENT.focus}`}
-              >
-                <LogOut className="h-4 w-4" />
-              </button>
+                <p className="mt-0.5 text-[10px] text-ink3">Tasks completed</p>
+                <div className="mt-2 h-1 overflow-hidden rounded-full bg-[#e3e8ee]">
+                  <div
+                    className="h-full rounded-full bg-[#7d9fbe] transition-[width] duration-500"
+                    style={{ width: `${taskPct}%` }}
+                  />
+                </div>
+              </div>
+
+              <div className="flex items-center gap-2.5 rounded-xl border border-line bg-card px-2.5 py-2">
+                <NavLink
+                  to={profilePath}
+                  onClick={() => setIsMobileOpen(false)}
+                  title="View profile"
+                  className={`flex min-w-0 flex-1 items-center gap-2.5 rounded-lg ${focusRing}`}
+                >
+                  <UserAvatar user={user} className="h-[30px] w-[30px]" />
+                  <div className="min-w-0 flex-1">
+                    <p className="line-clamp-2 break-words text-[11.5px] font-semibold leading-[1.2] text-ink">
+                      {user?.name || "Worker"}
+                    </p>
+                    <p className="truncate text-[10px] text-ink3">Worker</p>
+                  </div>
+                </NavLink>
+                <button
+                  type="button"
+                  onClick={onLogout}
+                  title="Log out"
+                  aria-label="Log out"
+                  className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-ink3 transition hover:bg-rosebg hover:text-[#a05d5a] ${focusRing}`}
+                >
+                  <LogOut className="h-4 w-4" strokeWidth={1.7} />
+                </button>
+              </div>
             </div>
           ) : (
             <div className="flex flex-col items-center gap-2">
               <NavLink
                 to={profilePath}
-                title="View profile"
-                className={`rounded-full ${ACCENT.focus}`}
+                title={user?.name || "Profile"}
+                className={`rounded-full ${focusRing}`}
               >
-                <UserAvatar user={user} showStatus className="h-10 w-10" />
+                <UserAvatar user={user} className="h-8 w-8" />
               </NavLink>
               <button
                 type="button"
                 onClick={onLogout}
                 title="Log out"
                 aria-label="Log out"
-                className={`flex h-10 w-10 items-center justify-center rounded-xl text-slate-500 transition hover:bg-rose-500/10 hover:text-rose-400 ${ACCENT.focus}`}
+                className={`flex h-9 w-9 items-center justify-center rounded-[9px] text-ink3 transition hover:bg-rosebg hover:text-[#a05d5a] ${focusRing}`}
               >
-                <LogOut className="h-4 w-4" />
+                <LogOut className="h-4 w-4" strokeWidth={1.7} />
               </button>
             </div>
           )}

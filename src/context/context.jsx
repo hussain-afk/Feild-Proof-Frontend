@@ -848,21 +848,21 @@ const ContextProvider = ({ children }) => {
         subtitle="Confirm your email to unlock all features."
       >
         <div className="flex flex-col items-center text-center">
-          <div className="mb-4 flex h-14 w-14 items-center justify-center rounded-2xl border border-sky-500/20 bg-sky-500/10">
-            <MailWarning className="h-7 w-7 text-sky-400" />
+          <div className="mb-4 flex h-14 w-14 items-center justify-center rounded-2xl border border-blue-500/20 bg-blue-600/10">
+            <MailWarning className="h-7 w-7 text-blue-600" />
           </div>
 
-          <h2 className="text-lg font-semibold text-white">
+          <h2 className="text-lg font-semibold text-slate-900">
             Email verification required
           </h2>
 
-          <p className="mt-2 max-w-sm text-sm leading-relaxed text-slate-400">
+          <p className="mt-2 max-w-sm text-sm leading-relaxed text-slate-500">
             Please verify your email address to unlock all features of your
             account. Go to your profile to verify.
           </p>
 
-          <div className="mt-5 w-full rounded-xl border border-slate-800 bg-[#0b1220] px-4 py-3 text-left">
-            <p className="text-xs font-medium text-slate-300">
+          <div className="mt-5 w-full rounded-xl border border-slate-200 bg-[#ffffff] px-4 py-3 text-left">
+            <p className="text-xs font-medium text-slate-400">
               Can&apos;t find the email?
             </p>
 
@@ -875,7 +875,7 @@ const ContextProvider = ({ children }) => {
             <button
               type="button"
               onClick={dismissVerifyModal}
-              className="h-11 flex-1 rounded-xl border border-slate-700 bg-slate-800/60 text-sm font-medium text-slate-300 transition hover:bg-slate-800"
+              className="h-11 w-full shrink-0 rounded-xl border border-slate-300 bg-slate-100 text-sm font-medium text-slate-600 transition hover:bg-slate-200 sm:flex-1"
             >
               Later
             </button>
@@ -883,7 +883,7 @@ const ContextProvider = ({ children }) => {
             <button
               type="button"
               onClick={goToProfileForVerification}
-              className="h-11 flex-1 rounded-xl bg-sky-600 text-sm font-medium text-white transition hover:bg-sky-500"
+              className="h-11 w-full shrink-0 rounded-xl bg-blue-600 text-sm font-medium text-white transition hover:bg-blue-700 sm:flex-1"
             >
               Verify now
             </button>

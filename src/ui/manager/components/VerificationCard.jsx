@@ -52,7 +52,7 @@ const VerificationCard = ({
 
   if (!data) {
     return (
-      <div className="w-full rounded-2xl border border-slate-800/80 bg-[#0c1220] p-5 text-center text-xs text-slate-500">
+      <div className="w-full rounded-2xl border border-slate-200 bg-[#ffffff] p-5 text-center text-xs text-slate-500">
         No verification data available.
       </div>
     );
@@ -159,12 +159,12 @@ const VerificationCard = ({
 
   return (
     <>
-      <div className="mx-auto my-3 w-full max-w-3xl overflow-hidden rounded-2xl border border-slate-800/80 bg-[#0c1220] transition-all duration-200 hover:border-slate-700/80">
+      <div className="mx-auto my-3 w-full max-w-3xl overflow-hidden rounded-2xl border border-slate-200 bg-[#ffffff] transition-all duration-200 hover:border-slate-300">
 
         {/* HEADER */}
-        <div className="flex items-center justify-between gap-3 border-b border-slate-800/80 bg-[#0a0f1a] px-5 py-3.5">
+        <div className="flex items-center justify-between gap-3 border-b border-slate-200 bg-[#ffffff] px-5 py-3.5">
           <div className="flex min-w-0 items-center gap-2.5">
-            <span className="inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-sky-500/25 bg-sky-500/10 px-2.5 py-1 text-[10px] font-medium uppercase tracking-wider text-sky-300">
+            <span className="inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-blue-500/25 bg-blue-600/10 px-2.5 py-1 text-[10px] font-medium uppercase tracking-wider text-blue-700">
               <ShieldCheck className="h-3.5 w-3.5" />
               Field Audit
             </span>
@@ -173,7 +173,7 @@ const VerificationCard = ({
               #{_id?.slice(-8)}
             </span>
 
-            <h2 className="truncate text-sm font-semibold tracking-tight text-white sm:text-base">
+            <h2 className="truncate text-sm font-semibold tracking-tight text-slate-900 sm:text-base">
               {task?.title || "Untitled Assignment"}
             </h2>
           </div>
@@ -182,8 +182,8 @@ const VerificationCard = ({
             <span
               className={`rounded-lg border px-2.5 py-1 text-[10px] font-medium uppercase tracking-wider ${
                 isVerified
-                  ? "border-emerald-500/25 bg-emerald-500/10 text-emerald-300"
-                  : "border-amber-500/25 bg-amber-500/10 text-amber-300"
+                  ? "border-emerald-500/25 bg-emerald-500/10 text-emerald-700"
+                  : "border-amber-500/25 bg-amber-500/10 text-amber-700"
               }`}
             >
               {isVerified ? "Verified" : "Pending Review"}
@@ -194,10 +194,10 @@ const VerificationCard = ({
                 type="button"
                 onClick={() => onSeeLive && onSeeLive(data)}
                 title="See live location"
-                className="flex h-8 items-center gap-1.5 rounded-lg border border-emerald-500/25 bg-emerald-500/10 px-2.5 text-[11px] font-medium text-emerald-300 transition hover:bg-emerald-500/20 active:scale-95"
+                className="flex h-8 items-center gap-1.5 rounded-lg border border-emerald-500/25 bg-emerald-500/10 px-2.5 text-[11px] font-medium text-emerald-700 transition hover:bg-emerald-500/20 active:scale-95"
               >
                 <span className="relative flex h-2 w-2">
-                  <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75" />
+                  <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-500 opacity-75" />
                   <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-500" />
                 </span>
                 Live
@@ -210,7 +210,7 @@ const VerificationCard = ({
               }
               type="button"
               title="Delete Verification"
-              className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-rose-500/20 bg-rose-500/10 text-rose-400 transition hover:bg-rose-500/20 active:scale-95"
+              className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-rose-500/20 bg-rose-500/10 text-rose-600 transition hover:bg-rose-500/20 active:scale-95"
             >
               <Trash2 className="h-3.5 w-3.5" />
             </button>
@@ -218,11 +218,11 @@ const VerificationCard = ({
         </div>
 
         {/* WORKER & LOCATION */}
-        <div className="grid grid-cols-1 border-b border-slate-800/80 bg-[#0a0f1a]/60 sm:grid-cols-2">
+        <div className="grid grid-cols-1 border-b border-slate-200 bg-[#ffffff] sm:grid-cols-2">
 
           {/* Worker */}
-          <div className="flex items-center gap-3 border-b border-slate-800/60 px-5 py-3.5 sm:border-b-0 sm:border-r sm:border-slate-800/60">
-            <div className="flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-slate-700/80 bg-slate-800/80 text-slate-400">
+          <div className="flex items-center gap-3 border-b border-slate-200 px-5 py-3.5 sm:border-b-0 sm:border-r sm:border-slate-200">
+            <div className="flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-slate-300 bg-slate-100 text-slate-500">
               {worker?.avatar ? (
                 <img
                   src={worker.avatar}
@@ -239,7 +239,7 @@ const VerificationCard = ({
                 Field Worker
               </p>
 
-              <p className="mt-0.5 truncate text-sm font-medium text-slate-200">
+              <p className="mt-0.5 truncate text-sm font-medium text-slate-800">
                 {worker?.name || "Worker"}
               </p>
 
@@ -251,7 +251,7 @@ const VerificationCard = ({
 
           {/* Location */}
           <div className="flex items-center gap-3 px-5 py-3.5">
-            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-sky-500/20 bg-sky-500/10 text-sky-400">
+            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-blue-500/20 bg-blue-600/10 text-blue-600">
               <MapPin className="h-4 w-4" />
             </div>
 
@@ -260,13 +260,13 @@ const VerificationCard = ({
                 Assigned Location
               </p>
 
-              <p className="mt-0.5 truncate text-sm font-medium text-slate-200">
+              <p className="mt-0.5 truncate text-sm font-medium text-slate-800">
                 {task?.siteLocation?.name || "Location N/A"}
               </p>
 
               <p className="text-[11px] text-slate-500">
                 Geofence:{" "}
-                <span className="font-medium text-slate-400">
+                <span className="font-medium text-slate-500">
                   {task?.siteLocation?.radiusInMeters || 100}m
                 </span>
               </p>
@@ -275,14 +275,14 @@ const VerificationCard = ({
         </div>
 
         {/* CHECK-IN / CHECK-OUT PANELS */}
-        <div className="grid grid-cols-1 gap-3 bg-[#0c1220] p-4 sm:grid-cols-2">
+        <div className="grid grid-cols-1 gap-3 bg-[#ffffff] p-4 sm:grid-cols-2">
 
           {/* CHECK-IN */}
-          <div className="flex flex-col justify-between rounded-xl border border-slate-800/80 bg-[#0a0f1a] p-3.5">
+          <div className="flex flex-col justify-between rounded-xl border border-slate-200 bg-[#ffffff] p-3.5">
             <div>
-              <div className="mb-3 flex items-center justify-between gap-2 border-b border-slate-800/80 pb-2.5">
-                <span className="flex items-center gap-1.5 text-[11px] font-medium uppercase tracking-wider text-sky-300">
-                  <span className="h-1.5 w-1.5 rounded-full bg-sky-400" />
+              <div className="mb-3 flex items-center justify-between gap-2 border-b border-slate-200 pb-2.5">
+                <span className="flex items-center gap-1.5 text-[11px] font-medium uppercase tracking-wider text-blue-700">
+                  <span className="h-1.5 w-1.5 rounded-full bg-blue-600" />
                   Check-In Arrival
                 </span>
 
@@ -291,24 +291,24 @@ const VerificationCard = ({
                 </span>
               </div>
 
-              <div className="mb-3 flex items-center justify-between rounded-lg border border-slate-800/80 bg-[#070a12] px-3 py-2 text-[11px]">
+              <div className="mb-3 flex items-center justify-between rounded-lg border border-slate-200 bg-[#f6f8fb] px-3 py-2 text-[11px]">
                 <span className="flex items-center gap-1.5 text-[10px] font-medium uppercase tracking-wider text-slate-500">
-                  <Compass className="h-3 w-3 text-slate-400" />
+                  <Compass className="h-3 w-3 text-slate-500" />
                   GPS
                 </span>
 
-                <span className="truncate font-mono text-slate-300">
+                <span className="truncate font-mono text-slate-400">
                   {formatCoordinates(checkIn)}
                 </span>
               </div>
             </div>
 
             {checkInPhoto ? (
-              <div className="mt-1 flex items-center gap-2.5 rounded-xl border border-slate-800/80 bg-[#070a12]/60 p-2">
+              <div className="mt-1 flex items-center gap-2.5 rounded-xl border border-slate-200 bg-[#f6f8fb] p-2">
                 <img
                   src={checkInPhoto}
                   alt="Arrival Thumbnail"
-                  className="h-10 w-10 rounded-lg border border-slate-700 object-cover"
+                  className="h-10 w-10 rounded-lg border border-slate-300 object-cover"
                 />
 
                 <button
@@ -316,14 +316,14 @@ const VerificationCard = ({
                   onClick={() =>
                     openImage(checkInPhoto, "Check-In Arrival Photo")
                   }
-                  className="flex flex-1 items-center justify-center gap-1.5 rounded-lg border border-sky-500/25 bg-sky-500/10 py-2 text-[11px] font-medium text-sky-300 transition hover:bg-sky-500/20 active:scale-[0.99]"
+                  className="flex flex-1 items-center justify-center gap-1.5 rounded-lg border border-blue-500/25 bg-blue-600/10 py-2 text-[11px] font-medium text-blue-700 transition hover:bg-blue-700/20 active:scale-[0.99]"
                 >
                   <ZoomIn className="h-3.5 w-3.5" />
                   View Arrival Photo
                 </button>
               </div>
             ) : (
-              <div className="mt-1 flex items-center justify-center gap-1.5 rounded-xl border border-dashed border-slate-800 py-3 text-[11px] font-medium text-slate-600">
+              <div className="mt-1 flex items-center justify-center gap-1.5 rounded-xl border border-dashed border-slate-200 py-3 text-[11px] font-medium text-slate-500">
                 <Camera className="h-3.5 w-3.5" />
                 No Arrival Photo Uploaded
               </div>
@@ -331,17 +331,17 @@ const VerificationCard = ({
           </div>
 
           {/* CHECK-OUT */}
-          <div className="flex flex-col justify-between rounded-xl border border-slate-800/80 bg-[#0a0f1a] p-3.5">
+          <div className="flex flex-col justify-between rounded-xl border border-slate-200 bg-[#ffffff] p-3.5">
             <div>
-              <div className="mb-3 flex items-center justify-between gap-2 border-b border-slate-800/80 pb-2.5">
+              <div className="mb-3 flex items-center justify-between gap-2 border-b border-slate-200 pb-2.5">
                 <span
                   className={`flex items-center gap-1.5 text-[11px] font-medium uppercase tracking-wider ${
-                    hasCheckOut ? "text-emerald-300" : "text-amber-300"
+                    hasCheckOut ? "text-emerald-700" : "text-amber-700"
                   }`}
                 >
                   <span
                     className={`h-1.5 w-1.5 rounded-full ${
-                      hasCheckOut ? "bg-emerald-400" : "bg-amber-400"
+                      hasCheckOut ? "bg-emerald-500" : "bg-amber-500"
                     }`}
                   />
                   Check-Out Departure
@@ -352,24 +352,24 @@ const VerificationCard = ({
                 </span>
               </div>
 
-              <div className="mb-3 flex items-center justify-between rounded-lg border border-slate-800/80 bg-[#070a12] px-3 py-2 text-[11px]">
+              <div className="mb-3 flex items-center justify-between rounded-lg border border-slate-200 bg-[#f6f8fb] px-3 py-2 text-[11px]">
                 <span className="flex items-center gap-1.5 text-[10px] font-medium uppercase tracking-wider text-slate-500">
-                  <Compass className="h-3 w-3 text-slate-400" />
+                  <Compass className="h-3 w-3 text-slate-500" />
                   GPS
                 </span>
 
-                <span className="truncate font-mono text-slate-300">
+                <span className="truncate font-mono text-slate-400">
                   {formatCoordinates(checkOut)}
                 </span>
               </div>
             </div>
 
             {checkOutPhoto ? (
-              <div className="mt-1 flex items-center gap-2.5 rounded-xl border border-slate-800/80 bg-[#070a12]/60 p-2">
+              <div className="mt-1 flex items-center gap-2.5 rounded-xl border border-slate-200 bg-[#f6f8fb] p-2">
                 <img
                   src={checkOutPhoto}
                   alt="Departure Thumbnail"
-                  className="h-10 w-10 rounded-lg border border-slate-700 object-cover"
+                  className="h-10 w-10 rounded-lg border border-slate-300 object-cover"
                 />
 
                 <button
@@ -377,14 +377,14 @@ const VerificationCard = ({
                   onClick={() =>
                     openImage(checkOutPhoto, "Check-Out Departure Photo")
                   }
-                  className="flex flex-1 items-center justify-center gap-1.5 rounded-lg border border-emerald-500/25 bg-emerald-500/10 py-2 text-[11px] font-medium text-emerald-300 transition hover:bg-emerald-500/20 active:scale-[0.99]"
+                  className="flex flex-1 items-center justify-center gap-1.5 rounded-lg border border-emerald-500/25 bg-emerald-500/10 py-2 text-[11px] font-medium text-emerald-700 transition hover:bg-emerald-500/20 active:scale-[0.99]"
                 >
                   <ZoomIn className="h-3.5 w-3.5" />
                   View Departure Photo
                 </button>
               </div>
             ) : (
-              <div className="mt-1 flex items-center justify-center gap-1.5 rounded-xl border border-dashed border-amber-500/20 bg-amber-500/5 py-3 text-[11px] font-medium text-amber-400/80">
+              <div className="mt-1 flex items-center justify-center gap-1.5 rounded-xl border border-dashed border-amber-500/20 bg-amber-500/5 py-3 text-[11px] font-medium text-amber-600/80">
                 <AlertCircle className="h-3.5 w-3.5 shrink-0" />
                 Check-Out Photo Missing
               </div>
@@ -393,23 +393,23 @@ const VerificationCard = ({
         </div>
 
         {/* WORKING HOURS */}
-        <div className="flex items-center justify-between border-t border-slate-800/80 bg-[#0a0f1a]/60 px-5 py-2.5">
-          <div className="flex items-center gap-2 text-slate-400">
+        <div className="flex items-center justify-between border-t border-slate-200 bg-[#ffffff] px-5 py-2.5">
+          <div className="flex items-center gap-2 text-slate-500">
             <Clock className="h-3.5 w-3.5 text-slate-500" />
             <span className="text-[11px] font-medium">
               Logged Working Time
             </span>
           </div>
 
-          <span className="rounded-lg border border-slate-700/80 bg-slate-800/60 px-2.5 py-1 font-mono text-xs font-semibold text-white">
+          <span className="rounded-lg border border-slate-300 bg-slate-100 px-2.5 py-1 font-mono text-xs font-semibold text-slate-900">
             {totalHours || 0} Hours
           </span>
         </div>
 
         {/* APPROVAL CONTROLS */}
-        <div className="border-t border-slate-800/80 bg-[#0a0f1a]/40 p-4">
+        <div className="border-t border-slate-200 bg-[#ffffff] p-4">
           {!isEligibleForReview && (
-            <div className="mb-3 flex items-start gap-2.5 rounded-xl border border-amber-500/20 bg-amber-500/10 px-3.5 py-2.5 text-[11px] text-amber-300">
+            <div className="mb-3 flex items-start gap-2.5 rounded-xl border border-amber-500/20 bg-amber-500/10 px-3.5 py-2.5 text-[11px] text-amber-700">
               <AlertCircle className="mt-0.5 h-3.5 w-3.5 shrink-0" />
 
               <span className="leading-relaxed">
@@ -423,10 +423,10 @@ const VerificationCard = ({
             <form onSubmit={handleRejectSubmit} className="space-y-3">
               <label
                 htmlFor={`reject-reason-${_id}`}
-                className="block text-[11px] font-medium uppercase tracking-wider text-slate-400"
+                className="block text-[11px] font-medium uppercase tracking-wider text-slate-500"
               >
                 Reason for rejection{" "}
-                <span className="normal-case tracking-normal text-rose-400">
+                <span className="normal-case tracking-normal text-rose-600">
                   *
                 </span>
               </label>
@@ -443,7 +443,7 @@ const VerificationCard = ({
                   setReasonError("");
                 }}
                 placeholder="Why are you rejecting this verification?"
-                className="w-full resize-none rounded-xl border border-slate-700/80 bg-[#070a12] px-3.5 py-2.5 text-sm text-slate-200 outline-none placeholder:text-slate-600 transition focus:border-rose-500/50 focus:ring-2 focus:ring-rose-500/15"
+                className="w-full resize-none rounded-xl border border-slate-300 bg-[#f6f8fb] px-3.5 py-2.5 text-sm text-slate-800 outline-none placeholder:text-slate-500 transition focus:border-rose-500/50 focus:ring-2 focus:ring-rose-500/15"
               />
 
               <div className="text-right text-[10px] text-slate-500">
@@ -453,7 +453,7 @@ const VerificationCard = ({
               {reasonError && (
                 <p
                   role="alert"
-                  className="flex items-center gap-1.5 text-[11px] text-rose-400"
+                  className="flex items-center gap-1.5 text-[11px] text-rose-600"
                 >
                   <AlertCircle className="h-3.5 w-3.5 shrink-0" />
                   {reasonError}
@@ -465,7 +465,7 @@ const VerificationCard = ({
                   type="button"
                   onClick={closeRejectForm}
                   disabled={submitting}
-                  className="flex h-10 items-center justify-center rounded-xl border border-slate-700/80 bg-slate-800/60 text-xs font-medium text-slate-300 transition hover:bg-slate-800 disabled:opacity-50"
+                  className="flex h-10 items-center justify-center rounded-xl border border-slate-300 bg-slate-100 text-xs font-medium text-slate-400 transition hover:bg-slate-100 disabled:opacity-50"
                 >
                   Cancel
                 </button>
@@ -497,8 +497,8 @@ const VerificationCard = ({
                 disabled={!isEligibleForReview}
                 className={`flex h-10 items-center justify-center gap-1.5 rounded-xl border text-xs font-medium transition ${
                   !isEligibleForReview
-                    ? "cursor-not-allowed border-slate-800 bg-slate-800/40 text-slate-600"
-                    : "border-rose-500/25 bg-rose-500/10 text-rose-300 hover:bg-rose-500/20 active:scale-[0.99]"
+                    ? "cursor-not-allowed border-slate-200 bg-slate-100 text-slate-500"
+                    : "border-rose-500/25 bg-rose-500/10 text-rose-700 hover:bg-rose-500/20 active:scale-[0.99]"
                 }`}
               >
                 <XCircle className="h-4 w-4" />
@@ -511,7 +511,7 @@ const VerificationCard = ({
                 disabled={!isEligibleForReview}
                 className={`flex h-10 items-center justify-center gap-1.5 rounded-xl text-xs font-medium transition ${
                   !isEligibleForReview
-                    ? "cursor-not-allowed bg-slate-800/40 text-slate-600"
+                    ? "cursor-not-allowed bg-slate-100 text-slate-500"
                     : "bg-emerald-600 text-white shadow-lg shadow-emerald-600/20 hover:bg-emerald-500 active:scale-[0.99]"
                 }`}
               >
@@ -538,7 +538,7 @@ const VerificationCard = ({
             <img
               src={selectedImage}
               alt={selectedImageType || "Verification Evidence"}
-              className="max-h-[75vh] w-full rounded-xl border border-slate-800 bg-[#070a12] object-contain"
+              className="max-h-[75vh] w-full rounded-xl border border-slate-200 bg-[#f6f8fb] object-contain"
             />
           )}
 

@@ -13,22 +13,26 @@ import {
   X,
   Loader,
 } from "lucide-react";
+import { focusRing } from "./DashboardKit.jsx";
 
 const DAY_MS = 86400000;
 
+const CTA_BASE =
+  "inline-flex h-[34px] shrink-0 items-center gap-1.5 rounded-[9px] border px-4 text-xs font-semibold transition active:scale-[0.98] focus:outline-none focus-visible:ring-2 focus-visible:ring-accent/40";
+
 function Stat({ icon: Icon, label, value, tone }) {
   return (
-    <div className="flex min-w-0 flex-col items-start gap-2 rounded-xl border border-white/[0.06] bg-black/20 p-2.5 sm:flex-row sm:items-center sm:gap-3 sm:px-3.5 sm:py-3">
+    <div className="flex min-w-0 items-center gap-2.5 rounded-[10px] border border-linesoft bg-card px-3 py-2.5">
       <div
-        className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg sm:h-9 sm:w-9 ${tone}`}
+        className={`flex h-[30px] w-[30px] shrink-0 items-center justify-center rounded-[8px] ${tone}`}
       >
-        <Icon size={16} />
+        <Icon size={14} strokeWidth={1.7} />
       </div>
-      <div className="w-full min-w-0">
-        <p className="truncate text-[11px] text-slate-500">{label}</p>
+      <div className="min-w-0">
+        <p className="truncate text-[10.5px] text-ink3">{label}</p>
         <p
           title={String(value)}
-          className="truncate text-sm font-semibold tabular-nums text-white sm:text-base"
+          className="truncate font-display text-[12.5px] font-semibold tabular-nums text-ink"
         >
           {value}
         </p>
@@ -127,41 +131,42 @@ function PlanBanner() {
 
   const theme = isExpired
     ? {
-        shell: "border-rose-500/25 bg-rose-500/[0.06]",
-        iconWrap: "bg-rose-500/15 text-rose-300",
-        badge: "bg-rose-500/15 text-rose-300",
-        dot: "bg-rose-400",
-        cta: "bg-rose-500 hover:bg-rose-400",
-        stat: "bg-rose-500/10 text-rose-300",
+        shell: "border-[#e6cfce] bg-rosebg/70",
+        iconWrap: "bg-rosebg text-[#a05d5a]",
+        badge: "bg-rosebg text-[#a05d5a]",
+        dot: "bg-rose",
+        cta: "border-[#a86461] bg-[#b96f6c] text-[#fbf5f5] hover:bg-[#a9605d]",
+        stat: "bg-rosebg text-[#a05d5a]",
         description: "Your plan has expired. Upgrade to keep full access.",
       }
     : expiringSoon
       ? {
-          shell: "border-amber-500/25 bg-amber-500/[0.06]",
-          iconWrap: "bg-amber-500/15 text-amber-300",
-          badge: "bg-amber-500/15 text-amber-300",
-          dot: "bg-amber-400",
-          cta: "bg-amber-500 hover:bg-amber-400 text-slate-900",
-          stat: "bg-amber-500/10 text-amber-300",
-          description: "Your plan is ending soon. Renew to avoid any interruption.",
+          shell: "border-[#e4d7c1] bg-amberbg/70",
+          iconWrap: "bg-amberbg text-[#96703e]",
+          badge: "bg-amberbg text-[#96703e]",
+          dot: "bg-amber",
+          cta: "border-[#a67c43] bg-[#b98b4d] text-[#fbf8f2] hover:bg-[#a67c43]",
+          stat: "bg-amberbg text-[#96703e]",
+          description:
+            "Your plan is ending soon. Renew to avoid any interruption.",
         }
       : isPro
         ? {
-            shell: "border-violet-500/25 bg-violet-500/[0.06]",
-            iconWrap: "bg-violet-500/15 text-violet-300",
-            badge: "bg-emerald-500/15 text-emerald-300",
-            dot: "bg-emerald-400",
-            cta: "bg-violet-500 hover:bg-violet-400",
-            stat: "bg-violet-500/10 text-violet-300",
+            shell: "border-line bg-card",
+            iconWrap: "bg-accentsoft text-[#4a78a6]",
+            badge: "bg-sagebg text-[#4b7f70]",
+            dot: "bg-sage",
+            cta: "border-btnborder bg-btn text-[#f3f7fb] hover:bg-accentdeep",
+            stat: "bg-card2 text-[#426d97]",
             description: "Premium access is active for your team.",
           }
         : {
-            shell: "border-sky-500/25 bg-sky-500/[0.06]",
-            iconWrap: "bg-sky-500/15 text-sky-300",
-            badge: "bg-sky-500/15 text-sky-300",
-            dot: "bg-sky-400",
-            cta: "bg-sky-500 hover:bg-sky-400",
-            stat: "bg-sky-500/10 text-sky-300",
+            shell: "border-line bg-card",
+            iconWrap: "bg-accentsoft text-[#4a78a6]",
+            badge: "bg-accentsoft text-[#426d97]",
+            dot: "bg-accent",
+            cta: "border-btnborder bg-btn text-[#f3f7fb] hover:bg-accentdeep",
+            stat: "bg-card2 text-[#426d97]",
             description: "Free plan with lifetime access.",
           };
 
@@ -173,58 +178,52 @@ function PlanBanner() {
         ? "Manage"
         : "Upgrade";
 
-        if(isLoading) {
-          return (
-            <div className="mb-6 rounded-2xl border p-4 sm:p-5">
-              <div className="flex flex-wrap items-center justify-between gap-4">
-                <div className="flex min-w-0 items-center gap-3.5">
-                  <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-slate-800">
-                    <Loader size={22} />
-                  </div>
-                  <div className="min-w-0">
-                    <div className="flex flex-wrap items-center gap-2">
-                      <h3 className="text-base font-semibold capitalize tracking-tight text-white">
-                        Loading...
-                      </h3>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </div>
-          );
-        }
+  if (isLoading) {
+    return (
+      <div className="flex items-center gap-3 rounded-[14px] border border-line bg-card p-4">
+        <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[10px] bg-accentsoft text-[#4a78a6]">
+          <Loader size={18} className="animate-spin" />
+        </div>
+        <p className="text-xs font-medium text-ink3">Loading plan details...</p>
+      </div>
+    );
+  }
 
   return (
     <section
       aria-label="Your subscription"
-      className={`mb-6 rounded-2xl border p-4 sm:p-5 ${theme.shell}`}
+      className={`rounded-[14px] border p-4 shadow-[0_1px_2px_rgba(47,60,74,0.03)] ${theme.shell}`}
     >
       {/* top row */}
-      <div className="flex flex-wrap items-center justify-between gap-4">
-        <div className="flex min-w-0 items-center gap-3.5">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="flex min-w-0 items-center gap-3">
           <div
-            className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl ${theme.iconWrap}`}
+            className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-[10px] ${theme.iconWrap}`}
           >
-            {isExpired ? <AlertCircle size={22} /> : <Crown size={22} />}
+            {isExpired ? (
+              <AlertCircle size={19} strokeWidth={1.8} />
+            ) : (
+              <Crown size={19} strokeWidth={1.8} />
+            )}
           </div>
 
           <div className="min-w-0">
             <div className="flex flex-wrap items-center gap-2">
-              <h3 className="text-base font-semibold capitalize tracking-tight text-white">
+              <h3 className="font-display text-[13px] font-semibold capitalize tracking-tight text-ink">
                 {normalizedPlan} plan
               </h3>
               <span
-                className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-xs font-medium capitalize ${theme.badge}`}
+                className={`inline-flex items-center gap-1.5 rounded-full px-2 py-0.5 text-[10.5px] font-semibold capitalize ${theme.badge}`}
               >
                 <span className={`h-1.5 w-1.5 rounded-full ${theme.dot}`} />
                 {displayStatus}
               </span>
               {daysLeft !== null && (
                 <span
-                  className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-medium ${
+                  className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10.5px] font-medium ${
                     expiringSoon
-                      ? "bg-amber-500/15 text-amber-300"
-                      : "bg-slate-800 text-slate-400"
+                      ? "bg-amberbg text-[#96703e]"
+                      : "bg-card2 text-ink3"
                   }`}
                 >
                   <Clock size={11} />
@@ -234,35 +233,32 @@ function PlanBanner() {
                 </span>
               )}
             </div>
-            <p className="mt-1 text-sm text-slate-400">{theme.description}</p>
+            <p className="mt-0.5 text-[11px] text-ink3">{theme.description}</p>
           </div>
         </div>
 
         <div className="flex shrink-0 items-center gap-1.5">
-        <Link
-          to="/manager/plans"
-          className={`inline-flex h-10 shrink-0 items-center gap-1.5 rounded-xl px-4 text-sm font-semibold text-white transition active:scale-[0.98] focus:outline-none focus-visible:ring-2 focus-visible:ring-white/50 ${theme.cta}`}
-        >
-          {ctaLabel}
-          <ArrowUpRight size={15} strokeWidth={2.25} />
-        </Link>
-        {!isExpired && (
-          <button
-            type="button"
-            onClick={() => setDismissed(true)}
-            aria-label="Hide plan banner"
-            title="Hide for now"
-            className="flex h-10 w-10 items-center justify-center rounded-xl text-slate-500 transition hover:bg-white/[0.06] hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-white/40"
-          >
-            <X size={16} />
-          </button>
-        )}
+          <Link to="/manager/plans" className={`${CTA_BASE} ${theme.cta}`}>
+            {ctaLabel}
+            <ArrowUpRight size={14} strokeWidth={2.25} />
+          </Link>
+          {!isExpired && (
+            <button
+              type="button"
+              onClick={() => setDismissed(true)}
+              aria-label="Hide plan banner"
+              title="Hide for now"
+              className={`flex h-[34px] w-[34px] items-center justify-center rounded-[9px] text-ink3 transition hover:bg-card2 hover:text-ink ${focusRing}`}
+            >
+              <X size={15} strokeWidth={1.8} />
+            </button>
+          )}
         </div>
       </div>
 
       {progress !== null && (
-        <div className="mt-4">
-          <div className="mb-1.5 flex items-center justify-between text-xs text-slate-500">
+        <div className="mt-3">
+          <div className="mb-1.5 flex items-center justify-between text-[10.5px] text-ink3">
             <span>Plan period</span>
             <span className="tabular-nums">{progress}% used</span>
           </div>
@@ -272,7 +268,7 @@ function PlanBanner() {
             aria-valuenow={progress}
             aria-valuemin={0}
             aria-valuemax={100}
-            className="h-1.5 overflow-hidden rounded-full bg-black/30"
+            className="h-1 overflow-hidden rounded-full bg-[#e3e8ee]"
           >
             <div
               className={`h-full rounded-full transition-all duration-700 ${theme.dot}`}
@@ -283,20 +279,15 @@ function PlanBanner() {
       )}
 
       {isFree && (
-        <p className="mt-4 flex items-center gap-2 rounded-xl bg-black/20 px-3.5 py-2.5 text-xs text-slate-400">
-          <Sparkles size={14} className="shrink-0 text-sky-300" />
+        <p className="mt-3 flex items-center gap-2 rounded-[10px] border border-linesoft bg-card2 px-3 py-2 text-[11px] text-ink2">
+          <Sparkles size={13} className="shrink-0 text-accent" strokeWidth={1.8} />
           Need more workers or tasks? Upgrade to raise your limits.
         </p>
       )}
 
       {/* stats */}
-      <div className="mt-4 grid grid-cols-3 gap-2 sm:gap-2.5">
-        <Stat
-          icon={Users}
-          label="Workers"
-          value={workerLimit}
-          tone={theme.stat}
-        />
+      <div className="mt-3 grid grid-cols-1 gap-2.5 sm:grid-cols-3">
+        <Stat icon={Users} label="Workers" value={workerLimit} tone={theme.stat} />
         <Stat
           icon={ClipboardList}
           label="Tasks"

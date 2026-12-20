@@ -22,7 +22,7 @@ const DEFAULT_CENTER = [24.8607, 67.0011]; // Karachi, used until a point is cho
 
 const pinIcon = L.divIcon({
   className: "",
-  html: '<div style="width:22px;height:22px;border-radius:50% 50% 50% 0;background:#0ea5e9;border:3px solid #fff;transform:rotate(-45deg);box-shadow:0 2px 6px rgba(0,0,0,.45)"></div>',
+  html: '<div style="width:22px;height:22px;border-radius:50% 50% 50% 0;background:#5d87b0;border:3px solid #f9fafb;transform:rotate(-45deg);box-shadow:0 2px 6px rgba(47,60,74,.35)"></div>',
   iconSize: [22, 22],
   iconAnchor: [11, 22],
 });
@@ -30,13 +30,13 @@ const pinIcon = L.divIcon({
 const hasNumber = (v) => v !== "" && v != null && Number.isFinite(Number(v));
 
 const MESSAGE_STYLE = {
-  info: "border-sky-500/20 bg-sky-500/10 text-sky-300",
-  warn: "border-amber-500/20 bg-amber-500/10 text-amber-300",
-  error: "border-red-500/20 bg-red-500/10 text-red-300",
+  info: "border-[#c9d9e8] bg-accentsoft text-[#426d97]",
+  warn: "border-[#e4d7c1] bg-amberbg text-[#96703e]",
+  error: "border-[#e6cfce] bg-rosebg text-[#8f5350]",
 };
 
 const inputClass =
-  "h-10 w-full rounded-lg border border-slate-800 bg-[#0b1220] text-sm text-white placeholder:text-slate-600 outline-none transition focus:border-sky-500 focus:ring-2 focus:ring-sky-500/20";
+  "h-[38px] w-full rounded-[9px] border border-line bg-card px-3 text-xs text-ink placeholder:text-ink3 outline-none transition focus:border-accent focus:ring-2 focus:ring-accent/15";
 
 // Read "24.86, 67.00" or a Google Maps link and return [lat, lng] (or null)
 function parseCoordinates(text) {
@@ -160,9 +160,9 @@ function LocationPicker({ siteLocation, setFormData }) {
       });
       circle.current = L.circle(pos, {
         radius,
-        color: "#0ea5e9",
+        color: "#5d87b0",
         weight: 2,
-        fillOpacity: 0.15,
+        fillOpacity: 0.12,
       }).addTo(m);
     } else {
       marker.current.setLatLng(pos);
@@ -324,13 +324,13 @@ function LocationPicker({ siteLocation, setFormData }) {
 
   return (
     <div className="space-y-3">
-      <span className="block text-xs font-medium text-slate-300">Pin the site on the map</span>
+      <span className="block text-[11px] font-medium text-ink3">Pin the site on the map</span>
 
       {/* Search (no <form> here, because this sits inside the task form) */}
       <div>
         <div className="flex gap-2">
           <div className="relative flex-1">
-            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500" />
+            <Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-ink3" />
             <input
               type="text"
               value={query}
@@ -350,22 +350,22 @@ function LocationPicker({ siteLocation, setFormData }) {
             type="button"
             onClick={handleSearch}
             disabled={searching || !query.trim()}
-            className="flex h-10 shrink-0 items-center gap-2 rounded-lg bg-sky-600 px-4 text-sm font-medium text-white transition hover:bg-sky-500 disabled:cursor-not-allowed disabled:opacity-50"
+            className="flex h-[38px] shrink-0 items-center gap-2 rounded-[9px] border border-btnborder bg-btn px-4 text-xs font-semibold text-[#f3f7fb] transition hover:bg-accentdeep disabled:cursor-not-allowed disabled:opacity-50"
           >
-            {searching ? <Loader2 className="h-4 w-4 animate-spin" /> : "Search"}
+            {searching ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : "Search"}
           </button>
         </div>
 
         {results.length > 0 && (
-          <ul className="mt-2 max-h-48 divide-y divide-slate-800 overflow-y-auto rounded-lg border border-slate-800 bg-[#0b1220]">
+          <ul className="mt-2 max-h-48 divide-y divide-[#e7ecf1] overflow-y-auto rounded-[10px] border border-line bg-card">
             {results.map((r, i) => (
               <li key={i}>
                 <button
                   type="button"
                   onClick={() => pickResult(r)}
-                  className="flex w-full items-start gap-2 px-3 py-2 text-left text-xs text-slate-300 transition hover:bg-slate-800"
+                  className="flex w-full items-start gap-2 px-3 py-2 text-left text-[11.5px] text-ink2 transition hover:bg-card2"
                 >
-                  <MapPin className="mt-0.5 h-3.5 w-3.5 shrink-0 text-sky-400" />
+                  <MapPin className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#4a78a6]" />
                   <span>{r.label}</span>
                 </button>
               </li>
@@ -395,12 +395,12 @@ function LocationPicker({ siteLocation, setFormData }) {
             type="button"
             onClick={handlePaste}
             disabled={!pasteText.trim()}
-            className="h-10 shrink-0 rounded-lg border border-slate-700 bg-slate-800 px-4 text-sm font-medium text-slate-200 transition hover:bg-slate-700 disabled:cursor-not-allowed disabled:opacity-50"
+            className="h-[38px] shrink-0 rounded-[9px] border border-line bg-card px-4 text-xs font-medium text-ink2 transition hover:bg-card2 hover:text-ink disabled:cursor-not-allowed disabled:opacity-50"
           >
             Set
           </button>
         </div>
-        <p className="mt-1.5 text-xs text-slate-500">
+        <p className="mt-1.5 text-[11px] text-ink3">
           In Google Maps, press and hold the spot (or right-click on a computer) and copy the
           numbers it shows.
         </p>
@@ -412,7 +412,7 @@ function LocationPicker({ siteLocation, setFormData }) {
           type="button"
           onClick={handleUseMyLocation}
           disabled={locating}
-          className="flex h-9 items-center gap-2 rounded-lg border border-slate-700 bg-slate-800 px-3 text-xs font-medium text-slate-200 transition hover:bg-slate-700 disabled:opacity-60"
+          className="flex h-[34px] items-center gap-2 rounded-[9px] border border-line bg-card px-3 text-[11px] font-medium text-ink2 transition hover:bg-card2 hover:text-ink disabled:opacity-60"
         >
           {locating ? (
             <Loader2 className="h-4 w-4 animate-spin" />
@@ -425,7 +425,7 @@ function LocationPicker({ siteLocation, setFormData }) {
         <button
           type="button"
           onClick={() => setSatellite((s) => !s)}
-          className="flex h-9 items-center gap-2 rounded-lg border border-slate-700 bg-slate-800 px-3 text-xs font-medium text-slate-200 transition hover:bg-slate-700"
+          className="flex h-[34px] items-center gap-2 rounded-[9px] border border-line bg-card px-3 text-[11px] font-medium text-ink2 transition hover:bg-card2 hover:text-ink"
         >
           {satellite ? <MapIcon className="h-4 w-4" /> : <Satellite className="h-4 w-4" />}
           {satellite ? "Street view" : "Satellite view"}
@@ -435,7 +435,7 @@ function LocationPicker({ siteLocation, setFormData }) {
       {/* Map */}
       <div
         ref={mapEl}
-        className="isolate h-72 w-full overflow-hidden rounded-lg border border-slate-800"
+        className="isolate h-72 w-full overflow-hidden rounded-[10px] border border-line bg-card2"
       />
 
       {message && (
@@ -444,7 +444,7 @@ function LocationPicker({ siteLocation, setFormData }) {
         </p>
       )}
 
-      <p className="text-xs text-slate-500">
+      <p className="text-[11px] text-ink3">
         {hasPoint
           ? `Selected: ${lat}, ${lng}. Click the map or drag the pin to adjust.`
           : "No location selected yet. Search a place, paste coordinates, or click the map."}

@@ -71,12 +71,12 @@ function DocumentationPage() {
   };
 
   return (
-    <div className="min-h-screen bg-[#0a1220] text-slate-200">
+    <div className="min-h-screen bg-[#ffffff] text-slate-800">
       {/* Top bar */}
-      <header className="sticky top-0 z-40 border-b border-[#1d2b45] bg-[#0a1220]/90 backdrop-blur-md">
+      <header className="sticky top-0 z-40 border-b border-[#e2e8f0] bg-[#ffffff] backdrop-blur-md">
         <div className="mx-auto flex h-14 max-w-6xl items-center justify-between px-4 sm:px-6">
-          <Link to="/" className="flex items-center gap-2 font-semibold text-white">
-            <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-sky-500/15 text-sky-400">
+          <Link to="/" className="flex items-center gap-2 font-semibold text-slate-900">
+            <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-blue-600/15 text-blue-600">
               <ShieldCheck className="h-4 w-4" />
             </span>
             Proovix
@@ -86,13 +86,13 @@ function DocumentationPage() {
           <div className="flex items-center gap-2">
             <Link
               to={AUTH_PATH}
-              className="hidden h-9 items-center rounded-lg bg-sky-600 px-3 text-sm font-medium text-white transition hover:bg-sky-500 sm:inline-flex"
+              className="hidden h-9 items-center rounded-lg bg-blue-600 px-3 text-sm font-medium text-white transition hover:bg-blue-700 sm:inline-flex"
             >
               Open app
             </Link>
             <button
               type="button"
-              className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-slate-700 text-slate-300 lg:hidden"
+              className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-slate-300 text-slate-400 lg:hidden"
               onClick={() => setOpenNav((v) => !v)}
               aria-label="Toggle menu"
             >
@@ -116,8 +116,8 @@ function DocumentationPage() {
                 onClick={() => goTo(s.id)}
                 className={`flex w-full items-center rounded-lg px-2.5 py-1.5 text-left text-sm transition ${
                   active === s.id
-                    ? "bg-sky-500/10 font-medium text-sky-300"
-                    : "text-slate-400 hover:bg-white/5 hover:text-slate-200"
+                    ? "bg-blue-600/10 font-medium text-blue-700"
+                    : "text-slate-500 hover:bg-slate-100 hover:text-slate-800"
                 }`}
               >
                 {s.label}
@@ -130,7 +130,7 @@ function DocumentationPage() {
         {openNav && (
           <div className="fixed inset-0 z-50 bg-black/60 lg:hidden" onClick={() => setOpenNav(false)}>
             <div
-              className="absolute left-0 top-0 h-full w-72 overflow-y-auto border-r border-slate-800 bg-[#0f1a2e] p-4"
+              className="absolute left-0 top-0 h-full w-72 overflow-y-auto border-r border-slate-200 bg-[#ffffff] p-4"
               onClick={(e) => e.stopPropagation()}
             >
               <p className="mb-3 text-xs font-semibold uppercase text-slate-500">Contents</p>
@@ -139,14 +139,14 @@ function DocumentationPage() {
                   key={s.id}
                   type="button"
                   onClick={() => goTo(s.id)}
-                  className="mb-0.5 flex w-full rounded-lg px-2 py-2 text-left text-sm text-slate-300 hover:bg-white/5"
+                  className="mb-0.5 flex w-full rounded-lg px-2 py-2 text-left text-sm text-slate-400 hover:bg-slate-100"
                 >
                   {s.label}
                 </button>
               ))}
               <Link
                 to={AUTH_PATH}
-                className="mt-4 flex h-10 items-center justify-center rounded-lg bg-sky-600 text-sm font-medium text-white"
+                className="mt-4 flex h-10 items-center justify-center rounded-lg bg-blue-600 text-sm font-medium text-white"
               >
                 Open app
               </Link>
@@ -158,11 +158,11 @@ function DocumentationPage() {
         <main className="min-w-0 flex-1 space-y-16 pb-24">
           {/* INTRO */}
           <section id="intro" className="scroll-mt-24">
-            <p className="text-sm font-medium text-sky-400">Documentation</p>
-            <h1 className="mt-2 text-3xl font-semibold tracking-tight text-white sm:text-4xl">
+            <p className="text-sm font-medium text-blue-600">Documentation</p>
+            <h1 className="mt-2 text-3xl font-semibold tracking-tight text-slate-900 sm:text-4xl">
               Proovix user guide
             </h1>
-            <p className="mt-4 max-w-2xl text-base leading-relaxed text-slate-400">
+            <p className="mt-4 max-w-2xl text-base leading-relaxed text-slate-500">
               Proovix helps field teams prove they were at the job site. Workers check in and
               check out with GPS and a photo. Managers assign tasks and approve work. Admins run
               the platform.
@@ -211,7 +211,7 @@ function DocumentationPage() {
               />
             </div>
             <Callout type="info" className="mt-4">
-              New manager accounts often start as <strong className="text-slate-200">pending manager</strong>{" "}
+              New manager accounts often start as <strong className="text-slate-800">pending manager</strong>{" "}
               until an admin approves them. After approval they use the manager dashboard.
             </Callout>
           </section>
@@ -221,21 +221,21 @@ function DocumentationPage() {
             <SectionTitle icon={LogIn} title="Get started" subtitle="Create an account and sign in" />
             <ol className="mt-6 space-y-4">
               <Step n={1} title="Open Proovix">
-                Go to the website and open <strong className="text-slate-200">Sign in / Create account</strong>{" "}
+                Go to the website and open <strong className="text-slate-800">Sign in / Create account</strong>{" "}
                 (or open the desktop app, which loads the same site).
               </Step>
               <Step n={2} title="Create an account">
-                Enter your full name, email, and password. You do <strong className="text-slate-200">not</strong>{" "}
+                Enter your full name, email, and password. You do <strong className="text-slate-800">not</strong>{" "}
                 enter a Manager ID at signup. Workers stay free until a manager invites them.
               </Step>
               <Step n={3} title="Choose the right signup path">
-                <ul className="mt-2 list-disc space-y-1 pl-5 text-sm text-slate-400">
+                <ul className="mt-2 list-disc space-y-1 pl-5 text-sm text-slate-500">
                   <li>
-                    <strong className="text-slate-300">Worker</strong> — normal register, then wait for an invite
+                    <strong className="text-slate-400">Worker</strong> — normal register, then wait for an invite
                     or use My invites.
                   </li>
                   <li>
-                    <strong className="text-slate-300">Manager</strong> — request manager access (pending until
+                    <strong className="text-slate-400">Manager</strong> — request manager access (pending until
                     admin approves).
                   </li>
                 </ul>
@@ -253,40 +253,40 @@ function DocumentationPage() {
           {/* WORKER */}
           <section id="worker" className="scroll-mt-24">
             <SectionTitle icon={Briefcase} title="Worker guide" subtitle="Day-to-day for field staff" />
-            <div className="mt-6 space-y-5 text-sm leading-relaxed text-slate-400">
+            <div className="mt-6 space-y-5 text-sm leading-relaxed text-slate-500">
               <p>
-                After login, workers land on <strong className="text-slate-200">My field tasks</strong>.
+                After login, workers land on <strong className="text-slate-800">My field tasks</strong>.
                 If you have not joined a manager yet, some menu items may stay locked until you accept an invite.
               </p>
-              <h3 className="text-base font-semibold text-white">What you will use</h3>
+              <h3 className="text-base font-semibold text-slate-900">What you will use</h3>
               <ul className="list-disc space-y-2 pl-5">
                 <li>
-                  <strong className="text-slate-200">My tasks</strong> — assigned jobs, status, due date, site.
+                  <strong className="text-slate-800">My tasks</strong> — assigned jobs, status, due date, site.
                 </li>
                 <li>
-                  <strong className="text-slate-200">My invites</strong> — manager invitations; accept or reject.
+                  <strong className="text-slate-800">My invites</strong> — manager invitations; accept or reject.
                 </li>
                 <li>
-                  <strong className="text-slate-200">Notifications</strong> — new tasks and review results.
+                  <strong className="text-slate-800">Notifications</strong> — new tasks and review results.
                 </li>
                 <li>
-                  <strong className="text-slate-200">Reviewed / history</strong> — approved or rejected work and
+                  <strong className="text-slate-800">Reviewed / history</strong> — approved or rejected work and
                   payslip details when available.
                 </li>
                 <li>
-                  <strong className="text-slate-200">Profile</strong> — name, phone, password, email verify, avatar.
+                  <strong className="text-slate-800">Profile</strong> — name, phone, password, email verify, avatar.
                 </li>
               </ul>
-              <h3 className="text-base font-semibold text-white">Typical day</h3>
+              <h3 className="text-base font-semibold text-slate-900">Typical day</h3>
               <ol className="list-decimal space-y-2 pl-5">
                 <li>Open the app and check notifications.</li>
                 <li>Open a pending task and read the site and due time.</li>
-                <li>At the site: take a photo → <strong className="text-slate-200">Check in</strong>.</li>
-                <li>Finish work → new photo → <strong className="text-slate-200">Check out</strong>.</li>
+                <li>At the site: take a photo → <strong className="text-slate-800">Check in</strong>.</li>
+                <li>Finish work → new photo → <strong className="text-slate-800">Check out</strong>.</li>
                 <li>Wait for the manager to approve or reject.</li>
               </ol>
               <Callout type="warn">
-                Allow <strong className="text-slate-200">location permission</strong> in the browser or phone
+                Allow <strong className="text-slate-800">location permission</strong> in the browser or phone
                 settings. Without GPS, tasks that require a site location cannot be checked in.
               </Callout>
             </div>
@@ -295,38 +295,38 @@ function DocumentationPage() {
           {/* MANAGER */}
           <section id="manager" className="scroll-mt-24">
             <SectionTitle icon={ListTodo} title="Manager guide" subtitle="Tasks, team, and reviews" />
-            <div className="mt-6 space-y-5 text-sm leading-relaxed text-slate-400">
+            <div className="mt-6 space-y-5 text-sm leading-relaxed text-slate-500">
               <p>
                 Managers act as a small company: your workers are linked to you with{" "}
-                <code className="rounded bg-slate-800 px-1.5 py-0.5 text-sky-300">managerId</code>. You only
+                <code className="rounded bg-slate-100 px-1.5 py-0.5 text-blue-700">managerId</code>. You only
                 see your own team and tasks.
               </p>
-              <h3 className="text-base font-semibold text-white">Main screens</h3>
+              <h3 className="text-base font-semibold text-slate-900">Main screens</h3>
               <ul className="list-disc space-y-2 pl-5">
                 <li>
-                  <strong className="text-slate-200">Field tasks</strong> — create, filter, open details, delete.
+                  <strong className="text-slate-800">Field tasks</strong> — create, filter, open details, delete.
                 </li>
                 <li>
-                  <strong className="text-slate-200">Verification</strong> — pending check-in/out reviews.
+                  <strong className="text-slate-800">Verification</strong> — pending check-in/out reviews.
                 </li>
                 <li>
-                  <strong className="text-slate-200">Reviewed tasks</strong> — approved / rejected history and
+                  <strong className="text-slate-800">Reviewed tasks</strong> — approved / rejected history and
                   payslips.
                 </li>
                 <li>
-                  <strong className="text-slate-200">Available workers</strong> — free workers you can invite.
+                  <strong className="text-slate-800">Available workers</strong> — free workers you can invite.
                 </li>
                 <li>
-                  <strong className="text-slate-200">Pending invites</strong> — invites you already sent.
+                  <strong className="text-slate-800">Pending invites</strong> — invites you already sent.
                 </li>
               </ul>
-              <h3 className="text-base font-semibold text-white">Create a task</h3>
+              <h3 className="text-base font-semibold text-slate-900">Create a task</h3>
               <ol className="list-decimal space-y-2 pl-5">
                 <li>Open Field tasks → Create (or similar button).</li>
                 <li>Add title, description, due date.</li>
                 <li>Assign one or more workers from your team.</li>
                 <li>
-                  Optional: set a <strong className="text-slate-200">site location</strong> and radius so
+                  Optional: set a <strong className="text-slate-800">site location</strong> and radius so
                   workers must be near the pin to check in.
                 </li>
                 <li>Save. Workers get the task (and a notification when the system sends one).</li>
@@ -337,20 +337,20 @@ function DocumentationPage() {
           {/* ADMIN */}
           <section id="admin" className="scroll-mt-24">
             <SectionTitle icon={ShieldCheck} title="Admin guide" subtitle="Platform control" />
-            <div className="mt-6 space-y-4 text-sm leading-relaxed text-slate-400">
+            <div className="mt-6 space-y-4 text-sm leading-relaxed text-slate-500">
               <ul className="list-disc space-y-2 pl-5">
                 <li>
-                  <strong className="text-slate-200">Overview / activity</strong> — recent platform events.
+                  <strong className="text-slate-800">Overview / activity</strong> — recent platform events.
                 </li>
                 <li>
-                  <strong className="text-slate-200">Users</strong> — search, edit, ban, delete as needed.
+                  <strong className="text-slate-800">Users</strong> — search, edit, ban, delete as needed.
                 </li>
                 <li>
-                  <strong className="text-slate-200">Manager requests</strong> — approve (user becomes manager)
+                  <strong className="text-slate-800">Manager requests</strong> — approve (user becomes manager)
                   or reject.
                 </li>
                 <li>
-                  <strong className="text-slate-200">Maintenance</strong> — put the site in “we will be back”
+                  <strong className="text-slate-800">Maintenance</strong> — put the site in “we will be back”
                   mode. Admins can still sign in to turn it off.
                 </li>
               </ul>
@@ -367,23 +367,23 @@ function DocumentationPage() {
               title="Check-in & check-out"
               subtitle="How proof is captured"
             />
-            <div className="mt-6 space-y-4 text-sm leading-relaxed text-slate-400">
+            <div className="mt-6 space-y-4 text-sm leading-relaxed text-slate-500">
               <p>Each completed visit usually has two moments:</p>
               <div className="grid gap-3 sm:grid-cols-2">
-                <div className="rounded-xl border border-slate-800 bg-[#111827] p-4">
-                  <p className="font-semibold text-sky-300">Check-in</p>
-                  <p className="mt-2 text-slate-400">
+                <div className="rounded-xl border border-slate-200 bg-[#ffffff] p-4">
+                  <p className="font-semibold text-blue-700">Check-in</p>
+                  <p className="mt-2 text-slate-500">
                     Worker attaches a photo, app reads GPS, server stores time, location, and image.
                   </p>
                 </div>
-                <div className="rounded-xl border border-slate-800 bg-[#111827] p-4">
-                  <p className="font-semibold text-emerald-300">Check-out</p>
-                  <p className="mt-2 text-slate-400">
+                <div className="rounded-xl border border-slate-200 bg-[#ffffff] p-4">
+                  <p className="font-semibold text-emerald-700">Check-out</p>
+                  <p className="mt-2 text-slate-500">
                     Same idea when work ends. Hours can be calculated between check-in and check-out.
                   </p>
                 </div>
               </div>
-              <h3 className="text-base font-semibold text-white">Rules workers should know</h3>
+              <h3 className="text-base font-semibold text-slate-900">Rules workers should know</h3>
               <ul className="list-disc space-y-2 pl-5">
                 <li>Photo is required for check-in and check-out.</li>
                 <li>
@@ -399,17 +399,17 @@ function DocumentationPage() {
           {/* INVITES */}
           <section id="invites" className="scroll-mt-24">
             <SectionTitle icon={UserPlus} title="Team invites" subtitle="How workers join a manager" />
-            <div className="mt-6 space-y-4 text-sm leading-relaxed text-slate-400">
+            <div className="mt-6 space-y-4 text-sm leading-relaxed text-slate-500">
               <ol className="list-decimal space-y-3 pl-5">
                 <li>
-                  Worker registers <strong className="text-slate-200">without</strong> a manager.
+                  Worker registers <strong className="text-slate-800">without</strong> a manager.
                 </li>
                 <li>
-                  Manager opens <strong className="text-slate-200">Available workers</strong> and sends{" "}
-                  <strong className="text-slate-200">Invite</strong>.
+                  Manager opens <strong className="text-slate-800">Available workers</strong> and sends{" "}
+                  <strong className="text-slate-800">Invite</strong>.
                 </li>
                 <li>
-                  Worker opens <strong className="text-slate-200">My invites</strong> → Accept or Reject.
+                  Worker opens <strong className="text-slate-800">My invites</strong> → Accept or Reject.
                 </li>
                 <li>
                   On accept, the worker is linked to that manager and appears in the manager’s team list.
@@ -417,7 +417,7 @@ function DocumentationPage() {
                 </li>
               </ol>
               <Callout type="info">
-                A worker can only belong to <strong className="text-slate-200">one</strong> manager at a time.
+                A worker can only belong to <strong className="text-slate-800">one</strong> manager at a time.
                 You cannot invite someone who already has a manager.
               </Callout>
             </div>
@@ -430,21 +430,21 @@ function DocumentationPage() {
               title="Approve & reject"
               subtitle="Manager review of submitted evidence"
             />
-            <div className="mt-6 space-y-4 text-sm leading-relaxed text-slate-400">
+            <div className="mt-6 space-y-4 text-sm leading-relaxed text-slate-500">
               <p>On the verification screen the manager sees check-in/out photos, map points, and hours.</p>
               <ul className="list-disc space-y-2 pl-5">
                 <li>
-                  <strong className="text-emerald-300">Approve</strong> — work is accepted; payslip data may be
+                  <strong className="text-emerald-700">Approve</strong> — work is accepted; payslip data may be
                   created (hours × rate).
                 </li>
                 <li>
-                  <strong className="text-rose-300">Reject</strong> — you must give a reason; worker can be asked
+                  <strong className="text-rose-700">Reject</strong> — you must give a reason; worker can be asked
                   to redo check-in when the product allows it.
                 </li>
               </ul>
               <p>
-                Approved and rejected items also appear under <strong className="text-slate-200">Reviewed tasks</strong>.
-                Where a payslip exists, use <strong className="text-slate-200">View payslip</strong>.
+                Approved and rejected items also appear under <strong className="text-slate-800">Reviewed tasks</strong>.
+                Where a payslip exists, use <strong className="text-slate-800">View payslip</strong>.
               </p>
             </div>
           </section>
@@ -452,9 +452,9 @@ function DocumentationPage() {
           {/* PLANS */}
           <section id="plans" className="scroll-mt-24">
             <SectionTitle icon={BadgeCheck} title="Plans & limits" subtitle="Manager subscription basics" />
-            <div className="mt-6 space-y-4 text-sm leading-relaxed text-slate-400">
+            <div className="mt-6 space-y-4 text-sm leading-relaxed text-slate-500">
               <p>
-                Managers may be on a <strong className="text-slate-200">free</strong> or paid plan. Plans mainly
+                Managers may be on a <strong className="text-slate-800">free</strong> or paid plan. Plans mainly
                 limit how many workers you can add (for example a small free limit and a higher pro limit).
               </p>
               <ul className="list-disc space-y-2 pl-5">
@@ -518,14 +518,14 @@ function DocumentationPage() {
               </Faq>
             </div>
 
-            <div className="mt-10 rounded-2xl border border-sky-500/20 bg-sky-500/5 p-6 text-center">
-              <h3 className="text-lg font-semibold text-white">Ready to try Proovix?</h3>
-              <p className="mx-auto mt-2 max-w-md text-sm text-slate-400">
+            <div className="mt-10 rounded-2xl border border-blue-500/20 bg-blue-600/5 p-6 text-center">
+              <h3 className="text-lg font-semibold text-slate-900">Ready to try Proovix?</h3>
+              <p className="mx-auto mt-2 max-w-md text-sm text-slate-500">
                 Create an account or sign in to open your dashboard.
               </p>
               <Link
                 to={AUTH_PATH}
-                className="mt-5 inline-flex h-11 items-center gap-2 rounded-xl bg-sky-600 px-5 text-sm font-medium text-white transition hover:bg-sky-500"
+                className="mt-5 inline-flex h-11 items-center gap-2 rounded-xl bg-blue-600 px-5 text-sm font-medium text-white transition hover:bg-blue-700"
               >
                 Go to sign in
                 <ArrowRight className="h-4 w-4" />
@@ -533,7 +533,7 @@ function DocumentationPage() {
             </div>
           </section>
 
-          <footer className="border-t border-slate-800 pt-8 text-center text-xs text-slate-600">
+          <footer className="border-t border-slate-200 pt-8 text-center text-xs text-slate-500">
             Proovix documentation · For product support contact your administrator
           </footer>
         </main>
@@ -547,11 +547,11 @@ function DocumentationPage() {
 function SectionTitle({ icon: Icon, title, subtitle }) {
   return (
     <div className="flex items-start gap-3">
-      <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-slate-800 bg-[#111827] text-sky-400">
+      <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-slate-200 bg-[#ffffff] text-blue-600">
         <Icon className="h-5 w-5" />
       </div>
       <div>
-        <h2 className="text-xl font-semibold text-white sm:text-2xl">{title}</h2>
+        <h2 className="text-xl font-semibold text-slate-900 sm:text-2xl">{title}</h2>
         {subtitle && <p className="mt-1 text-sm text-slate-500">{subtitle}</p>}
       </div>
     </div>
@@ -560,10 +560,10 @@ function SectionTitle({ icon: Icon, title, subtitle }) {
 
 function InfoPill({ icon: Icon, title, text }) {
   return (
-    <div className="rounded-xl border border-slate-800 bg-[#111827] p-4">
-      <div className="flex items-center gap-2 text-sky-400">
+    <div className="rounded-xl border border-slate-200 bg-[#ffffff] p-4">
+      <div className="flex items-center gap-2 text-blue-600">
         <Icon className="h-4 w-4" />
-        <span className="text-sm font-semibold text-slate-100">{title}</span>
+        <span className="text-sm font-semibold text-slate-900">{title}</span>
       </div>
       <p className="mt-1.5 text-xs leading-relaxed text-slate-500">{text}</p>
     </div>
@@ -572,15 +572,15 @@ function InfoPill({ icon: Icon, title, text }) {
 
 function RoleCard({ icon: Icon, role, points }) {
   return (
-    <div className="rounded-2xl border border-slate-800 bg-[#111827] p-5">
+    <div className="rounded-2xl border border-slate-200 bg-[#ffffff] p-5">
       <div className="flex items-center gap-2">
-        <Icon className="h-5 w-5 text-sky-400" />
-        <h3 className="font-semibold text-white">{role}</h3>
+        <Icon className="h-5 w-5 text-blue-600" />
+        <h3 className="font-semibold text-slate-900">{role}</h3>
       </div>
       <ul className="mt-4 space-y-2">
         {points.map((p) => (
-          <li key={p} className="flex gap-2 text-sm text-slate-400">
-            <ChevronRight className="mt-0.5 h-4 w-4 shrink-0 text-slate-600" />
+          <li key={p} className="flex gap-2 text-sm text-slate-500">
+            <ChevronRight className="mt-0.5 h-4 w-4 shrink-0 text-slate-500" />
             <span>{p}</span>
           </li>
         ))}
@@ -592,12 +592,12 @@ function RoleCard({ icon: Icon, role, points }) {
 function Step({ n, title, children }) {
   return (
     <li className="flex gap-4">
-      <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-sky-500/30 bg-sky-500/10 text-sm font-semibold text-sky-300">
+      <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-blue-500/30 bg-blue-600/10 text-sm font-semibold text-blue-700">
         {n}
       </span>
       <div>
-        <p className="font-medium text-slate-100">{title}</p>
-        <div className="mt-1 text-sm leading-relaxed text-slate-400">{children}</div>
+        <p className="font-medium text-slate-900">{title}</p>
+        <div className="mt-1 text-sm leading-relaxed text-slate-500">{children}</div>
       </div>
     </li>
   );
@@ -606,8 +606,8 @@ function Step({ n, title, children }) {
 function Callout({ type = "info", children, className = "" }) {
   const styles =
     type === "warn"
-      ? "border-amber-500/20 bg-amber-500/5 text-amber-100/90"
-      : "border-sky-500/20 bg-sky-500/5 text-slate-300";
+      ? "border-amber-500/20 bg-amber-500/5 text-amber-800/90"
+      : "border-blue-500/20 bg-blue-600/5 text-slate-400";
   const Icon = type === "warn" ? AlertCircle : Radio;
   return (
     <div className={`flex gap-3 rounded-xl border px-4 py-3 text-sm leading-relaxed ${styles} ${className}`}>
@@ -619,9 +619,9 @@ function Callout({ type = "info", children, className = "" }) {
 
 function DeviceCard({ icon: Icon, title, text }) {
   return (
-    <div className="rounded-xl border border-slate-800 bg-[#111827] p-4">
-      <Icon className="h-5 w-5 text-sky-400" />
-      <p className="mt-3 font-semibold text-white">{title}</p>
+    <div className="rounded-xl border border-slate-200 bg-[#ffffff] p-4">
+      <Icon className="h-5 w-5 text-blue-600" />
+      <p className="mt-3 font-semibold text-slate-900">{title}</p>
       <p className="mt-1.5 text-xs leading-relaxed text-slate-500">{text}</p>
     </div>
   );
@@ -629,8 +629,8 @@ function DeviceCard({ icon: Icon, title, text }) {
 
 function Faq({ q, children }) {
   return (
-    <details className="group rounded-xl border border-slate-800 bg-[#111827] px-4 py-3">
-      <summary className="cursor-pointer list-none font-medium text-slate-100 marker:content-none [&::-webkit-details-marker]:hidden">
+    <details className="group rounded-xl border border-slate-200 bg-[#ffffff] px-4 py-3">
+      <summary className="cursor-pointer list-none font-medium text-slate-900 marker:content-none [&::-webkit-details-marker]:hidden">
         <span className="flex items-center justify-between gap-2">
           {q}
           <span className="text-slate-500 transition group-open:rotate-90">
@@ -638,7 +638,7 @@ function Faq({ q, children }) {
           </span>
         </span>
       </summary>
-      <p className="mt-2 border-t border-slate-800 pt-2 text-sm text-slate-400">{children}</p>
+      <p className="mt-2 border-t border-slate-200 pt-2 text-sm text-slate-500">{children}</p>
     </details>
   );
 }

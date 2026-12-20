@@ -38,7 +38,7 @@ function PendingInvites() {
   });
 
   return (
-    <div className="min-h-full p-4 text-slate-100 sm:p-6 lg:p-8">
+    <div className="min-h-full p-4 text-slate-900 sm:p-6 lg:p-8">
       <div className="mx-auto max-w-3xl">
         <PageHeader
           icon={Send}
@@ -63,7 +63,7 @@ function PendingInvites() {
             {visible.length === 0 ? (
               <EmptyState icon={Mail} title="No invites found" text="Try a different name or email." />
             ) : (
-              <ul className="divide-y divide-slate-800/70 overflow-hidden rounded-xl border border-slate-800 bg-[#111827]">
+              <ul className="divide-y divide-slate-200 overflow-hidden rounded-xl border border-slate-200 bg-[#ffffff]">
                 {visible.map((invite) => {
                   const worker = invite.workerId || {};
                   const name = worker.name || "Unknown worker";
@@ -72,15 +72,15 @@ function PendingInvites() {
                   return (
                     <li
                       key={invite._id}
-                      className="flex flex-wrap items-center gap-x-4 gap-y-3 px-4 py-4 transition-colors hover:bg-white/[0.02] sm:px-5"
+                      className="flex flex-wrap items-center gap-x-4 gap-y-3 px-4 py-4 transition-colors hover:bg-slate-100 sm:px-5"
                     >
-                      <Avatar name={name} tone="amber" />
+                      <Avatar name={name} src={worker.avatar} tone="amber" />
 
                       <div className="min-w-0 flex-1 basis-48">
-                        <p className="truncate text-sm font-medium text-white">{name}</p>
+                        <p className="truncate text-sm font-medium text-slate-900">{name}</p>
                         <p className="truncate text-xs text-slate-500">{email}</p>
                         {invite.createdAt && (
-                          <p className="mt-1 flex items-center gap-1.5 text-xs text-slate-600">
+                          <p className="mt-1 flex items-center gap-1.5 text-xs text-slate-500">
                             <Clock className="h-3 w-3" />
                             Sent {formatTimeAgo(invite.createdAt)}
                           </p>
@@ -93,7 +93,7 @@ function PendingInvites() {
                         <button
                           type="button"
                           onClick={() => handleCancel()}
-                          className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-slate-700 px-3 text-xs font-medium text-slate-300 transition hover:border-red-500/40 hover:bg-red-500/10 hover:text-red-300"
+                          className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-slate-300 px-3 text-xs font-medium text-slate-400 transition hover:border-red-500/40 hover:bg-red-500/10 hover:text-red-700"
                         >
                           <XCircle className="h-3.5 w-3.5" />
                           Cancel

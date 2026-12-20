@@ -12,7 +12,7 @@ const STALE_AFTER_MS = 90000;
 
 const SITE_ICON = L.divIcon({
   className: "",
-  html: '<div style="width:18px;height:18px;border-radius:50%;background:#0ea5e9;border:3px solid #ffffff;box-shadow:0 0 0 4px rgba(14,165,233,0.25);"></div>',
+  html: '<div style="width:18px;height:18px;border-radius:50%;background:#5d87b0;border:3px solid #f9fafb;box-shadow:0 0 0 4px rgba(93,135,176,0.22);"></div>',
   iconSize: [18, 18],
   iconAnchor: [9, 9],
 });
@@ -29,12 +29,12 @@ const getInitials = (name) =>
     .replace(/[<>&"']/g, "") || "W";
 
 const workerIcon = (name, stale) => {
-  const color = stale ? "#f59e0b" : "#10b981";
-  const ring = stale ? "rgba(245,158,11,0.25)" : "rgba(16,185,129,0.25)";
+  const color = stale ? "#b98b4d" : "#5e9a88";
+  const ring = stale ? "rgba(185,139,77,0.24)" : "rgba(94,154,136,0.24)";
 
   return L.divIcon({
     className: "",
-    html: `<div style="display:flex;align-items:center;justify-content:center;width:34px;height:34px;border-radius:50%;background:${color};border:3px solid #ffffff;box-shadow:0 0 0 4px ${ring};color:#ffffff;font-size:11px;font-weight:700;font-family:system-ui,-apple-system,sans-serif;letter-spacing:0.02em;">${getInitials(
+    html: `<div style="display:flex;align-items:center;justify-content:center;width:34px;height:34px;border-radius:50%;background:${color};border:3px solid #f9fafb;box-shadow:0 0 0 4px ${ring};color:#f3f7fb;font-size:11px;font-weight:700;font-family:system-ui,-apple-system,sans-serif;letter-spacing:0.02em;">${getInitials(
       name
     )}</div>`,
     iconSize: [34, 34],
@@ -219,9 +219,9 @@ function LiveTrackingModal({ isOpen, onClose, task }) {
 
     L.circle([siteLat, siteLng], {
       radius: siteRadius,
-      color: "#0ea5e9",
+      color: "#5d87b0",
       weight: 1.5,
-      fillColor: "#0ea5e9",
+      fillColor: "#5d87b0",
       fillOpacity: 0.12,
     }).addTo(group);
 
@@ -333,30 +333,30 @@ function LiveTrackingModal({ isOpen, onClose, task }) {
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2">
             <span className="relative flex h-2.5 w-2.5">
-              <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75" />
-              <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-emerald-500" />
+              <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-sage opacity-60" />
+              <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-sage" />
             </span>
 
-            <span className="text-xs font-medium text-emerald-300">Live</span>
-            <span className="text-xs text-slate-600">·</span>
+            <span className="text-[11.5px] font-semibold text-[#4b7f70]">Live</span>
+            <span className="text-[11.5px] text-ink3">·</span>
 
-            <span className="inline-flex items-center gap-1.5 text-xs text-slate-400">
-              <Users className="h-3.5 w-3.5 text-slate-500" />
+            <span className="inline-flex items-center gap-1.5 text-[11.5px] text-ink2">
+              <Users className="h-3.5 w-3.5 text-ink3" />
               {workers.length} checked in
               {workers.length > 0 ? `, ${onSiteCount} on map` : ""}
             </span>
           </div>
 
           {task?.siteLocation?.name && (
-            <span className="inline-flex max-w-[60%] items-center gap-1.5 truncate text-xs text-slate-400">
-              <MapPin className="h-3.5 w-3.5 shrink-0 text-sky-400" />
+            <span className="inline-flex max-w-[60%] items-center gap-1.5 truncate text-[11.5px] text-ink2">
+              <MapPin className="h-3.5 w-3.5 shrink-0 text-[#4a78a6]" />
               <span className="truncate">{task.siteLocation.name}</span>
             </span>
           )}
         </div>
 
         {/* map */}
-        <div className="relative overflow-hidden rounded-xl border border-slate-800 bg-[#070a12]">
+        <div className="relative overflow-hidden rounded-[12px] border border-line bg-card2">
           <div
             ref={mapElRef}
             className="z-0 h-[320px] w-full sm:h-[380px]"
@@ -364,17 +364,17 @@ function LiveTrackingModal({ isOpen, onClose, task }) {
           />
 
           {loading && (
-            <div className="absolute inset-0 z-[500] flex items-center justify-center bg-[#070a12]/70">
-              <div className="flex items-center gap-2 rounded-lg border border-slate-700 bg-[#0b1220] px-3 py-2 text-xs text-slate-300">
-                <Loader2 className="h-4 w-4 animate-spin text-sky-400" />
+            <div className="absolute inset-0 z-[500] flex items-center justify-center bg-card2">
+              <div className="flex items-center gap-2 rounded-[9px] border border-line bg-card px-3 py-2 text-[11.5px] text-ink2">
+                <Loader2 className="h-3.5 w-3.5 animate-spin text-[#4a78a6]" />
                 Loading live locations…
               </div>
             </div>
           )}
 
           {!loading && error && (
-            <div className="absolute inset-0 z-[500] flex items-center justify-center bg-[#070a12]/80 p-4">
-              <div className="flex max-w-sm items-start gap-2 rounded-lg border border-rose-500/25 bg-rose-500/10 px-3 py-2.5 text-xs text-rose-300">
+            <div className="absolute inset-0 z-[500] flex items-center justify-center bg-card2/90 p-4">
+              <div className="flex max-w-sm items-start gap-2 rounded-[10px] border border-[#e6cfce] bg-rosebg px-3 py-2.5 text-[11.5px] text-[#8f5350]">
                 <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
                 <span>{error}</span>
               </div>
@@ -384,12 +384,12 @@ function LiveTrackingModal({ isOpen, onClose, task }) {
 
         {/* worker list */}
         <div>
-          <p className="mb-2 text-[11px] font-medium uppercase tracking-wider text-slate-500">
+          <p className="mb-2 text-[10px] font-semibold uppercase tracking-[0.08em] text-ink3">
             Workers on this site
           </p>
 
           {workers.length === 0 ? (
-            <div className="rounded-xl border border-dashed border-slate-800 bg-[#0a0f1a] px-4 py-6 text-center text-xs text-slate-500">
+            <div className="rounded-[10px] border border-dashed border-[#cfd8e2] bg-card2/50 px-4 py-6 text-center text-[11.5px] text-ink3">
               {loading
                 ? "Loading workers…"
                 : "No worker is checked in right now."}
@@ -409,9 +409,9 @@ function LiveTrackingModal({ isOpen, onClose, task }) {
                 return (
                   <li
                     key={worker.workerId || workerName}
-                    className="flex items-center gap-3 rounded-xl border border-slate-800 bg-[#0a0f1a] p-3"
+                    className="flex items-center gap-3 rounded-[10px] border border-linesoft bg-card p-2.5"
                   >
-                    <div className="flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-slate-700 bg-slate-800 text-[11px] font-semibold text-slate-300">
+                    <div className="flex h-8 w-8 shrink-0 items-center justify-center overflow-hidden rounded-[9px] border border-line bg-accentsoft text-[10px] font-semibold text-[#426d97]">
                       {avatar ? (
                         <img
                           src={avatar}
@@ -424,17 +424,17 @@ function LiveTrackingModal({ isOpen, onClose, task }) {
                     </div>
 
                     <div className="min-w-0 flex-1">
-                      <p className="truncate text-sm font-medium text-slate-200">
+                      <p className="truncate text-xs font-semibold text-ink">
                         {workerName}
                       </p>
-                      <p className="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[11px] text-slate-500">
+                      <p className="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[10.5px] text-ink3">
                         <span>
                           Updated {formatAge(worker.updatedAt, clock)}
                         </span>
-                        <span className="text-slate-700">·</span>
+                        <span className="text-ink3">·</span>
                         <span>{formatDistance(worker.distanceFromSiteMeters)}</span>
                         {!hasCoords && (
-                          <span className="text-amber-400/80">
+                          <span className="text-[#96703e]">
                             locating…
                           </span>
                         )}
@@ -447,7 +447,7 @@ function LiveTrackingModal({ isOpen, onClose, task }) {
                         target="_blank"
                         rel="noopener noreferrer"
                         title="Open worker location in Google Maps"
-                        className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-slate-700 bg-slate-800/80 text-slate-400 transition hover:bg-slate-700 hover:text-white"
+                        className="flex h-7 w-7 shrink-0 items-center justify-center rounded-[8px] border border-line bg-card text-ink3 transition hover:bg-card2 hover:text-ink"
                       >
                         <Navigation className="h-3.5 w-3.5" />
                       </a>

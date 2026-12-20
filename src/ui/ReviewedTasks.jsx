@@ -31,14 +31,14 @@ const KINDS = {
   approved: {
     person: "approvedBy",
     badge: "Approved",
-    badgeStyle: "border-emerald-500/20 bg-emerald-500/10 text-emerald-400",
+    badgeStyle: "border-emerald-500/20 bg-emerald-500/10 text-emerald-600",
     messageLabel: "Approval message",
     noMessage: "No approval message.",
   },
   rejected: {
     person: "rejectedBy",
     badge: "Rejected",
-    badgeStyle: "border-rose-500/20 bg-rose-500/10 text-rose-400",
+    badgeStyle: "border-rose-500/20 bg-rose-500/10 text-rose-600",
     messageLabel: "Reason",
     noMessage: "No reason was given.",
   },
@@ -54,7 +54,7 @@ const PAGE_SIZE = 10;
 const LONG_MESSAGE = 90;
 
 const focusRing =
-  "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400/60";
+  "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/60";
 
 /* ------------------------------------------------------------------ */
 /* Helpers                                                             */
@@ -326,8 +326,8 @@ function PaidBadge({ paid }) {
     <span
       className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border px-2.5 py-1 text-[11px] font-medium ${
         paid
-          ? "border-emerald-500/20 bg-emerald-500/10 text-emerald-400"
-          : "border-amber-500/20 bg-amber-500/10 text-amber-400"
+          ? "border-emerald-500/20 bg-emerald-500/10 text-emerald-600"
+          : "border-amber-500/20 bg-amber-500/10 text-amber-600"
       }`}
     >
       {paid ? <CheckCircle2 className="h-3.5 w-3.5" /> : <Clock className="h-3.5 w-3.5" />}
@@ -342,7 +342,7 @@ function MessageText({ text, open, onToggle }) {
   return (
     <div className="min-w-0">
       <p
-        className={`break-words text-sm leading-relaxed text-slate-300 ${
+        className={`break-words text-sm leading-relaxed text-slate-400 ${
           open || !isLong ? "" : "line-clamp-2"
         }`}
       >
@@ -354,7 +354,7 @@ function MessageText({ text, open, onToggle }) {
           type="button"
           onClick={onToggle}
           aria-expanded={open}
-          className={`mt-1.5 rounded text-xs font-medium text-sky-400 hover:text-sky-300 ${focusRing}`}
+          className={`mt-1.5 rounded text-xs font-medium text-blue-600 hover:text-blue-700 ${focusRing}`}
         >
           {open ? "Show less" : "Read more"}
         </button>
@@ -369,7 +369,7 @@ function DetailRow({ label, value, strong }) {
       <span className="shrink-0 text-sm text-slate-500">{label}</span>
       <span
         className={`min-w-0 break-words text-right text-sm ${
-          strong ? "font-bold text-sky-400" : "font-medium text-slate-200"
+          strong ? "font-bold text-blue-600" : "font-medium text-slate-800"
         }`}
       >
         {value || "N/A"}
@@ -397,8 +397,8 @@ function DownloadButton({ item, withLabel = false }) {
       title="Download PDF"
       className={
         withLabel
-          ? `flex h-10 flex-1 items-center justify-center gap-2 rounded-xl bg-sky-600 px-5 text-sm font-medium text-white transition hover:bg-sky-500 disabled:opacity-60 sm:flex-none ${focusRing}`
-          : `flex h-9 w-9 items-center justify-center rounded-lg border border-slate-700 bg-slate-800/60 text-slate-300 transition hover:bg-slate-800 hover:text-white disabled:opacity-50 ${focusRing}`
+          ? `flex h-10 flex-1 items-center justify-center gap-2 rounded-xl bg-blue-600 px-5 text-sm font-medium text-white transition hover:bg-blue-700 disabled:opacity-60 sm:flex-none ${focusRing}`
+          : `flex h-9 w-9 items-center justify-center rounded-lg border border-slate-300 bg-slate-100 text-slate-400 transition hover:bg-slate-100 hover:text-slate-900 disabled:opacity-50 ${focusRing}`
       }
     >
       {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <Download className="h-4 w-4" />}
@@ -428,7 +428,7 @@ function PayslipActions({ item, isManager, payingId, onView, onPay }) {
   const payslip = item.payslip;
 
   if (item.kind !== "approved" || !payslip) {
-    return <span className="text-xs text-slate-600">No payslip</span>;
+    return <span className="text-xs text-slate-500">No payslip</span>;
   }
 
   const paid = payslip.status === "paid";
@@ -438,7 +438,7 @@ function PayslipActions({ item, isManager, payingId, onView, onPay }) {
       <button
         type="button"
         onClick={() => onView(item)}
-        className={`inline-flex h-9 items-center gap-2 rounded-lg border border-sky-500/25 bg-sky-500/10 px-3 text-xs font-semibold text-sky-400 transition hover:bg-sky-500/15 ${focusRing}`}
+        className={`inline-flex h-9 items-center gap-2 rounded-lg border border-blue-500/25 bg-blue-600/10 px-3 text-xs font-semibold text-blue-600 transition hover:bg-blue-700/15 ${focusRing}`}
       >
         <Receipt className="h-4 w-4" />
         View payslip
@@ -464,17 +464,17 @@ function ReviewRow({ item, open, onToggle, isManager, payingId, onView, onPay })
   const person = item[kind.person];
 
   return (
-    <article className="rounded-2xl border border-slate-800 bg-[#0c1220] p-4 sm:p-5">
+    <article className="rounded-2xl border border-slate-200 bg-[#ffffff] p-4 sm:p-5">
       <div className="grid gap-4 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)_120px_auto] lg:items-center lg:gap-6">
         {/* Task */}
         <div className="min-w-0">
           <div className="flex flex-wrap items-center gap-2">
-            <h3 className="break-words text-sm font-semibold text-white">
+            <h3 className="break-words text-sm font-semibold text-slate-900">
               {item.task?.title || "Untitled task"}
             </h3>
             <StatusBadge kind={item.kind} />
           </div>
-          <p className="mt-1 font-mono text-[11px] text-slate-600">
+          <p className="mt-1 font-mono text-[11px] text-slate-500">
             #{item.task?._id?.slice(-8) || "N/A"}
           </p>
         </div>
@@ -482,7 +482,7 @@ function ReviewRow({ item, open, onToggle, isManager, payingId, onView, onPay })
         {/* Reviewer */}
         <div className="min-w-0">
           <p className="text-xs text-slate-500">Reviewed by</p>
-          <p className="mt-0.5 break-words text-sm font-medium text-slate-200">
+          <p className="mt-0.5 break-words text-sm font-medium text-slate-800">
             {person?.name || "Unknown"}
           </p>
           <p className="break-all text-xs text-slate-500">{person?.email || "No email"}</p>
@@ -491,7 +491,7 @@ function ReviewRow({ item, open, onToggle, isManager, payingId, onView, onPay })
         {/* Date */}
         <div>
           <p className="text-xs text-slate-500">Date</p>
-          <p className="mt-0.5 text-sm text-slate-300">{formatDate(item.createdAt)}</p>
+          <p className="mt-0.5 text-sm text-slate-400">{formatDate(item.createdAt)}</p>
           <p className="text-xs text-slate-500">{formatTime(item.createdAt)}</p>
         </div>
 
@@ -506,7 +506,7 @@ function ReviewRow({ item, open, onToggle, isManager, payingId, onView, onPay })
       </div>
 
       {/* Message */}
-      <div className="mt-4 border-t border-slate-800 pt-3">
+      <div className="mt-4 border-t border-slate-200 pt-3">
         <p className="mb-1.5 text-xs font-medium text-slate-500">{kind.messageLabel}</p>
         <MessageText
           text={
@@ -545,16 +545,16 @@ function PayslipModal({ item, onClose, isManager, paying, onPay }) {
         aria-modal="true"
         aria-labelledby="payslip-title"
         onClick={(e) => e.stopPropagation()}
-        className="flex max-h-[92dvh] w-full max-w-5xl flex-col overflow-hidden rounded-t-2xl border border-slate-800 bg-[#0c1220] shadow-2xl sm:rounded-2xl"
+        className="flex max-h-[92dvh] w-full max-w-5xl flex-col overflow-hidden rounded-t-2xl border border-slate-200 bg-[#ffffff] shadow-2xl sm:rounded-2xl"
       >
         {/* Header */}
-        <div className="flex items-center justify-between gap-3 border-b border-slate-800 px-5 py-4 sm:px-6">
+        <div className="flex items-center justify-between gap-3 border-b border-slate-200 px-5 py-4 sm:px-6">
           <div className="flex items-center gap-3">
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-sky-500/10 text-sky-400">
+            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-blue-600/10 text-blue-600">
               <Receipt className="h-5 w-5" />
             </div>
             <div>
-              <h2 id="payslip-title" className="font-semibold text-white">
+              <h2 id="payslip-title" className="font-semibold text-slate-900">
                 Payslip
               </h2>
               <p className="text-xs text-slate-500">Proovix payment record</p>
@@ -565,7 +565,7 @@ function PayslipModal({ item, onClose, isManager, paying, onPay }) {
             type="button"
             onClick={onClose}
             aria-label="Close payslip"
-            className={`rounded-lg p-2 text-slate-400 transition hover:bg-slate-800 hover:text-white ${focusRing}`}
+            className={`rounded-lg p-2 text-slate-500 transition hover:bg-slate-100 hover:text-slate-900 ${focusRing}`}
           >
             <X className="h-5 w-5" />
           </button>
@@ -573,9 +573,9 @@ function PayslipModal({ item, onClose, isManager, paying, onPay }) {
 
         {/* Landscape body: summary left, details right */}
         <div className="grid min-h-0 flex-1 overflow-y-auto md:grid-cols-[300px_minmax(0,1fr)]">
-          <aside className="border-b border-slate-800 bg-[#0a0f1a] p-6 md:border-b-0 md:border-r">
+          <aside className="border-b border-slate-200 bg-[#ffffff] p-6 md:border-b-0 md:border-r">
             <p className="text-xs font-medium text-slate-500">Total payment</p>
-            <p className="mt-2 break-words text-3xl font-bold tracking-tight text-white">
+            <p className="mt-2 break-words text-3xl font-bold tracking-tight text-slate-900">
               {formatMoney(slip.total)}
             </p>
 
@@ -583,26 +583,26 @@ function PayslipModal({ item, onClose, isManager, paying, onPay }) {
               <PaidBadge paid={slip.paid} />
             </div>
 
-            <div className="mt-6 border-t border-slate-800 pt-5">
+            <div className="mt-6 border-t border-slate-200 pt-5">
               <p className="text-xs font-medium text-slate-500">Task</p>
-              <p className="mt-1.5 break-words text-sm font-semibold text-white">{slip.title}</p>
+              <p className="mt-1.5 break-words text-sm font-semibold text-slate-900">{slip.title}</p>
             </div>
 
             <div className="mt-5">
               <p className="text-xs font-medium text-slate-500">Calculation</p>
-              <p className="mt-1.5 text-sm font-medium text-slate-200">{slip.calculation}</p>
-              <p className="mt-0.5 text-xs text-slate-600">hourly rate × working hours</p>
+              <p className="mt-1.5 text-sm font-medium text-slate-800">{slip.calculation}</p>
+              <p className="mt-0.5 text-xs text-slate-500">hourly rate × working hours</p>
             </div>
           </aside>
 
           <div className="grid gap-x-8 gap-y-6 p-6 sm:grid-cols-2">
             {slip.sections.map(({ title, icon: Icon, rows }) => (
               <section key={title} className="min-w-0">
-                <div className="mb-1 flex items-center gap-2 border-b border-slate-800 pb-2">
+                <div className="mb-1 flex items-center gap-2 border-b border-slate-200 pb-2">
                   <Icon className="h-4 w-4 text-slate-500" />
-                  <h3 className="text-sm font-semibold text-white">{title}</h3>
+                  <h3 className="text-sm font-semibold text-slate-900">{title}</h3>
                 </div>
-                <div className="divide-y divide-slate-800/70">
+                <div className="divide-y divide-slate-200">
                   {rows.map((row) => (
                     <DetailRow key={row.label} {...row} />
                   ))}
@@ -613,8 +613,8 @@ function PayslipModal({ item, onClose, isManager, paying, onPay }) {
         </div>
 
         {/* Footer */}
-        <div className="flex flex-col-reverse items-stretch gap-3 border-t border-slate-800 px-5 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-6">
-          <p className="text-center text-[11px] text-slate-600 sm:text-left">
+        <div className="flex flex-col-reverse items-stretch gap-3 border-t border-slate-200 px-5 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-6">
+          <p className="text-center text-[11px] text-slate-500 sm:text-left">
             This payslip is generated by Proovix.
           </p>
 
@@ -622,7 +622,7 @@ function PayslipModal({ item, onClose, isManager, paying, onPay }) {
             <button
               type="button"
               onClick={onClose}
-              className={`h-10 flex-1 rounded-xl border border-slate-700 bg-slate-800/60 px-5 text-sm font-medium text-slate-200 transition hover:bg-slate-800 sm:flex-none ${focusRing}`}
+              className={`h-10 flex-1 rounded-xl border border-slate-300 bg-slate-100 px-5 text-sm font-medium text-slate-800 transition hover:bg-slate-100 sm:flex-none ${focusRing}`}
             >
               Close
             </button>
@@ -713,11 +713,11 @@ function ReviewedTasks() {
   }
 
   return (
-    <div className="min-h-screen min-w-0 text-slate-100">
+    <div className="min-h-screen min-w-0 text-slate-900">
       <div className="mx-auto w-full max-w-6xl px-3 py-6 sm:px-6 sm:py-8 lg:px-8">
         {/* Header */}
         <header className="mb-6">
-          <h1 className="text-2xl font-semibold tracking-tight text-white sm:text-3xl">
+          <h1 className="text-2xl font-semibold tracking-tight text-slate-900 sm:text-3xl">
             Reviewed tasks
           </h1>
           <p className="mt-2 text-sm text-slate-500">
@@ -729,7 +729,7 @@ function ReviewedTasks() {
         <div
           role="group"
           aria-label="Filter reviewed tasks"
-          className="mb-4 inline-flex max-w-full overflow-x-auto rounded-xl border border-slate-800 bg-[#0c1220] p-1"
+          className="mb-4 inline-flex max-w-full overflow-x-auto rounded-xl border border-slate-200 bg-[#ffffff] p-1"
         >
           {FILTERS.map(({ id, label }) => {
             const active = filter === id;
@@ -741,7 +741,7 @@ function ReviewedTasks() {
                 onClick={() => changeFilter(id)}
                 aria-pressed={active}
                 className={`flex items-center gap-2 whitespace-nowrap rounded-lg px-4 py-2 text-sm font-medium transition ${focusRing} ${
-                  active ? "bg-sky-500/15 text-sky-300" : "text-slate-400 hover:text-white"
+                  active ? "bg-blue-600/15 text-blue-700" : "text-slate-500 hover:text-slate-900"
                 }`}
               >
                 {label}
@@ -764,14 +764,14 @@ function ReviewedTasks() {
               }}
               placeholder="Search task, person or message"
               aria-label="Search tasks"
-              className="h-11 w-full rounded-xl border border-slate-800 bg-[#0a0f1a] pl-10 pr-10 text-sm text-slate-200 outline-none transition placeholder:text-slate-600 hover:border-slate-700 focus:border-sky-500/60 focus:ring-2 focus:ring-sky-500/10"
+              className="h-11 w-full rounded-xl border border-slate-200 bg-[#ffffff] pl-10 pr-10 text-sm text-slate-800 outline-none transition placeholder:text-slate-500 hover:border-slate-300 focus:border-blue-500/60 focus:ring-2 focus:ring-blue-500/10"
             />
             {search && (
               <button
                 type="button"
                 onClick={() => setSearch("")}
                 aria-label="Clear search"
-                className="absolute right-2.5 top-1/2 flex h-7 w-7 -translate-y-1/2 items-center justify-center rounded-lg text-slate-500 hover:bg-slate-800 hover:text-white"
+                className="absolute right-2.5 top-1/2 flex h-7 w-7 -translate-y-1/2 items-center justify-center rounded-lg text-slate-500 hover:bg-slate-100 hover:text-slate-900"
               >
                 <X className="h-3.5 w-3.5" />
               </button>
@@ -785,7 +785,7 @@ function ReviewedTasks() {
             <button
               type="button"
               onClick={() => setNewestFirst((current) => !current)}
-              className={`flex h-11 items-center gap-2 rounded-xl border border-slate-800 bg-[#0c1220] px-4 text-xs font-medium text-slate-300 transition hover:border-slate-700 ${focusRing}`}
+              className={`flex h-11 items-center gap-2 rounded-xl border border-slate-200 bg-[#ffffff] px-4 text-xs font-medium text-slate-400 transition hover:border-slate-300 ${focusRing}`}
             >
               <ArrowDownUp className="h-3.5 w-3.5" />
               {newestFirst ? "Newest first" : "Oldest first"}
@@ -795,9 +795,9 @@ function ReviewedTasks() {
 
         {/* Results */}
         {matching.length === 0 ? (
-          <div className="rounded-2xl border border-slate-800 bg-[#0c1220] px-5 py-16 text-center">
-            <ClipboardList className="mx-auto mb-3 h-7 w-7 text-slate-600" />
-            <p className="text-sm font-semibold text-slate-200">
+          <div className="rounded-2xl border border-slate-200 bg-[#ffffff] px-5 py-16 text-center">
+            <ClipboardList className="mx-auto mb-3 h-7 w-7 text-slate-500" />
+            <p className="text-sm font-semibold text-slate-800">
               {all.length === 0 ? "No reviewed tasks yet" : "No tasks found"}
             </p>
             <p className="mt-2 text-xs text-slate-500">
@@ -812,7 +812,7 @@ function ReviewedTasks() {
                   setSearch("");
                   changeFilter("all");
                 }}
-                className="mt-4 text-xs font-medium text-sky-400 hover:text-sky-300"
+                className="mt-4 text-xs font-medium text-blue-600 hover:text-blue-700"
               >
                 Clear search and filter
               </button>
@@ -841,9 +841,9 @@ function ReviewedTasks() {
 
         {/* Pagination */}
         {matching.length > 0 && (
-          <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-800 bg-[#0c1220] px-4 py-3">
+          <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-200 bg-[#ffffff] px-4 py-3">
             <p className="text-xs text-slate-500">
-              Showing <span className="font-medium text-slate-300">{rows.length}</span> of{" "}
+              Showing <span className="font-medium text-slate-400">{rows.length}</span> of{" "}
               {matching.length} tasks
             </p>
 
@@ -851,7 +851,7 @@ function ReviewedTasks() {
               <button
                 type="button"
                 onClick={() => setLimit((current) => current + PAGE_SIZE)}
-                className={`rounded-lg border border-slate-700 bg-slate-800/60 px-4 py-2 text-xs font-medium text-slate-300 hover:bg-slate-800 ${focusRing}`}
+                className={`rounded-lg border border-slate-300 bg-slate-100 px-4 py-2 text-xs font-medium text-slate-400 hover:bg-slate-100 ${focusRing}`}
               >
                 Show more
               </button>

@@ -13,7 +13,7 @@ const RESEND_SECONDS = 60;
 const CODE_LENGTH = 6;
 
 const inputClass =
-  "w-full h-10 rounded-lg bg-[#0b1220] border border-slate-800 px-3 text-sm text-slate-100 placeholder:text-slate-600 outline-none transition focus:border-sky-500 focus:ring-2 focus:ring-sky-500/20 disabled:cursor-not-allowed disabled:opacity-50";
+  "w-full h-10 rounded-lg bg-[#ffffff] border border-slate-200 px-3 text-sm text-slate-900 placeholder:text-slate-500 outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 disabled:cursor-not-allowed disabled:opacity-50";
 
 const getErrorMessage = (error, fallback) =>
   error?.response?.data?.message || error?.message || fallback;
@@ -105,7 +105,7 @@ function VerifyForm({ email, onClose, onVerified }) {
     <form onSubmit={handleVerify} className="space-y-4">
       {/* ===== Step 1: email aur "Send code" ===== */}
       <div>
-        <label htmlFor="verify-email" className="mb-1.5 block text-sm font-medium text-slate-200">
+        <label htmlFor="verify-email" className="mb-1.5 block text-sm font-medium text-slate-800">
           Email address
         </label>
         <div className="relative">
@@ -122,7 +122,7 @@ function VerifyForm({ email, onClose, onVerified }) {
         type="button"
         onClick={handleSendCode}
         disabled={!canSend}
-        className="flex h-10 w-full items-center justify-center gap-2 rounded-lg bg-sky-600 text-sm font-medium text-white transition hover:bg-sky-500 disabled:cursor-not-allowed disabled:opacity-50"
+        className="flex h-10 w-full items-center justify-center gap-2 rounded-lg bg-blue-600 text-sm font-medium text-white transition hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-50"
       >
         {isSending ? (
           <>
@@ -137,8 +137,8 @@ function VerifyForm({ email, onClose, onVerified }) {
       </button>
 
       {/* ===== Step 2: code aur "Verify" (code bhejne ke baad khulte hain) ===== */}
-      <div className="border-t border-slate-800 pt-4">
-        <label htmlFor="verify-code" className="mb-1.5 block text-sm font-medium text-slate-200">
+      <div className="border-t border-slate-200 pt-4">
+        <label htmlFor="verify-code" className="mb-1.5 block text-sm font-medium text-slate-800">
           Verification code
         </label>
         <div className="relative">
@@ -160,7 +160,7 @@ function VerifyForm({ email, onClose, onVerified }) {
       </div>
 
       {info && !error && (
-        <p className="flex items-start gap-2 rounded-lg border border-sky-500/20 bg-sky-500/10 px-3 py-2.5 text-xs text-sky-300">
+        <p className="flex items-start gap-2 rounded-lg border border-blue-500/20 bg-blue-600/10 px-3 py-2.5 text-xs text-blue-700">
           <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0" />
           <span>{info}</span>
         </p>
@@ -169,7 +169,7 @@ function VerifyForm({ email, onClose, onVerified }) {
       {error && (
         <p
           role="alert"
-          className="flex items-start gap-2 rounded-lg border border-red-500/20 bg-red-500/10 px-3 py-2.5 text-xs text-red-300"
+          className="flex items-start gap-2 rounded-lg border border-red-500/20 bg-red-500/10 px-3 py-2.5 text-xs text-red-700"
         >
           <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
           <span>{error}</span>
@@ -180,7 +180,7 @@ function VerifyForm({ email, onClose, onVerified }) {
         <button
           type="button"
           onClick={handleCancel}
-          className="h-10 flex-1 rounded-lg border border-slate-700 bg-slate-800 text-sm font-medium text-slate-300 transition hover:bg-slate-700"
+          className="h-10 flex-1 rounded-lg border border-slate-300 bg-slate-100 text-sm font-medium text-slate-400 transition hover:bg-slate-200"
         >
           Cancel
         </button>

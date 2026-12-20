@@ -107,16 +107,16 @@ function StatusHero({ status, now, sessionStart, lastUpdated }) {
 
   const tone = isActive
     ? {
-        wrap: "border-red-400/20 bg-gradient-to-br from-red-500/[0.10] via-[#11131c] to-[#0b0f17]",
-        icon: "bg-red-400/10 text-red-300",
-        dot: "animate-pulse bg-red-400",
-        text: "text-red-300",
+        wrap: "border-red-400/20 bg-gradient-to-br from-red-500/[0.10] via-[#ffffff] to-[#f6f8fb]",
+        icon: "bg-red-500/10 text-red-700",
+        dot: "animate-pulse bg-red-500",
+        text: "text-red-700",
       }
     : {
-        wrap: "border-emerald-400/15 bg-gradient-to-br from-emerald-500/[0.08] via-[#11131c] to-[#0b0f17]",
-        icon: "bg-emerald-400/10 text-emerald-300",
-        dot: "bg-emerald-400",
-        text: "text-emerald-300",
+        wrap: "border-emerald-400/15 bg-gradient-to-br from-emerald-500/[0.08] via-[#ffffff] to-[#f6f8fb]",
+        icon: "bg-emerald-500/10 text-emerald-700",
+        dot: "bg-emerald-500",
+        text: "text-emerald-700",
       };
 
   return (
@@ -124,8 +124,8 @@ function StatusHero({ status, now, sessionStart, lastUpdated }) {
       aria-live="polite"
       className={`relative overflow-hidden rounded-3xl border p-6 sm:p-8 ${tone.wrap}`}
     >
-      <div className="pointer-events-none absolute -right-12 -top-16 h-56 w-56 rounded-full border border-white/[0.04]" />
-      <div className="pointer-events-none absolute -right-2 -top-6 h-36 w-36 rounded-full border border-white/[0.04]" />
+      <div className="pointer-events-none absolute -right-12 -top-16 h-56 w-56 rounded-full border border-slate-200" />
+      <div className="pointer-events-none absolute -right-2 -top-6 h-36 w-36 rounded-full border border-slate-200" />
 
       <div className="relative grid gap-7 md:grid-cols-[1fr_auto] md:items-center">
         <div>
@@ -135,7 +135,7 @@ function StatusHero({ status, now, sessionStart, lastUpdated }) {
             </div>
 
             <div>
-              <p className="text-sm text-slate-400">Platform status</p>
+              <p className="text-sm text-slate-500">Platform status</p>
               <div className="mt-1 flex items-center gap-2">
                 <span className={`h-2.5 w-2.5 rounded-full ${tone.dot}`} />
                 <h2 className="text-2xl font-bold">
@@ -145,7 +145,7 @@ function StatusHero({ status, now, sessionStart, lastUpdated }) {
             </div>
           </div>
 
-          <p className="max-w-xl text-sm leading-6 text-slate-400">
+          <p className="max-w-xl text-sm leading-6 text-slate-500">
             {isActive
               ? "Maintenance mode is on. Managers and workers see the maintenance page. Admins keep full access."
               : "Maintenance mode is off. Everyone can use the platform as usual."}
@@ -153,15 +153,15 @@ function StatusHero({ status, now, sessionStart, lastUpdated }) {
 
           {/* Who is affected */}
           <div className="mt-5 flex flex-wrap gap-2 text-xs">
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-400/20 bg-emerald-400/[0.07] px-3 py-1.5 text-emerald-300">
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-400/20 bg-emerald-500/[0.07] px-3 py-1.5 text-emerald-700">
               <ShieldCheck className="h-3.5 w-3.5" />
               Admins: full access
             </span>
             <span
               className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 ${
                 isActive
-                  ? "border-red-400/20 bg-red-400/[0.07] text-red-300"
-                  : "border-white/10 bg-white/[0.04] text-slate-400"
+                  ? "border-red-400/20 bg-red-500/[0.07] text-red-700"
+                  : "border-slate-200 bg-slate-100 text-slate-500"
               }`}
             >
               {isActive ? <Lock className="h-3.5 w-3.5" /> : <Users className="h-3.5 w-3.5" />}
@@ -171,13 +171,13 @@ function StatusHero({ status, now, sessionStart, lastUpdated }) {
         </div>
 
         {/* Countdown */}
-        <div className="min-w-56 rounded-2xl border border-white/[0.08] bg-black/20 p-5">
+        <div className="min-w-56 rounded-2xl border border-slate-200 bg-white p-5">
           <p className="text-xs font-medium text-slate-500">
             {isActive ? (endsAt ? "Time remaining" : "Maintenance window") : "Availability"}
           </p>
 
           {isActive && endsAt ? (
-            <p className="mt-2 font-mono text-3xl font-semibold tabular-nums text-red-300">
+            <p className="mt-2 font-mono text-3xl font-semibold tabular-nums text-red-700">
               {formatClock(remaining)}
             </p>
           ) : (
@@ -189,9 +189,9 @@ function StatusHero({ status, now, sessionStart, lastUpdated }) {
 
           {isActive && progress !== null && (
             <div className="mt-4">
-              <div className="h-1.5 overflow-hidden rounded-full bg-white/10">
+              <div className="h-1.5 overflow-hidden rounded-full bg-slate-200">
                 <div
-                  className="h-full rounded-full bg-red-400 transition-all duration-1000"
+                  className="h-full rounded-full bg-red-500 transition-all duration-1000"
                   style={{ width: `${progress}%` }}
                 />
               </div>
@@ -207,7 +207,7 @@ function StatusHero({ status, now, sessionStart, lastUpdated }) {
         </div>
       </div>
 
-      <div className="relative mt-7 flex flex-wrap items-center gap-x-5 gap-y-2 border-t border-white/[0.07] pt-5 text-xs text-slate-500">
+      <div className="relative mt-7 flex flex-wrap items-center gap-x-5 gap-y-2 border-t border-slate-200 pt-5 text-xs text-slate-500">
         <span className="inline-flex items-center gap-2">
           <Clock3 className="h-3.5 w-3.5" />
           {lastUpdated ? `Last checked ${new Date(lastUpdated).toLocaleTimeString()}` : "Status not checked yet"}
@@ -220,16 +220,16 @@ function StatusHero({ status, now, sessionStart, lastUpdated }) {
 // The duration tiles (+ a custom number of minutes)
 function DurationPicker({ choice, setChoice, customMinutes, setCustomMinutes, customError, disabled }) {
   const tileClass = (selected) =>
-    `group relative rounded-2xl border p-4 text-left transition duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-400 disabled:cursor-not-allowed disabled:opacity-50 ${
+    `group relative rounded-2xl border p-4 text-left transition duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 disabled:cursor-not-allowed disabled:opacity-50 ${
       selected
-        ? "border-sky-400/50 bg-sky-400/[0.08] shadow-[0_0_24px_rgba(56,189,248,0.06)]"
-        : "border-white/[0.07] bg-white/[0.02] hover:border-white/15 hover:bg-white/[0.04]"
+        ? "border-blue-500/50 bg-blue-600/[0.08] shadow-[0_0_24px_rgba(56,189,248,0.06)]"
+        : "border-slate-200 bg-slate-100 hover:border-slate-200 hover:bg-slate-100"
     }`;
 
   const radio = (selected) => (
     <span
       className={`flex h-5 w-5 items-center justify-center rounded-full border ${
-        selected ? "border-sky-400 bg-sky-400 text-[#071019]" : "border-white/15 text-transparent"
+        selected ? "border-blue-500 bg-blue-600 text-[#ffffff]" : "border-slate-200 text-transparent"
       }`}
     >
       {selected && <Check className="h-3 w-3" />}
@@ -239,7 +239,7 @@ function DurationPicker({ choice, setChoice, customMinutes, setCustomMinutes, cu
   const iconBox = (selected, Icon) => (
     <div
       className={`flex h-10 w-10 items-center justify-center rounded-xl transition ${
-        selected ? "bg-sky-400/15 text-sky-300" : "bg-white/[0.05] text-slate-400 group-hover:text-slate-200"
+        selected ? "bg-blue-600/15 text-blue-700" : "bg-slate-100 text-slate-500 group-hover:text-slate-800"
       }`}
     >
       <Icon className="h-5 w-5" />
@@ -297,7 +297,7 @@ function DurationPicker({ choice, setChoice, customMinutes, setCustomMinutes, cu
             </p>
           </div>
 
-          <label className="flex items-center gap-2 text-sm text-slate-400">
+          <label className="flex items-center gap-2 text-sm text-slate-500">
             <input
               type="number"
               inputMode="numeric"
@@ -312,14 +312,14 @@ function DurationPicker({ choice, setChoice, customMinutes, setCustomMinutes, cu
                 setCustomMinutes(e.target.value);
               }}
               aria-label="Custom duration in minutes"
-              className="h-10 w-24 rounded-xl border border-white/10 bg-[#0b0f17] px-3 text-center text-sm text-white outline-none transition focus:border-sky-400/50 focus:ring-2 focus:ring-sky-400/20"
+              className="h-10 w-24 rounded-xl border border-slate-200 bg-[#f6f8fb] px-3 text-center text-sm text-slate-900 outline-none transition focus:border-blue-500/50 focus:ring-2 focus:ring-blue-500/20"
             />
             minutes
           </label>
         </div>
 
         {choice === "custom" && customError && (
-          <p className="mt-3 text-xs text-amber-300">{customError}</p>
+          <p className="mt-3 text-xs text-amber-700">{customError}</p>
         )}
       </div>
     </div>
@@ -329,26 +329,26 @@ function DurationPicker({ choice, setChoice, customMinutes, setCustomMinutes, cu
 // What the visitor will see (a small mock of the maintenance page)
 function PreviewCard({ message, minutes }) {
   return (
-    <div className="overflow-hidden rounded-2xl border border-white/[0.08] bg-[#0b0f17]">
-      <div className="flex items-center gap-1.5 border-b border-white/[0.06] bg-white/[0.03] px-3 py-2.5">
-        <span className="h-2.5 w-2.5 rounded-full bg-red-400/70" />
-        <span className="h-2.5 w-2.5 rounded-full bg-amber-400/70" />
-        <span className="h-2.5 w-2.5 rounded-full bg-emerald-400/70" />
-        <span className="ml-3 inline-flex items-center gap-1.5 rounded-md bg-black/30 px-3 py-1 text-[11px] text-slate-500">
+    <div className="overflow-hidden rounded-2xl border border-slate-200 bg-[#f6f8fb]">
+      <div className="flex items-center gap-1.5 border-b border-slate-200 bg-slate-100 px-3 py-2.5">
+        <span className="h-2.5 w-2.5 rounded-full bg-red-500/70" />
+        <span className="h-2.5 w-2.5 rounded-full bg-amber-500/70" />
+        <span className="h-2.5 w-2.5 rounded-full bg-emerald-500/70" />
+        <span className="ml-3 inline-flex items-center gap-1.5 rounded-md bg-slate-200 px-3 py-1 text-[11px] text-slate-600">
           <Lock className="h-3 w-3" />
           What users will see
         </span>
       </div>
 
       <div className="px-6 py-8 text-center">
-        <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-2xl bg-sky-400/10 text-sky-300">
+        <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-2xl bg-blue-600/10 text-blue-700">
           <Wrench className="h-6 w-6" />
         </div>
         <h4 className="text-base font-semibold">We will be right back</h4>
-        <p className="mx-auto mt-2 max-w-xs whitespace-pre-line break-words text-sm leading-6 text-slate-400">
+        <p className="mx-auto mt-2 max-w-xs whitespace-pre-line break-words text-sm leading-6 text-slate-500">
           {message.trim() || DEFAULT_MESSAGE}
         </p>
-        <div className="mt-4 inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-white/[0.04] px-3 py-1.5 text-xs text-slate-400">
+        <div className="mt-4 inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-slate-100 px-3 py-1.5 text-xs text-slate-500">
           <Clock3 className="h-3.5 w-3.5" />
           {minutes ? `Back in about ${durationText(minutes)}` : "Back as soon as possible"}
         </div>
@@ -378,11 +378,11 @@ function ConfirmDialog({ confirm, minutes, message, busy, onCancel, onConfirm })
         role="dialog"
         aria-modal="true"
         aria-labelledby="confirm-title"
-        className="relative w-full max-w-md rounded-3xl border border-white/10 bg-[#0f131c] p-6 shadow-2xl"
+        className="relative w-full max-w-md rounded-3xl border border-slate-200 bg-[#ffffff] p-6 shadow-2xl"
       >
         <div
           className={`mb-4 flex h-12 w-12 items-center justify-center rounded-2xl ${
-            enabling ? "bg-red-400/10 text-red-300" : "bg-emerald-400/10 text-emerald-300"
+            enabling ? "bg-red-500/10 text-red-700" : "bg-emerald-500/10 text-emerald-700"
           }`}
         >
           {enabling ? <Power className="h-6 w-6" /> : <CheckCircle2 className="h-6 w-6" />}
@@ -392,7 +392,7 @@ function ConfirmDialog({ confirm, minutes, message, busy, onCancel, onConfirm })
           {enabling ? "Turn maintenance on?" : "Turn maintenance off?"}
         </h3>
 
-        <ul className="mt-4 space-y-2.5 text-sm text-slate-400">
+        <ul className="mt-4 space-y-2.5 text-sm text-slate-500">
           {enabling ? (
             <>
               <li className="flex gap-2.5">
@@ -425,7 +425,7 @@ function ConfirmDialog({ confirm, minutes, message, busy, onCancel, onConfirm })
             type="button"
             onClick={onCancel}
             disabled={busy}
-            className="h-11 flex-1 rounded-xl border border-white/10 bg-white/[0.04] text-sm font-medium text-slate-300 transition hover:bg-white/[0.08] disabled:opacity-50"
+            className="h-11 flex-1 rounded-xl border border-slate-200 bg-slate-100 text-sm font-medium text-slate-400 transition hover:bg-slate-100 disabled:opacity-50"
           >
             Cancel
           </button>
@@ -433,8 +433,8 @@ function ConfirmDialog({ confirm, minutes, message, busy, onCancel, onConfirm })
             type="button"
             onClick={onConfirm}
             disabled={busy}
-            className={`flex h-11 flex-1 items-center justify-center gap-2 rounded-xl text-sm font-semibold text-white transition disabled:cursor-not-allowed disabled:opacity-60 ${
-              enabling ? "bg-red-500 hover:bg-red-400" : "bg-emerald-600 hover:bg-emerald-500"
+            className={`flex h-11 flex-1 items-center justify-center gap-2 rounded-xl text-sm font-semibold text-slate-900 transition disabled:cursor-not-allowed disabled:opacity-60 ${
+              enabling ? "bg-red-500 hover:bg-red-500" : "bg-emerald-600 hover:bg-emerald-500"
             }`}
           >
             {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : null}
@@ -564,16 +564,16 @@ export default function MaintenanceSettings() {
   };
 
   return (
-    <div className="relative min-h-full overflow-hidden px-4 py-8 text-white sm:px-6 lg:px-10 lg:py-10">
+    <div className="relative min-h-full overflow-hidden px-4 py-8 text-slate-900 sm:px-6 lg:px-10 lg:py-10">
       {/* Background glow */}
-      {/* <div className="pointer-events-none absolute -top-40 right-0 h-96 w-96 rounded-full bg-sky-500/[0.08] blur-[120px]" />
+      {/* <div className="pointer-events-none absolute -top-40 right-0 h-96 w-96 rounded-full bg-blue-600/[0.08] blur-[120px]" />
       <div className="pointer-events-none absolute bottom-0 left-0 h-80 w-80 rounded-full bg-indigo-500/[0.06] blur-[110px]" /> */}
 
       <div className="relative mx-auto max-w-6xl space-y-8">
         {/* Header */}
         <header className="flex flex-col justify-between gap-5 sm:flex-row sm:items-center">
           <div>
-            <div className="mb-3 inline-flex items-center gap-2 rounded-full border border-sky-400/15 bg-sky-400/[0.07] px-3 py-1.5 text-xs font-medium text-sky-300">
+            <div className="mb-3 inline-flex items-center gap-2 rounded-full border border-blue-500/15 bg-blue-600/[0.07] px-3 py-1.5 text-xs font-medium text-blue-700">
               <ShieldCheck className="h-3.5 w-3.5" />
               Proovix control center
             </div>
@@ -582,7 +582,7 @@ export default function MaintenanceSettings() {
               Maintenance <span className="text-slate-500">control</span>
             </h1>
 
-            <p className="mt-2 max-w-xl text-sm leading-6 text-slate-400 sm:text-base">
+            <p className="mt-2 max-w-xl text-sm leading-6 text-slate-500 sm:text-base">
               Choose when the platform is unavailable, tell users why, and bring it back with one click.
             </p>
           </div>
@@ -591,7 +591,7 @@ export default function MaintenanceSettings() {
             type="button"
             onClick={loadStatus}
             disabled={saving}
-            className="inline-flex w-fit items-center justify-center gap-2 rounded-xl border border-white/10 bg-white/[0.04] px-4 py-2.5 text-sm font-medium text-slate-300 transition hover:border-sky-400/30 hover:bg-sky-400/[0.06] hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-400 disabled:opacity-50"
+            className="inline-flex w-fit items-center justify-center gap-2 rounded-xl border border-slate-200 bg-slate-100 px-4 py-2.5 text-sm font-medium text-slate-400 transition hover:border-blue-500/30 hover:bg-blue-700/[0.06] hover:text-slate-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 disabled:opacity-50"
           >
             <RefreshCw className="h-4 w-4" />
             Refresh status
@@ -602,12 +602,12 @@ export default function MaintenanceSettings() {
         {error && (
           <div
             role="alert"
-            className="flex items-start gap-3 rounded-2xl border border-red-400/20 bg-red-400/[0.06] p-4 text-sm text-red-300"
+            className="flex items-start gap-3 rounded-2xl border border-red-400/20 bg-red-500/[0.06] p-4 text-sm text-red-700"
           >
             <AlertCircle className="mt-0.5 h-5 w-5 shrink-0" />
             <div className="flex-1">
               <p className="font-semibold">Something went wrong</p>
-              <p className="mt-1 text-red-200/70">{error}</p>
+              <p className="mt-1 text-red-700/70">{error}</p>
               <button type="button" onClick={loadStatus} className="mt-3 font-semibold underline underline-offset-4">
                 Try again
               </button>
@@ -618,14 +618,14 @@ export default function MaintenanceSettings() {
         {notice && (
           <div
             role="status"
-            className="flex items-center gap-3 rounded-2xl border border-emerald-400/20 bg-emerald-400/[0.06] p-4 text-sm text-emerald-300"
+            className="flex items-center gap-3 rounded-2xl border border-emerald-400/20 bg-emerald-500/[0.06] p-4 text-sm text-emerald-700"
           >
             <CheckCircle2 className="h-5 w-5 shrink-0" />
             {notice}
             <button
               type="button"
               onClick={() => setNotice("")}
-              className="ml-auto rounded-md p-1 text-emerald-200/70 hover:text-white"
+              className="ml-auto rounded-md p-1 text-emerald-700/70 hover:text-slate-900"
               aria-label="Dismiss message"
             >
               <X className="h-4 w-4" />
@@ -639,9 +639,9 @@ export default function MaintenanceSettings() {
         {/* Settings */}
         <div className="grid gap-6 lg:grid-cols-[1.15fr_0.85fr]">
           {/* Duration */}
-          <section className="rounded-3xl border border-white/[0.07] bg-white/[0.02] p-5 sm:p-7">
+          <section className="rounded-3xl border border-slate-200 bg-slate-100 p-5 sm:p-7">
             <div className="mb-6 flex items-start gap-3">
-              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-sky-400/10 text-sky-300">
+              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-blue-600/10 text-blue-700">
                 <Clock3 className="h-5 w-5" />
               </div>
               <div>
@@ -665,7 +665,7 @@ export default function MaintenanceSettings() {
               type="button"
               disabled={!canActivate}
               onClick={() => setConfirm({ enabling: true })}
-              className="mt-5 flex w-full items-center justify-center gap-2 rounded-xl bg-sky-500 px-4 py-3.5 font-semibold text-white shadow-lg shadow-sky-950/30 transition hover:bg-sky-400 focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-300 disabled:cursor-not-allowed disabled:opacity-50"
+              className="mt-5 flex w-full items-center justify-center gap-2 rounded-xl bg-blue-600 px-4 py-3.5 font-semibold text-white shadow-lg shadow-blue-600/30 transition hover:bg-blue-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 disabled:cursor-not-allowed disabled:opacity-50"
             >
               <Power className="h-5 w-5" />
               {isActive ? "Update maintenance" : "Turn maintenance on"}
@@ -673,9 +673,9 @@ export default function MaintenanceSettings() {
           </section>
 
           {/* Message */}
-          <section className="rounded-3xl border border-white/[0.07] bg-white/[0.02] p-5 sm:p-7">
+          <section className="rounded-3xl border border-slate-200 bg-slate-100 p-5 sm:p-7">
             <div className="mb-6 flex items-start gap-3">
-              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-violet-400/10 text-violet-300">
+              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-violet-500/10 text-violet-700">
                 <MessageSquare className="h-5 w-5" />
               </div>
               <div>
@@ -691,7 +691,7 @@ export default function MaintenanceSettings() {
                   type="button"
                   disabled={saving}
                   onClick={() => setMessage(template.text)}
-                  className="rounded-full border border-white/10 bg-white/[0.04] px-3 py-1.5 text-xs font-medium text-slate-300 transition hover:border-violet-400/30 hover:bg-violet-400/[0.08] hover:text-white disabled:opacity-50"
+                  className="rounded-full border border-slate-200 bg-slate-100 px-3 py-1.5 text-xs font-medium text-slate-400 transition hover:border-violet-400/30 hover:bg-violet-500/[0.08] hover:text-slate-900 disabled:opacity-50"
                 >
                   {template.label}
                 </button>
@@ -709,12 +709,12 @@ export default function MaintenanceSettings() {
               rows={5}
               placeholder={DEFAULT_MESSAGE}
               disabled={saving}
-              className="w-full resize-y rounded-2xl border border-white/10 bg-[#0b0f17] p-4 text-sm leading-6 text-slate-200 outline-none transition placeholder:text-slate-600 focus:border-sky-400/50 focus:ring-4 focus:ring-sky-400/[0.06] disabled:opacity-50"
+              className="w-full resize-y rounded-2xl border border-slate-200 bg-[#f6f8fb] p-4 text-sm leading-6 text-slate-800 outline-none transition placeholder:text-slate-500 focus:border-blue-500/50 focus:ring-4 focus:ring-blue-500/[0.06] disabled:opacity-50"
             />
 
             <div className="mt-2 flex items-center justify-between gap-3 text-xs text-slate-500">
               <span>Be clear and short.</span>
-              <span className={message.length >= 480 ? "text-amber-300" : ""}>{message.length}/500</span>
+              <span className={message.length >= 480 ? "text-amber-700" : ""}>{message.length}/500</span>
             </div>
 
             <div className="mt-5">
@@ -722,16 +722,16 @@ export default function MaintenanceSettings() {
               <PreviewCard message={message} minutes={minutes} />
             </div>
 
-            <p className="mt-4 text-xs leading-5 text-slate-600">
+            <p className="mt-4 text-xs leading-5 text-slate-500">
               The message is saved when you turn maintenance on or off.
             </p>
           </section>
         </div>
 
         {/* Turn off */}
-        <section className="flex flex-col justify-between gap-5 rounded-3xl border border-white/[0.07] bg-white/[0.02] p-5 sm:flex-row sm:items-center sm:p-6">
+        <section className="flex flex-col justify-between gap-5 rounded-3xl border border-slate-200 bg-slate-100 p-5 sm:flex-row sm:items-center sm:p-6">
           <div className="flex items-start gap-3">
-            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-emerald-400/10 text-emerald-300">
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-emerald-500/10 text-emerald-700">
               <CheckCircle2 className="h-5 w-5" />
             </div>
             <div>
@@ -746,13 +746,13 @@ export default function MaintenanceSettings() {
             type="button"
             disabled={saving || !isActive}
             onClick={() => setConfirm({ enabling: false })}
-            className="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl border border-emerald-400/20 bg-emerald-500/10 px-5 py-3 font-semibold text-emerald-300 transition hover:bg-emerald-500/20 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300 disabled:cursor-not-allowed disabled:opacity-30"
+            className="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl border border-emerald-400/20 bg-emerald-500/10 px-5 py-3 font-semibold text-emerald-700 transition hover:bg-emerald-500/20 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300 disabled:cursor-not-allowed disabled:opacity-30"
           >
             Turn maintenance off
           </button>
         </section>
 
-        <footer className="pb-3 text-center text-xs text-slate-600">Proovix admin, maintenance management</footer>
+        <footer className="pb-3 text-center text-xs text-slate-500">Proovix admin, maintenance management</footer>
       </div>
 
       <ConfirmDialog

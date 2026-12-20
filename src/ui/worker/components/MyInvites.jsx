@@ -53,7 +53,7 @@ function MyInvites() {
   });
 
   return (
-    <div className="min-h-full p-4 text-slate-100 sm:p-6 lg:p-8">
+    <div className="min-h-full p-4 text-slate-900 sm:p-6 lg:p-8">
       <div className="mx-auto max-w-3xl">
         <PageHeader
           icon={Mail}
@@ -66,7 +66,7 @@ function MyInvites() {
         {error && (
           <div
             role="alert"
-            className="mb-4 flex items-start gap-2 rounded-lg border border-red-500/20 bg-red-500/10 px-3 py-2.5 text-sm text-red-300"
+            className="mb-4 flex items-start gap-2 rounded-lg border border-red-500/20 bg-red-500/10 px-3 py-2.5 text-sm text-red-700"
           >
             <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
             <span className="flex-1">{error}</span>
@@ -109,17 +109,17 @@ function MyInvites() {
                   return (
                     <li
                       key={invite._id}
-                      className="overflow-hidden rounded-xl border border-slate-800 bg-[#111827] transition-colors hover:border-slate-700"
+                      className="overflow-hidden rounded-xl border border-slate-200 bg-[#ffffff] transition-colors hover:border-slate-300"
                     >
                       {/* Who invited you */}
                       <div className="flex flex-wrap items-center gap-x-4 gap-y-3 px-4 py-4 sm:px-5">
-                        <Avatar name={name} tone="sky" />
+                        <Avatar name={name} src={manager.avatar} tone="sky" />
 
                         <div className="min-w-0 flex-1 basis-48">
-                          <p className="truncate text-sm font-medium text-white">{name}</p>
+                          <p className="truncate text-sm font-medium text-slate-900">{name}</p>
                           <p className="truncate text-xs text-slate-500">{email}</p>
                           {invite.createdAt && (
-                            <p className="mt-1 flex items-center gap-1.5 text-xs text-slate-600">
+                            <p className="mt-1 flex items-center gap-1.5 text-xs text-slate-500">
                               <Clock className="h-3 w-3" />
                               Received {formatTimeAgo(invite.createdAt)}
                             </p>
@@ -131,9 +131,9 @@ function MyInvites() {
 
                       {/* What to do (only while the invite is waiting for an answer) */}
                       {isPending && (
-                        <div className="flex flex-col gap-3 border-t border-slate-800 bg-[#0e1522] px-4 py-3 sm:flex-row sm:items-center sm:justify-between sm:px-5">
+                        <div className="flex flex-col gap-3 border-t border-slate-200 bg-[#ffffff] px-4 py-3 sm:flex-row sm:items-center sm:justify-between sm:px-5">
                           <p className="flex items-center gap-2 text-xs text-slate-500">
-                            <Users className="h-3.5 w-3.5 shrink-0 text-slate-600" />
+                            <Users className="h-3.5 w-3.5 shrink-0 text-slate-500" />
                             If you accept, you join {name}&apos;s team.
                           </p>
 
@@ -142,7 +142,7 @@ function MyInvites() {
                               type="button"
                               onClick={() => handleReject(invite)}
                               disabled={anyBusy}
-                              className="inline-flex h-9 flex-1 items-center justify-center gap-1.5 rounded-lg border border-slate-700 px-4 text-xs font-medium text-slate-300 transition hover:border-red-500/40 hover:bg-red-500/10 hover:text-red-300 disabled:cursor-not-allowed disabled:opacity-50 sm:flex-none"
+                              className="inline-flex h-9 flex-1 items-center justify-center gap-1.5 rounded-lg border border-slate-300 px-4 text-xs font-medium text-slate-400 transition hover:border-red-500/40 hover:bg-red-500/10 hover:text-red-700 disabled:cursor-not-allowed disabled:opacity-50 sm:flex-none"
                             >
                               {isBusy && busy.action === "reject" ? (
                                 <Loader2 className="h-3.5 w-3.5 animate-spin" />

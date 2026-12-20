@@ -4,9 +4,7 @@ import { Bell, MapPin, Trash2, Volume2 } from "lucide-react";
 import { context } from "../context/context";
 import useNotification from "../hooks/useNotification";
 import { markNotificationsRead } from "../api/notification.api.js";
-
-const focusRing =
-  "focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-400/60";
+import { focusRing } from "./DashboardKit.jsx";
 
 const formatTimeAgo = (isoString) => {
   if (!isoString) return "";
@@ -39,23 +37,23 @@ function NotificationItem({ notification, onDelete }) {
 
   return (
     <li
-      className={`group relative flex gap-3 px-4 py-3.5 transition-colors hover:bg-white/[0.03] ${
-        unread ? "bg-sky-400/[0.04]" : ""
+      className={`group relative flex gap-2.5 px-4 py-3 transition-colors hover:bg-card2 ${
+        unread ? "bg-accentsoft/40" : ""
       }`}
     >
       {/* Unread marker */}
       <span
         aria-hidden="true"
-        className={`mt-1.5 h-2 w-2 shrink-0 rounded-full ${
-          unread ? "bg-sky-400" : "bg-transparent"
+        className={`mt-[7px] h-1.5 w-1.5 shrink-0 rounded-full ${
+          unread ? "bg-accent" : "bg-transparent"
         }`}
       />
 
       <div className="min-w-0 flex-1">
         <div className="flex items-start justify-between gap-2">
           <h3
-            className={`truncate text-sm ${
-              unread ? "font-semibold text-white" : "font-medium text-slate-300"
+            className={`truncate text-[12.5px] ${
+              unread ? "font-semibold text-ink" : "font-medium text-ink2"
             }`}
           >
             {notification.title || "Task update"}
@@ -67,23 +65,23 @@ function NotificationItem({ notification, onDelete }) {
             onClick={(event) => onDelete(event, id)}
             title="Delete notification"
             aria-label="Delete notification"
-            className={`-mr-1 -mt-1 flex h-7 w-7 shrink-0 items-center justify-center rounded-lg text-slate-500 transition hover:bg-red-500/10 hover:text-red-400 sm:opacity-0 sm:group-hover:opacity-100 sm:focus-visible:opacity-100 ${focusRing}`}
+            className={`-mr-1 -mt-1 flex h-7 w-7 shrink-0 items-center justify-center rounded-lg text-ink3 transition hover:bg-rosebg hover:text-[#a05d5a] sm:opacity-0 sm:group-hover:opacity-100 sm:focus-visible:opacity-100 ${focusRing}`}
           >
-            <Trash2 className="h-3.5 w-3.5" />
+            <Trash2 className="h-3.5 w-3.5" strokeWidth={1.7} />
           </button>
         </div>
 
-        <p className="mt-0.5 line-clamp-2 text-[13px] leading-relaxed text-slate-400">
+        <p className="mt-0.5 line-clamp-2 text-[11.5px] leading-relaxed text-ink3">
           {notification.message || "You have a new update."}
         </p>
 
-        <p className="mt-2 flex min-w-0 flex-wrap items-center gap-x-1.5 gap-y-1 text-[11px] text-slate-500">
+        <p className="mt-1.5 flex min-w-0 flex-wrap items-center gap-x-1.5 gap-y-1 text-[10.5px] text-ink3">
           {meta.join(" · ")}
 
           {location && (
-            <span className="inline-flex min-w-0 items-center gap-1 text-sky-400">
+            <span className="inline-flex min-w-0 items-center gap-1 text-accent">
               <span aria-hidden="true">·</span>
-              <MapPin className="h-3 w-3 shrink-0" />
+              <MapPin className="h-3 w-3 shrink-0" strokeWidth={1.7} />
               <span className="truncate">{location}</span>
             </span>
           )}
@@ -95,7 +93,7 @@ function NotificationItem({ notification, onDelete }) {
 
 function GroupLabel({ children }) {
   return (
-    <li className="bg-[#0d1524] px-4 pb-1.5 pt-3 text-xs font-medium text-slate-500">
+    <li className="bg-card2/60 px-4 pb-1.5 pt-2.5 text-[9.5px] font-semibold uppercase tracking-[0.11em] text-[#98a4b1]">
       {children}
     </li>
   );
@@ -212,16 +210,19 @@ function NotificationDropdown() {
               ? `Notifications, ${unreadCount} unread`
               : "Notifications"
           }
-          className={`relative flex h-11 w-11 items-center justify-center rounded-xl border transition-colors ${focusRing} ${
+          className={`relative flex h-[34px] w-[34px] items-center justify-center rounded-[9px] border transition-colors ${focusRing} ${
             notifOpen
-              ? "border-sky-500/40 bg-sky-500/10 text-sky-400"
-              : "border-white/[0.08] bg-white/[0.03] text-slate-400 hover:border-white/15 hover:text-slate-200"
+              ? "border-line bg-card2 text-ink"
+              : "border-line bg-card text-[#687889] hover:bg-card2 hover:text-ink"
           }`}
         >
-          <Bell className="h-5 w-5" />
+          <Bell className="h-[15px] w-[15px]" strokeWidth={1.7} />
 
           {unreadCount > 0 && (
-            <span className="absolute -right-1.5 -top-1.5 flex h-[18px] min-w-[18px] items-center justify-center rounded-full border-2 border-[#0b0f17] bg-sky-500 px-1 text-[10px] font-bold leading-none text-white">
+            <span
+              aria-hidden="true"
+              className="absolute right-[7px] top-[7px] flex h-[15px] min-w-[15px] -translate-y-1/3 translate-x-1/3 items-center justify-center rounded-full border-[1.5px] border-topbar bg-accent px-1 text-[9px] font-semibold leading-none text-[#f3f7fb]"
+            >
               {unreadCount > 9 ? "9+" : unreadCount}
             </span>
           )}
@@ -234,15 +235,15 @@ function NotificationDropdown() {
             role="dialog"
             aria-label="Notifications"
             style={{ "--fp-top": `${panelTop}px` }}
-            className="fp-notification-panel fixed inset-x-3 top-[var(--fp-top)] z-[100] overflow-hidden rounded-2xl border border-white/[0.09] bg-[#0d1524] shadow-2xl shadow-black/60 sm:absolute sm:inset-x-auto sm:right-0 sm:top-full sm:mt-3 sm:w-[380px]"
+            className="fp-notification-panel fixed inset-x-3 top-[var(--fp-top)] z-[100] overflow-hidden rounded-[14px] border border-line bg-card shadow-[0_18px_44px_-16px_rgba(47,60,74,0.28)] sm:absolute sm:inset-x-auto sm:right-0 sm:top-full sm:mt-2.5 sm:w-[360px]"
           >
             {/* Header */}
-            <div className="flex items-center justify-between gap-3 border-b border-white/[0.07] px-4 py-3.5">
+            <div className="flex items-center justify-between gap-3 border-b border-linesoft px-4 py-3">
               <div className="min-w-0">
-                <h2 className="text-sm font-semibold text-white">
+                <h2 className="font-display text-[13px] font-semibold text-ink">
                   Notifications
                 </h2>
-                <p className="mt-0.5 text-xs text-slate-500">
+                <p className="mt-0.5 text-[10.5px] text-ink3">
                   {unreadCount > 0
                     ? `${unreadCount} unread`
                     : list.length > 0
@@ -255,17 +256,17 @@ function NotificationDropdown() {
                 type="button"
                 onClick={enableNotificationSound}
                 title="Enable notification sound"
-                className={`flex h-9 items-center gap-1.5 rounded-lg border border-white/[0.08] px-3 text-xs font-medium text-slate-300 transition hover:bg-white/[0.05] hover:text-white ${focusRing}`}
+                className={`flex h-[30px] items-center gap-1.5 rounded-lg border border-line bg-card px-2.5 text-[11px] font-medium text-ink2 transition hover:bg-card2 hover:text-ink ${focusRing}`}
               >
-                <Volume2 className="h-3.5 w-3.5" />
+                <Volume2 className="h-3.5 w-3.5 text-ink3" strokeWidth={1.7} />
                 Sound
               </button>
             </div>
 
             {/* List */}
-            <div className="max-h-[min(26rem,65vh)] overflow-y-auto [scrollbar-color:rgba(100,116,139,0.3)_transparent] [scrollbar-width:thin]">
+            <div className="max-h-[min(26rem,65vh)] overflow-y-auto [scrollbar-color:#c5ced8_transparent] [scrollbar-width:thin]">
               {list.length > 0 ? (
-                <ul className="divide-y divide-white/[0.05]">
+                <ul className="divide-y divide-[#e7ecf1]">
                   {unreadList.length > 0 && (
                     <>
                       {readList.length > 0 && <GroupLabel>New</GroupLabel>}
@@ -281,15 +282,16 @@ function NotificationDropdown() {
                   )}
                 </ul>
               ) : (
-                <div className="flex flex-col items-center px-6 py-12 text-center">
-                  <div className="flex h-12 w-12 items-center justify-center rounded-full bg-white/[0.05] text-slate-500">
-                    <Bell className="h-5 w-5" />
+                <div className="flex flex-col items-center px-6 py-10 text-center">
+                  <div className="flex h-11 w-11 items-center justify-center rounded-[11px] border border-line bg-card2 text-ink3">
+                    <Bell className="h-[18px] w-[18px]" strokeWidth={1.7} />
                   </div>
-                  <h3 className="mt-3 text-sm font-semibold text-slate-200">
+                  <h3 className="mt-3 text-[12.5px] font-semibold text-ink">
                     No notifications
                   </h3>
-                  <p className="mt-1 max-w-[230px] text-xs leading-relaxed text-slate-500">
-                    Task updates from your manager will appear here.
+                  <p className="mt-1 max-w-[230px] text-[11px] leading-relaxed text-ink3">
+                    Task updates will appear here as soon as there is something
+                    new.
                   </p>
                 </div>
               )}

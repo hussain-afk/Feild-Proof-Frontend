@@ -1,4 +1,4 @@
-import { useContext, useMemo, useState } from "react";
+﻿import { useContext, useMemo, useState } from "react";
 import {
   ResponsiveContainer,
   PieChart,
@@ -15,6 +15,15 @@ import {
 } from "recharts";
 import { Users, UserPlus, Ban, Clock } from "lucide-react";
 import { context } from "../../../context/context.jsx";
+import {
+  ChartCard,
+  StatStrip,
+  StatTile,
+  Segmented,
+  NoData,
+  chartTooltip,
+  axisTick,
+} from "../../DashboardKit.jsx";
 
 // Setup: npm i recharts
 // Where to put this file: src/ui/admin/components/DashboardCharts.jsx
@@ -25,35 +34,27 @@ import { context } from "../../../context/context.jsx";
 /* ------------------------------------------------------------------ */
 
 const RANGES = [7, 14, 30]; // the "last N days" buttons
+const RANGE_OPTIONS = RANGES.map((days) => ({ id: days, label: `${days}D` }));
 
-// Colours of the charts (they match your dark theme)
+// Soft muted palette (matches the approved light dashboard look)
 const ROLE_META = {
-  admin: { label: "Admin", color: "#a855f7" },
-  manager: { label: "Manager", color: "#38bdf8" },
-  worker: { label: "Worker", color: "#34d399" },
-  pending_manager: { label: "Pending manager", color: "#fbbf24" },
+  admin: { label: "Admin", color: "#8a86b0" },
+  manager: { label: "Manager", color: "#6b90b8" },
+  worker: { label: "Worker", color: "#7ba899" },
+  pending_manager: { label: "Pending manager", color: "#c2a06d" },
 };
 
 const TYPE_META = {
-  create: { label: "Created", color: "#34d399" },
-  update: { label: "Updated", color: "#fbbf24" },
-  delete: { label: "Deleted", color: "#fb7185" },
-  check: { label: "Check-ins", color: "#38bdf8" },
-  other: { label: "Other", color: "#64748b" },
+  create: { label: "Created", color: "#7ba899" },
+  update: { label: "Updated", color: "#c2a06d" },
+  delete: { label: "Deleted", color: "#c08a87" },
+  check: { label: "Check-ins", color: "#6b90b8" },
+  other: { label: "Other", color: "#9aa7b5" },
 };
 
-const AXIS_TICK = { fill: "#64748b", fontSize: 12 };
-
-const TOOLTIP_STYLE = {
-  contentStyle: {
-    background: "#0b1220",
-    border: "1px solid #1e293b",
-    borderRadius: 8,
-    color: "#e2e8f0",
-    fontSize: 12,
-  },
-  labelStyle: { color: "#94a3b8" },
-  itemStyle: { color: "#e2e8f0" },
+const VERIFIED_META = {
+  verified: { label: "Verified", color: "#7ba899" },
+  notVerified: { label: "Not verified", color: "#c9b184" },
 };
 
 /* ------------------------------------------------------------------ */
@@ -116,89 +117,70 @@ const sum = (list) => list.reduce((total, item) => total + item.value, 0);
 /* Small components                                                     */
 /* ------------------------------------------------------------------ */
 
-// A white-ish box with a title that holds one chart
-function ChartCard({ title, subtitle, children, className = "" }) {
+// Pill-style legend rows under a donut chart
+function DonutLegend({ data, total }) {
   return (
-    <section className={`rounded-xl border border-slate-800 bg-[#111827] p-5 ${className}`}>
-      <h3 className="text-sm font-semibold text-white">{title}</h3>
-      {subtitle && <p className="mt-0.5 text-xs text-slate-500">{subtitle}</p>}
-      <div className="mt-4">{children}</div>
-    </section>
+    <ul className="mt-2 flex flex-col">
+      {data.map((slice) => (
+        <li
+          key={slice.name}
+          className="flex items-center justify-between border-t border-linesoft py-1.5 text-[11px] first:border-t-0"
+        >
+          <span className="flex min-w-0 items-center gap-2 text-ink2">
+            <span
+              className="h-[7px] w-[7px] shrink-0 rounded-full"
+              style={{ background: slice.color }}
+            />
+            <span className="truncate">{slice.name}</span>
+          </span>
+          <span className="shrink-0 tabular-nums text-ink3">
+            <span className="font-semibold text-ink">{slice.value}</span>{" "}
+            <span>({Math.round((slice.value / total) * 100)}%)</span>
+          </span>
+        </li>
+      ))}
+    </ul>
   );
 }
 
-// Shown when a chart has no data yet
-function NoData() {
-  return (
-    <div className="flex h-[220px] items-center justify-center text-sm text-slate-600">
-      No data yet
-    </div>
-  );
-}
-
-// A small number box
-function MiniStat({ icon: Icon, label, value, tone }) {
-  return (
-    <div className="flex items-center gap-3 rounded-xl border border-slate-800 bg-[#111827] p-3.5">
-      <div className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border ${tone}`}>
-        <Icon className="h-[18px] w-[18px]" />
-      </div>
-      <div className="min-w-0">
-        <p className="truncate text-xs text-slate-500">{label}</p>
-        <p className="mt-0.5 text-lg font-semibold leading-none text-white">{value}</p>
-      </div>
-    </div>
-  );
-}
-
-// A round chart with the total in the middle and a list of the parts below it
+// A round chart with the total in the middle and the parts listed below it
 function DonutChart({ data, centerLabel }) {
   const total = sum(data);
-  if (total === 0) return <NoData />;
+  if (total === 0) return <NoData label="No users yet" className="h-[200px]" />;
 
   return (
     <div>
-      <div className="relative h-[190px]" role="img" aria-label={`${centerLabel}: ${total}`}>
+      <div className="relative h-[168px]" role="img" aria-label={`${centerLabel}: ${total}`}>
         <ResponsiveContainer width="100%" height="100%">
           <PieChart>
             <Pie
               data={data}
               dataKey="value"
               nameKey="name"
-              innerRadius={58}
-              outerRadius={82}
+              innerRadius={50}
+              outerRadius={74}
               paddingAngle={2}
-              stroke="none"
+              stroke="#f9fafb"
+              strokeWidth={2}
             >
               {data.map((slice) => (
                 <Cell key={slice.name} fill={slice.color} />
               ))}
             </Pie>
-            <Tooltip {...TOOLTIP_STYLE} />
+            <Tooltip {...chartTooltip} />
           </PieChart>
         </ResponsiveContainer>
 
         {/* The total, in the hole of the donut */}
         <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center">
-          <span className="text-2xl font-semibold text-white">{total}</span>
-          <span className="text-xs text-slate-500">{centerLabel}</span>
+          <span className="font-display text-[22px] font-semibold leading-none text-ink">
+            {total}
+          </span>
+          <span className="mt-1 text-[10px] text-ink3">{centerLabel}</span>
         </div>
       </div>
 
-      {/* List of the parts */}
-      <ul className="mt-3 space-y-1.5">
-        {data.map((slice) => (
-          <li key={slice.name} className="flex items-center justify-between text-xs">
-            <span className="flex items-center gap-2 text-slate-400">
-              <span className="h-2.5 w-2.5 rounded-full" style={{ background: slice.color }} />
-              {slice.name}
-            </span>
-            <span className="text-slate-300">
-              {slice.value} <span className="text-slate-600">({Math.round((slice.value / total) * 100)}%)</span>
-            </span>
-          </li>
-        ))}
-      </ul>
+      <DonutLegend data={data} total={total} />
     </div>
   );
 }
@@ -209,7 +191,7 @@ function DonutChart({ data, centerLabel }) {
 
 function DashboardCharts() {
   const { allUsers, adminInfos, managerRequests } = useContext(context);
-  const [range, setRange] = useState(14); // how many days the two big charts show
+  const [range, setRange] = useState(14); // how many days the growth + activity charts show
 
   // 1. Always work with arrays (the context can hold null while loading)
   const users = useMemo(() => (Array.isArray(allUsers) ? allUsers : []), [allUsers]);
@@ -227,10 +209,7 @@ function DashboardCharts() {
       byVerified: countBy(
         users,
         (user) => (user.isVerified ? "verified" : "notVerified"),
-        {
-          verified: { label: "Verified", color: "#34d399" },
-          notVerified: { label: "Not verified", color: "#fbbf24" },
-        }
+        VERIFIED_META
       ),
       byType: countBy(activities, (info) => getType(info.message), TYPE_META),
       banned: users.filter((user) => user.isBanned).length,
@@ -240,65 +219,97 @@ function DashboardCharts() {
   const newInRange = sum(charts.newUsers);
 
   return (
-    <div className="mb-6">
-      {/* ===== Title + "last N days" buttons ===== */}
-      <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h2 className="text-lg font-semibold text-white">Overview</h2>
-          <p className="text-xs text-slate-500">Users and activity at a glance</p>
-        </div>
+    <div className="flex flex-col gap-4">
+      {/* ===== Stat strip ===== */}
+      <StatStrip columns={4}>
+        <StatTile
+          icon={Users}
+          tone="blue"
+          label="Total users"
+          value={users.length}
+          hint="Everyone registered"
+        />
+        <StatTile
+          icon={UserPlus}
+          tone="sage"
+          label={`New in ${range} days`}
+          value={newInRange}
+          hint="Fresh registrations"
+        />
+        <StatTile
+          icon={Clock}
+          tone="amber"
+          label="Pending manager requests"
+          value={pendingRequests}
+          hint="Waiting for review"
+        />
+        <StatTile
+          icon={Ban}
+          tone="rose"
+          label="Banned users"
+          value={charts.banned}
+          hint="Restricted accounts"
+        />
+      </StatStrip>
 
-        <div className="flex rounded-lg border border-slate-800 bg-[#0f1624] p-1">
-          {RANGES.map((days) => (
-            <button
-              key={days}
-              type="button"
-              onClick={() => setRange(days)}
-              aria-pressed={range === days}
-              className={`rounded-md px-3 py-1.5 text-xs font-medium transition ${
-                range === days ? "bg-slate-800 text-white" : "text-slate-400 hover:text-slate-200"
-              }`}
-            >
-              {days} days
-            </button>
-          ))}
-        </div>
-      </div>
-
-      {/* ===== Small numbers ===== */}
-      <div className="mb-4 grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <MiniStat icon={Users} label="Total users" value={users.length} tone="border-sky-500/10 bg-sky-500/5 text-sky-400" />
-        <MiniStat icon={UserPlus} label={`New in ${range} days`} value={newInRange} tone="border-emerald-500/10 bg-emerald-500/5 text-emerald-400" />
-        <MiniStat icon={Clock} label="Pending manager requests" value={pendingRequests} tone="border-amber-500/10 bg-amber-500/5 text-amber-400" />
-        <MiniStat icon={Ban} label="Banned users" value={charts.banned} tone="border-rose-500/10 bg-rose-500/5 text-rose-400" />
-      </div>
-
-      {/* ===== Two big charts ===== */}
-      <div className="mb-4 grid gap-4 lg:grid-cols-2">
-        <ChartCard title="New users" subtitle={`Registrations per day, last ${range} days`}>
+      {/* ===== Row 1: user growth + users by role ===== */}
+      <section className="grid grid-cols-1 gap-4 xl:grid-cols-[1.62fr_1fr]">
+        <ChartCard
+          title="User growth"
+          sub={`New registrations per day, last ${range} days`}
+          right={
+            <Segmented
+              label="Growth chart range"
+              options={RANGE_OPTIONS}
+              value={range}
+              onChange={setRange}
+            />
+          }
+          bodyClass="px-[10px] pb-3 pt-1 sm:pl-[6px] sm:pr-3"
+        >
           {users.length === 0 ? (
-            <NoData />
+            <NoData label="No users yet" className="h-[212px]" />
           ) : (
-            <div className="h-[220px]" role="img" aria-label={`New users per day, last ${range} days`}>
+            <div
+              className="h-[212px]"
+              role="img"
+              aria-label={`New users per day, last ${range} days`}
+            >
               <ResponsiveContainer width="100%" height="100%">
-                <AreaChart data={charts.newUsers} margin={{ top: 5, right: 8, left: -20, bottom: 0 }}>
+                <AreaChart
+                  data={charts.newUsers}
+                  margin={{ top: 10, right: 10, left: -18, bottom: 0 }}
+                >
                   <defs>
-                    <linearGradient id="newUsersFill" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="5%" stopColor="#38bdf8" stopOpacity={0.35} />
-                      <stop offset="95%" stopColor="#38bdf8" stopOpacity={0} />
+                    <linearGradient id="userGrowthFill" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="0%" stopColor="#7ea3c6" stopOpacity={0.22} />
+                      <stop offset="100%" stopColor="#7ea3c6" stopOpacity={0} />
                     </linearGradient>
                   </defs>
-                  <CartesianGrid stroke="#1e293b" vertical={false} />
-                  <XAxis dataKey="label" tick={AXIS_TICK} axisLine={false} tickLine={false} minTickGap={24} />
-                  <YAxis tick={AXIS_TICK} axisLine={false} tickLine={false} allowDecimals={false} />
-                  <Tooltip {...TOOLTIP_STYLE} />
+                  <CartesianGrid stroke="#e8edf2" vertical={false} />
+                  <XAxis
+                    dataKey="label"
+                    tick={axisTick}
+                    axisLine={false}
+                    tickLine={false}
+                    minTickGap={26}
+                  />
+                  <YAxis
+                    tick={axisTick}
+                    axisLine={false}
+                    tickLine={false}
+                    allowDecimals={false}
+                  />
+                  <Tooltip {...chartTooltip} />
                   <Area
                     type="monotone"
                     dataKey="value"
                     name="New users"
-                    stroke="#38bdf8"
+                    stroke="#6b90b8"
                     strokeWidth={2}
-                    fill="url(#newUsersFill)"
+                    fill="url(#userGrowthFill)"
+                    dot={false}
+                    activeDot={{ r: 3.5, strokeWidth: 2, stroke: "#f9fafb" }}
                   />
                 </AreaChart>
               </ResponsiveContainer>
@@ -306,47 +317,105 @@ function DashboardCharts() {
           )}
         </ChartCard>
 
-        <ChartCard title="Activity" subtitle={`Events per day, last ${range} days`}>
+        <ChartCard
+          title="Users by role"
+          sub="Everyone registered"
+          bodyClass="px-[18px] pb-4 pt-1"
+        >
+          <DonutChart data={charts.byRole} centerLabel="users" />
+        </ChartCard>
+      </section>
+
+      {/* ===== Row 2: activity per day, by type, email verification ===== */}
+      <section className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
+        <ChartCard
+          title="Activity per day"
+          sub={`Events per day, last ${range} days`}
+          bodyClass="px-[10px] pb-3 pt-1 sm:pl-[6px] sm:pr-3"
+        >
           {activities.length === 0 ? (
-            <NoData />
+            <NoData label="No activity yet" className="h-[204px]" />
           ) : (
-            <div className="h-[220px]" role="img" aria-label={`Events per day, last ${range} days`}>
+            <div
+              className="h-[204px]"
+              role="img"
+              aria-label={`Events per day, last ${range} days`}
+            >
               <ResponsiveContainer width="100%" height="100%">
-                <BarChart data={charts.activityPerDay} margin={{ top: 5, right: 8, left: -20, bottom: 0 }}>
-                  <CartesianGrid stroke="#1e293b" vertical={false} />
-                  <XAxis dataKey="label" tick={AXIS_TICK} axisLine={false} tickLine={false} minTickGap={24} />
-                  <YAxis tick={AXIS_TICK} axisLine={false} tickLine={false} allowDecimals={false} />
-                  <Tooltip {...TOOLTIP_STYLE} cursor={{ fill: "rgba(148,163,184,0.08)" }} />
-                  <Bar dataKey="value" name="Events" fill="#34d399" radius={[4, 4, 0, 0]} />
+                <BarChart
+                  data={charts.activityPerDay}
+                  margin={{ top: 10, right: 10, left: -20, bottom: 0 }}
+                >
+                  <CartesianGrid stroke="#e8edf2" vertical={false} />
+                  <XAxis
+                    dataKey="label"
+                    tick={axisTick}
+                    axisLine={false}
+                    tickLine={false}
+                    minTickGap={24}
+                  />
+                  <YAxis
+                    tick={axisTick}
+                    axisLine={false}
+                    tickLine={false}
+                    allowDecimals={false}
+                  />
+                  <Tooltip {...chartTooltip} />
+                  <Bar
+                    dataKey="value"
+                    name="Events"
+                    fill="#8ea9c4"
+                    radius={[4, 4, 0, 0]}
+                    maxBarSize={22}
+                  />
                 </BarChart>
               </ResponsiveContainer>
             </div>
           )}
         </ChartCard>
-      </div>
 
-      {/* ===== Three small charts ===== */}
-      <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-        <ChartCard title="Users by role" subtitle="Everyone registered">
-          <DonutChart data={charts.byRole} centerLabel="users" />
-        </ChartCard>
-
-        <ChartCard title="Email verification" subtitle="Who confirmed their email">
-          <DonutChart data={charts.byVerified} centerLabel="users" />
-        </ChartCard>
-
-        <ChartCard title="Activity by type" subtitle="All events in the log" className="md:col-span-2 lg:col-span-1">
+        <ChartCard
+          title="Activity by type"
+          sub="All events in the log"
+          bodyClass="px-[10px] pb-3 pt-1 sm:pl-[6px] sm:pr-3"
+        >
           {charts.byType.length === 0 ? (
-            <NoData />
+            <NoData label="No activity yet" className="h-[204px]" />
           ) : (
-            <div className="h-[286px]" role="img" aria-label="Number of events for each type">
+            <div
+              className="h-[204px]"
+              role="img"
+              aria-label="Number of events for each type"
+            >
               <ResponsiveContainer width="100%" height="100%">
-                <BarChart data={charts.byType} layout="vertical" margin={{ top: 5, right: 12, left: 0, bottom: 0 }}>
-                  <CartesianGrid stroke="#1e293b" horizontal={false} />
-                  <XAxis type="number" tick={AXIS_TICK} axisLine={false} tickLine={false} allowDecimals={false} />
-                  <YAxis type="category" dataKey="name" tick={AXIS_TICK} axisLine={false} tickLine={false} width={72} />
-                  <Tooltip {...TOOLTIP_STYLE} cursor={{ fill: "rgba(148,163,184,0.08)" }} />
-                  <Bar dataKey="value" name="Events" radius={[0, 4, 4, 0]}>
+                <BarChart
+                  data={charts.byType}
+                  layout="vertical"
+                  margin={{ top: 6, right: 14, left: 4, bottom: 0 }}
+                >
+                  <CartesianGrid stroke="#e8edf2" horizontal={false} />
+                  <XAxis
+                    type="number"
+                    tick={axisTick}
+                    axisLine={false}
+                    tickLine={false}
+                    allowDecimals={false}
+                  />
+                  <YAxis
+                    type="category"
+                    dataKey="name"
+                    tick={axisTick}
+                    axisLine={false}
+                    tickLine={false}
+                    width={72}
+                  />
+                  <Tooltip {...chartTooltip} />
+                  <Bar
+                    dataKey="value"
+                    name="Events"
+                    radius={[0, 4, 4, 0]}
+                    maxBarSize={20}
+                  >
                     {charts.byType.map((item) => (
                       <Cell key={item.name} fill={item.color} />
                     ))}
@@ -356,7 +425,16 @@ function DashboardCharts() {
             </div>
           )}
         </ChartCard>
-      </div>
+
+        <ChartCard
+          title="Email verification"
+          sub="Who confirmed their email"
+          className="md:col-span-2 xl:col-span-1"
+          bodyClass="px-[18px] pb-4 pt-1"
+        >
+          <DonutChart data={charts.byVerified} centerLabel="users" />
+        </ChartCard>
+      </section>
     </div>
   );
 }

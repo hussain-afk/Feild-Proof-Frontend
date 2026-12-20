@@ -17,9 +17,9 @@ const MAX_TEXT = 2000;
 const GROUP_GAP_MS = 5 * 60 * 1000;
 
 const focusRing =
-  "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400/60";
+  "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/60";
 
-const iconButton = `flex h-10 w-10 items-center justify-center rounded-full bg-white/10 text-white transition hover:bg-white/20 ${focusRing}`;
+const iconButton = `flex h-10 w-10 items-center justify-center rounded-full bg-slate-200 text-slate-900 transition hover:bg-slate-300 ${focusRing}`;
 
 /* ------------------------------------------------------------------ */
 /* Helpers                                                              */
@@ -133,12 +133,20 @@ const buildItems = (messages) => {
 /* ------------------------------------------------------------------ */
 
 function Avatar({ name, src, className = "h-7 w-7 text-[10px]" }) {
+  const [failedSrc, setFailedSrc] = useState("");
+  const showImage = Boolean(src) && failedSrc !== src;
+
   return (
     <div
-      className={`flex shrink-0 items-center justify-center overflow-hidden rounded-full bg-sky-500/15 font-semibold text-sky-300 ${className}`}
+      className={`flex shrink-0 items-center justify-center overflow-hidden rounded-full bg-blue-600/15 font-semibold text-blue-700 ${className}`}
     >
-      {src ? (
-        <img src={src} alt={name || "User"} className="h-full w-full object-cover" />
+      {showImage ? (
+        <img
+          src={src}
+          alt={name ? `${name} avatar` : "User avatar"}
+          onError={() => setFailedSrc(src)}
+          className="h-full w-full object-cover"
+        />
       ) : (
         getInitials(name)
       )}
@@ -148,7 +156,7 @@ function Avatar({ name, src, className = "h-7 w-7 text-[10px]" }) {
 
 function Placeholder({ children }) {
   return (
-    <div className="flex h-full min-h-[320px] flex-col items-center justify-center gap-3 rounded-3xl border border-slate-800 bg-[#0c1220] px-6 text-center text-sm text-slate-500">
+    <div className="flex h-full min-h-[320px] flex-col items-center justify-center gap-3 rounded-3xl border border-slate-200 bg-[#ffffff] px-6 text-center text-sm text-slate-500">
       {children}
     </div>
   );
@@ -156,7 +164,7 @@ function Placeholder({ children }) {
 
 function IconCircle({ children }) {
   return (
-    <div className="flex h-14 w-14 items-center justify-center rounded-full bg-slate-800/70 text-slate-500">
+    <div className="flex h-14 w-14 items-center justify-center rounded-full bg-slate-100 text-slate-500">
       {children}
     </div>
   );
@@ -173,7 +181,7 @@ function Skeleton() {
     <div className="space-y-3 py-2" aria-label="Loading messages">
       {rows.map(([width, side], i) => (
         <div key={i} className={`flex ${side}`}>
-          <div className={`h-10 animate-pulse rounded-2xl bg-slate-800/60 ${width}`} />
+          <div className={`h-10 animate-pulse rounded-2xl bg-slate-100 ${width}`} />
         </div>
       ))}
     </div>
@@ -193,7 +201,7 @@ function Media({ media, mine, onOpenImage }) {
           src={media.url}
           alt={media.name}
           loading="lazy"
-          className="max-h-72 w-full max-w-[280px] bg-black/20 object-cover transition hover:opacity-90"
+          className="max-h-72 w-full max-w-[280px] bg-slate-100 object-cover transition hover:opacity-90"
         />
       </button>
     );
@@ -223,12 +231,12 @@ function Media({ media, mine, onOpenImage }) {
       rel="noopener noreferrer"
       download
       className={`flex w-60 max-w-full items-center gap-3 rounded-xl p-2.5 transition ${focusRing} ${
-        mine ? "bg-white/10 hover:bg-white/15" : "bg-slate-800/60 hover:bg-slate-800"
+        mine ? "bg-slate-200 hover:bg-slate-200" : "bg-slate-100 hover:bg-slate-100"
       }`}
     >
       <span
         className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-lg ${
-          mine ? "bg-white/15 text-white" : "bg-sky-500/15 text-sky-300"
+          mine ? "bg-slate-200 text-slate-900" : "bg-blue-600/15 text-blue-700"
         }`}
       >
         <FileText className="h-5 w-5" />
@@ -239,7 +247,7 @@ function Media({ media, mine, onOpenImage }) {
   );
 }
 
-function Bubble({ item, myUserId, otherName, onOpenImage, onDelete, deleting }) {
+function Bubble({ item, myUserId, otherName, otherAvatar, onOpenImage, onDelete, deleting }) {
   const { msg, media, first, last } = item;
   const mine = getId(msg.sender) === getId(myUserId);
 
@@ -252,7 +260,7 @@ function Bubble({ item, myUserId, otherName, onOpenImage, onDelete, deleting }) 
       {/* Samne wale ka avatar group ke aakhir mein */}
       {!mine && (
         <div className="w-7 shrink-0">
-          {last && <Avatar name={otherName} src={msg.sender?.avatar} />}
+          {last && <Avatar name={otherName} src={msg.sender?.avatar || otherAvatar} />}
         </div>
       )}
 
@@ -264,7 +272,7 @@ function Bubble({ item, myUserId, otherName, onOpenImage, onDelete, deleting }) 
           disabled={deleting}
           aria-label="Delete message"
           title="Delete message"
-          className={`mb-5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-slate-500 opacity-100 transition hover:bg-rose-500/10 hover:text-rose-400 focus:opacity-100 disabled:opacity-40 sm:opacity-0 sm:group-hover:opacity-100 ${focusRing}`}
+          className={`mb-5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-slate-500 opacity-100 transition hover:bg-rose-500/10 hover:text-rose-600 focus:opacity-100 disabled:opacity-40 sm:opacity-0 sm:group-hover:opacity-100 ${focusRing}`}
         >
           {deleting ? (
             <Loader2 className="h-3.5 w-3.5 animate-spin" />
@@ -280,8 +288,8 @@ function Bubble({ item, myUserId, otherName, onOpenImage, onDelete, deleting }) 
             media ? "p-1.5" : "px-3.5 py-2"
           } ${
             mine
-              ? `bg-sky-600 text-white ${last ? "rounded-br-md" : ""}`
-              : `border border-slate-800 bg-[#0b1220] text-slate-200 ${last ? "rounded-bl-md" : ""}`
+              ? `bg-blue-600 text-white ${last ? "rounded-br-md" : ""}`
+              : `border border-slate-200 bg-[#ffffff] text-slate-800 ${last ? "rounded-bl-md" : ""}`
           }`}
         >
           {media && <Media media={media} mine={mine} onOpenImage={onOpenImage} />}
@@ -367,21 +375,21 @@ function AttachmentPreview({ file, onRemove }) {
   }, [file]);
 
   return (
-    <div className="flex items-center gap-3 rounded-2xl border border-slate-800 bg-[#0b1220] p-2">
-      <div className="h-14 w-14 shrink-0 overflow-hidden rounded-xl bg-slate-800">
+    <div className="flex items-center gap-3 rounded-2xl border border-slate-200 bg-[#ffffff] p-2">
+      <div className="h-14 w-14 shrink-0 overflow-hidden rounded-xl bg-slate-100">
         {url && file.type.startsWith("image/") ? (
           <img src={url} alt={file.name} className="h-full w-full object-cover" />
         ) : url ? (
           <video src={url} muted className="h-full w-full object-cover" />
         ) : (
-          <div className="flex h-full w-full items-center justify-center text-slate-400">
+          <div className="flex h-full w-full items-center justify-center text-slate-500">
             <FileText className="h-6 w-6" />
           </div>
         )}
       </div>
 
       <div className="min-w-0 flex-1">
-        <p className="truncate text-sm font-medium text-slate-200">{file.name}</p>
+        <p className="truncate text-sm font-medium text-slate-800">{file.name}</p>
         <p className="text-xs text-slate-500">
           {(file.size / (1024 * 1024)).toFixed(1)} MB
         </p>
@@ -391,7 +399,7 @@ function AttachmentPreview({ file, onRemove }) {
         type="button"
         onClick={onRemove}
         aria-label="Remove attached file"
-        className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-slate-400 transition hover:bg-slate-800 hover:text-white ${focusRing}`}
+        className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-slate-500 transition hover:bg-slate-100 hover:text-slate-900 ${focusRing}`}
       >
         <X className="h-4 w-4" />
       </button>
@@ -434,9 +442,9 @@ function Composer({ onSend, sending }) {
   };
 
   return (
-    <div className="border-t border-slate-800 p-3">
+    <div className="border-t border-slate-200 p-3">
       {error && (
-        <p role="alert" className="mb-2 px-1 text-xs text-rose-400">
+        <p role="alert" className="mb-2 px-1 text-xs text-rose-600">
           {error}
         </p>
       )}
@@ -458,15 +466,15 @@ function Composer({ onSend, sending }) {
         />
 
         {/* Pill: attach button + input ek saath */}
-        <div className="flex min-w-0 flex-1 items-center gap-1 rounded-full border border-slate-800 bg-[#0b1220] pl-1.5 pr-4 transition hover:border-slate-700 focus-within:border-sky-500/50 focus-within:ring-2 focus-within:ring-sky-500/15">
+        <div className="flex min-w-0 flex-1 items-center gap-1 rounded-full border border-slate-200 bg-[#ffffff] pl-1.5 pr-4 transition hover:border-slate-300 focus-within:border-blue-500/50 focus-within:ring-2 focus-within:ring-blue-500/15">
           <button
             type="button"
             onClick={() => fileInputRef.current?.click()}
             disabled={sending}
             aria-label="Attach media"
             title={file ? "Replace attached file" : "Attach media"}
-            className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full transition hover:bg-slate-800 disabled:opacity-40 ${focusRing} ${
-              file ? "text-sky-300" : "text-slate-400 hover:text-sky-300"
+            className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full transition hover:bg-slate-100 disabled:opacity-40 ${focusRing} ${
+              file ? "text-blue-700" : "text-slate-500 hover:text-blue-700"
             }`}
           >
             <Paperclip className="h-4 w-4" />
@@ -479,7 +487,7 @@ function Composer({ onSend, sending }) {
             placeholder="Type a message..."
             aria-label="Type a message"
             maxLength={MAX_TEXT}
-            className="h-11 min-w-0 flex-1 bg-transparent px-2 text-sm text-white outline-none placeholder:text-slate-600"
+            className="h-11 min-w-0 flex-1 bg-transparent px-2 text-sm text-slate-900 outline-none placeholder:text-slate-500"
           />
 
           {text.length > MAX_TEXT - 200 && (
@@ -493,7 +501,7 @@ function Composer({ onSend, sending }) {
           type="submit"
           disabled={sending || !canSend}
           aria-label="Send message"
-          className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-sky-600 text-white transition hover:bg-sky-500 active:scale-95 disabled:cursor-not-allowed disabled:opacity-40 ${focusRing}`}
+          className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-blue-600 text-white transition hover:bg-blue-700 active:scale-95 disabled:cursor-not-allowed disabled:opacity-40 ${focusRing}`}
         >
           {sending ? <Loader2 className="h-4 w-4 animate-spin" /> : <Send className="h-4 w-4" />}
         </button>
@@ -506,7 +514,7 @@ function Composer({ onSend, sending }) {
 /* Chat panel                                                           */
 /* ------------------------------------------------------------------ */
 
-function ChatPanel({ otherUserId, otherName, myUserId }) {
+function ChatPanel({ otherUserId, otherName, otherAvatar, myUserId }) {
   const {
     messages,
     loading,
@@ -561,12 +569,12 @@ function ChatPanel({ otherUserId, otherName, myUserId }) {
   }
 
   return (
-    <div className="flex h-full min-h-[420px] flex-col overflow-hidden rounded-3xl border border-slate-800 bg-[#0c1220]">
+    <div className="flex h-full min-h-[420px] flex-col overflow-hidden rounded-3xl border border-slate-200 bg-[#ffffff]">
       {/* Header */}
-      <div className="flex items-center gap-3 border-b border-slate-800 px-4 py-3.5">
-        <Avatar name={otherName} className="h-10 w-10 text-sm" />
+      <div className="flex items-center gap-3 border-b border-slate-200 px-4 py-3.5">
+        <Avatar name={otherName} src={otherAvatar} className="h-10 w-10 text-sm" />
         <div className="min-w-0">
-          <p className="truncate text-sm font-semibold text-white">
+          <p className="truncate text-sm font-semibold text-slate-900">
             {otherName || "Chat"}
           </p>
           <p className="truncate text-xs text-slate-500">
@@ -582,7 +590,7 @@ function ChatPanel({ otherUserId, otherName, myUserId }) {
           aria-live="polite"
           aria-label={`Conversation with ${otherName || "user"}`}
           onScroll={handleScroll}
-          className="h-full overflow-y-auto px-4 py-4 [scrollbar-color:#1e293b_transparent] [scrollbar-width:thin]"
+          className="h-full overflow-y-auto px-4 py-4 [scrollbar-color:#cbd5e1_transparent] [scrollbar-width:thin]"
         >
           {loading ? (
             <Skeleton />
@@ -591,7 +599,7 @@ function ChatPanel({ otherUserId, otherName, myUserId }) {
               <IconCircle>
                 <MessageCircle className="h-6 w-6" />
               </IconCircle>
-              <p className="mt-2 text-sm font-medium text-slate-300">No messages yet</p>
+              <p className="mt-2 text-sm font-medium text-slate-400">No messages yet</p>
               <p className="text-xs text-slate-500">
                 Say hello to {otherName || "them"}.
               </p>
@@ -603,9 +611,9 @@ function ChatPanel({ otherUserId, otherName, myUserId }) {
                   key={item.key}
                   className="my-4 flex items-center gap-3 text-[11px] text-slate-500"
                 >
-                  <span className="h-px flex-1 bg-slate-800" />
+                  <span className="h-px flex-1 bg-slate-100" />
                   {item.label}
-                  <span className="h-px flex-1 bg-slate-800" />
+                  <span className="h-px flex-1 bg-slate-100" />
                 </div>
               ) : (
                 <Bubble
@@ -613,6 +621,7 @@ function ChatPanel({ otherUserId, otherName, myUserId }) {
                   item={item}
                   myUserId={myUserId}
                   otherName={otherName}
+                  otherAvatar={otherAvatar}
                   onOpenImage={setPreview}
                   onDelete={handleDeleteRequest}
                   deleting={deletingIds?.has(getId(item.msg._id))}
@@ -628,7 +637,7 @@ function ChatPanel({ otherUserId, otherName, myUserId }) {
             type="button"
             onClick={() => bottomRef.current?.scrollIntoView({ behavior: "smooth" })}
             aria-label="Jump to latest message"
-            className={`absolute bottom-3 right-4 flex h-9 w-9 items-center justify-center rounded-full border border-slate-700 bg-slate-800 text-slate-200 shadow-lg shadow-black/30 transition hover:bg-slate-700 ${focusRing}`}
+            className={`absolute bottom-3 right-4 flex h-9 w-9 items-center justify-center rounded-full border border-slate-300 bg-slate-100 text-slate-800 shadow-lg shadow-slate-900/10 transition hover:bg-slate-200 ${focusRing}`}
           >
             <ArrowDown className="h-4 w-4" />
           </button>

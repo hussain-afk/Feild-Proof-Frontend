@@ -1,7 +1,7 @@
-import { useState, useContext } from "react";
+﻿import { useState, useContext } from "react";
 import useAuth from "../hooks/useAuth";
 import { context } from "../context/context.jsx";
-import proovixLogo from "../assets/proovix-logo.png";
+import proovixLogo from "../assets/proovix-logo-light.png";
 
 import {
   Mail,
@@ -96,7 +96,7 @@ const FEATURES = [
 const EMPTY_FORM = { name: "", email: "", password: "" };
 
 const inputClass =
-  "h-10 w-full rounded-lg border border-slate-800 bg-[#090f1b] pl-10 pr-10 text-sm text-slate-100 outline-none placeholder:text-slate-600 transition hover:border-slate-700 focus:border-sky-500/70 focus:ring-4 focus:ring-sky-500/10";
+  "h-10 w-full rounded-lg border border-slate-200 bg-white pl-10 pr-10 text-sm text-slate-900 outline-none placeholder:text-slate-400 transition hover:border-slate-300 focus:border-blue-500 focus:ring-4 focus:ring-blue-500/15";
 
 /* -------------------------------------------------- */
 /* Logo                                               */
@@ -122,7 +122,7 @@ function Field({ id, label, icon: Icon, type = "text", ...inputProps }) {
 
   return (
     <div className="space-y-1.5">
-      <label htmlFor={id} className="block text-xs font-medium text-slate-400">
+      <label htmlFor={id} className="block text-xs font-medium text-slate-600">
         {label}
       </label>
 
@@ -142,7 +142,7 @@ function Field({ id, label, icon: Icon, type = "text", ...inputProps }) {
             type="button"
             onClick={() => setVisible((v) => !v)}
             aria-label={visible ? "Hide password" : "Show password"}
-            className="absolute right-1.5 top-1/2 flex h-7 w-7 -translate-y-1/2 items-center justify-center rounded-md text-slate-500 transition hover:bg-slate-800 hover:text-white"
+            className="absolute right-1.5 top-1/2 flex h-7 w-7 -translate-y-1/2 items-center justify-center rounded-md text-slate-500 transition hover:bg-slate-100 hover:text-slate-900"
           >
             {visible ? <EyeOff size={15} /> : <Eye size={15} />}
           </button>
@@ -167,8 +167,8 @@ function Notice({ notice }) {
       role={success ? "status" : "alert"}
       className={`flex items-start gap-2.5 rounded-lg border px-3 py-2.5 text-xs ${
         success
-          ? "border-emerald-500/20 bg-emerald-500/10 text-emerald-200"
-          : "border-rose-500/20 bg-rose-500/10 text-rose-200"
+          ? "border-emerald-500/20 bg-emerald-500/10 text-emerald-700"
+          : "border-rose-500/20 bg-rose-500/10 text-rose-700"
       }`}
     >
       <Icon className="mt-0.5 h-4 w-4 shrink-0" />
@@ -183,16 +183,16 @@ function Notice({ notice }) {
 
 function FeaturePanel() {
   return (
-    <aside className="relative hidden flex-col justify-between overflow-hidden border-r border-slate-800/80 bg-gradient-to-br from-sky-950/40 via-[#0c1220] to-[#080d17] p-7 lg:flex">
+    <aside className="relative hidden flex-col justify-between overflow-hidden border-r border-slate-200 bg-gradient-to-br from-blue-50 via-white to-indigo-50 p-7 lg:flex">
       <div>
         <Logo />
 
-        <h1 className="mt-7 text-2xl font-bold leading-tight tracking-tight text-white">
+        <h1 className="mt-7 text-2xl font-bold leading-tight tracking-tight text-slate-900">
           Work smarter.
-          <span className="block text-sky-400">Verify everything.</span>
+          <span className="block text-blue-600">Verify everything.</span>
         </h1>
 
-        <p className="mt-3 max-w-xs text-sm leading-6 text-slate-400">
+        <p className="mt-3 max-w-xs text-sm leading-6 text-slate-600">
           Manage field teams, track attendance and keep every work operation
           transparent.
         </p>
@@ -201,13 +201,13 @@ function FeaturePanel() {
           {FEATURES.map(({ icon: Icon, title, text }) => (
             <div
               key={title}
-              className="flex items-center gap-3 rounded-xl border border-slate-800/80 bg-[#0a101c]/70 p-3"
+              className="flex items-center gap-3 rounded-xl border border-slate-200 bg-slate-50 p-3"
             >
-              <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-sky-500/20 bg-sky-500/10 text-sky-400">
+              <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-blue-500/20 bg-blue-600/10 text-blue-600">
                 <Icon size={16} />
               </div>
               <div>
-                <p className="text-sm font-semibold text-slate-100">{title}</p>
+                <p className="text-sm font-semibold text-slate-900">{title}</p>
                 <p className="text-xs leading-snug text-slate-500">{text}</p>
               </div>
             </div>
@@ -215,12 +215,12 @@ function FeaturePanel() {
         </div>
       </div>
 
-      <div className="mt-6 flex items-center justify-between border-t border-slate-800/80 pt-4">
-        <p className="text-[11px] text-slate-600">
+      <div className="mt-6 flex items-center justify-between border-t border-slate-200 pt-4">
+        <p className="text-[11px] text-slate-400">
           © {new Date().getFullYear()} Proovix
         </p>
         <span className="flex items-center gap-1.5 text-[11px] text-slate-500">
-          <ShieldCheck size={13} className="text-emerald-400" />
+          <ShieldCheck size={13} className="text-emerald-600" />
           Secure workspace
         </span>
       </div>
@@ -317,16 +317,16 @@ function AuthPage() {
   }
 
   return (
-    <div className="relative flex min-h-screen w-full items-center justify-center overflow-x-hidden bg-[#070a12] px-4 py-6 text-slate-100">
+    <div className="relative flex min-h-screen w-full items-center justify-center overflow-x-hidden bg-[#f6f8fb] px-4 py-6 text-slate-900">
       {/* Background glow */}
       <div aria-hidden="true" className="pointer-events-none fixed inset-0 overflow-hidden">
-        <div className="absolute -left-40 -top-40 h-80 w-80 rounded-full bg-sky-600/[0.08] blur-[100px]" />
+        <div className="absolute -left-40 -top-40 h-80 w-80 rounded-full bg-blue-600/[0.08] blur-[100px]" />
         <div className="absolute -bottom-40 -right-40 h-80 w-80 rounded-full bg-indigo-600/[0.08] blur-[100px]" />
       </div>
 
       {/* Card */}
       <div
-        className={`relative grid w-full overflow-hidden rounded-2xl border border-slate-800/80 bg-[#0c1220] shadow-2xl shadow-black/50 ${
+        className={`relative grid w-full overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xl shadow-slate-900/10 ${
           isLogin ? "max-w-[380px]" : "max-w-3xl lg:grid-cols-[0.9fr_1.1fr]"
         }`}
       >
@@ -347,7 +347,7 @@ function AuthPage() {
             <div
               role="tablist"
               aria-label="Account options"
-              className="mb-5 grid grid-cols-3 gap-1 rounded-lg border border-slate-800 bg-[#080e19] p-1"
+              className="mb-5 grid grid-cols-3 gap-1 rounded-lg border border-slate-200 bg-slate-100 p-1"
             >
               {Object.entries(MODES).map(([key, item]) => {
                 const TabIcon = item.icon;
@@ -364,8 +364,8 @@ function AuthPage() {
                     onClick={() => switchMode(key)}
                     className={`flex h-8 items-center justify-center gap-1.5 rounded-md px-1 text-xs font-medium transition ${
                       active
-                        ? "bg-sky-600 text-white shadow shadow-sky-600/20"
-                        : "text-slate-500 hover:bg-slate-800/60 hover:text-slate-200"
+                        ? "bg-blue-600 text-white shadow shadow-blue-600/20"
+                        : "text-slate-500 hover:bg-slate-100/60 hover:text-slate-800"
                     }`}
                   >
                     <TabIcon size={13} className="shrink-0" />
@@ -377,7 +377,7 @@ function AuthPage() {
 
             {/* Heading */}
             <div className="mb-4">
-              <h2 className="text-xl font-bold tracking-tight text-white">
+              <h2 className="text-xl font-bold tracking-tight text-slate-900">
                 {mode.title}
               </h2>
               <p className="mt-1 text-xs leading-relaxed text-slate-500">
@@ -411,7 +411,7 @@ function AuthPage() {
               ))}
 
               {mode.info && (
-                <div className="flex items-start gap-2 rounded-lg border border-sky-500/20 bg-sky-500/[0.06] px-3 py-2.5 text-xs leading-relaxed text-sky-200">
+                <div className="flex items-start gap-2 rounded-lg border border-blue-500/20 bg-blue-600/[0.06] px-3 py-2.5 text-xs leading-relaxed text-blue-800">
                   <Info size={14} className="mt-0.5 shrink-0" />
                   <p>{mode.info}</p>
                 </div>
@@ -424,7 +424,7 @@ function AuthPage() {
               <button
                 type="submit"
                 disabled={loading}
-                className="group flex h-10 w-full items-center justify-center gap-2 rounded-lg bg-gradient-to-r from-sky-600 to-blue-600 text-sm font-semibold text-white shadow-lg shadow-sky-600/20 transition hover:from-sky-500 hover:to-blue-500 focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-400 focus-visible:ring-offset-2 focus-visible:ring-offset-[#0c1220] disabled:cursor-not-allowed disabled:opacity-60"
+                className="group flex h-10 w-full items-center justify-center gap-2 rounded-lg bg-gradient-to-r from-blue-600 to-indigo-600 text-sm font-semibold text-white shadow-lg shadow-blue-600/20 transition hover:from-blue-700 hover:to-indigo-700 focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2 focus-visible:ring-offset-white disabled:cursor-not-allowed disabled:opacity-60"
               >
                 {loading ? (
                   <>
@@ -444,14 +444,14 @@ function AuthPage() {
             </form>
 
             {/* Switch mode */}
-            <p className="mt-4 border-t border-slate-800/70 pt-4 text-center text-xs text-slate-500">
+            <p className="mt-4 border-t border-slate-200 pt-4 text-center text-xs text-slate-500">
               {isLogin ? (
                 <>
                   New to Proovix?{" "}
                   <button
                     type="button"
                     onClick={() => switchMode("signup")}
-                    className="font-semibold text-sky-400 transition hover:text-sky-300"
+                    className="font-semibold text-blue-600 transition hover:text-blue-700"
                   >
                     Create an account
                   </button>
@@ -462,7 +462,7 @@ function AuthPage() {
                   <button
                     type="button"
                     onClick={() => switchMode("login")}
-                    className="font-semibold text-sky-400 transition hover:text-sky-300"
+                    className="font-semibold text-blue-600 transition hover:text-blue-700"
                   >
                     Sign in
                   </button>

@@ -45,11 +45,13 @@ const formatDate = (dateValue) => {
   const date = new Date(dateValue);
   if (Number.isNaN(date.getTime())) return "Invalid date";
 
+  const sameYear = date.getFullYear() === new Date().getFullYear();
+
   return date.toLocaleString("en-US", {
     day: "numeric",
     month: "short",
-    year: "numeric",
-    hour: "2-digit",
+    ...(sameYear ? {} : { year: "numeric" }),
+    hour: "numeric",
     minute: "2-digit",
   });
 };
@@ -78,7 +80,7 @@ const getTaskImages = (task) => {
 };
 
 const BADGE_STYLE =
-  "inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1 text-[11px] font-medium";
+  "inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border border-transparent px-2.5 py-[3px] text-[10.5px] font-semibold";
 
 const WorkerTaskCard = ({ task, onCheckIn, onCheckOut }) => {
   const [isProcessing, setIsProcessing] = useState(false);
@@ -102,7 +104,7 @@ const WorkerTaskCard = ({ task, onCheckIn, onCheckOut }) => {
       task?.status === "in_progress" ||
       Boolean(task?.isCheckedIn);
 
-  // Rejected task ab locked nahi — worker dobara check-in kar sakta hai
+  // A rejected task is not locked: the worker can check in again with a new photo
   const isLocked = hasCheckedOut || taskApproved;
 
   const rejectionReason = taskRejected ? task?.rejectionReason || "" : "";
@@ -120,7 +122,7 @@ const WorkerTaskCard = ({ task, onCheckIn, onCheckOut }) => {
     if (taskDone) {
       return (
         <span
-          className={`${BADGE_STYLE} border-emerald-500/25 bg-emerald-500/10 text-emerald-300`}
+          className={`${BADGE_STYLE} border-transparent bg-sagebg text-[#4b7f70]`}
         >
           <CheckCircle2 className="h-3.5 w-3.5" />
           Completed
@@ -131,7 +133,7 @@ const WorkerTaskCard = ({ task, onCheckIn, onCheckOut }) => {
     if (taskApproved) {
       return (
         <span
-          className={`${BADGE_STYLE} border-emerald-500/25 bg-emerald-500/10 text-emerald-300`}
+          className={`${BADGE_STYLE} border-transparent bg-sagebg text-[#4b7f70]`}
         >
           <CheckCircle2 className="h-3.5 w-3.5" />
           Approved
@@ -142,7 +144,7 @@ const WorkerTaskCard = ({ task, onCheckIn, onCheckOut }) => {
     if (taskRejected) {
       return (
         <span
-          className={`${BADGE_STYLE} border-rose-500/25 bg-rose-500/10 text-rose-300`}
+          className={`${BADGE_STYLE} border-transparent bg-rosebg text-[#a05d5a]`}
         >
           <X className="h-3.5 w-3.5" />
           Rejected
@@ -153,7 +155,7 @@ const WorkerTaskCard = ({ task, onCheckIn, onCheckOut }) => {
     if (hasCheckedOut) {
       return (
         <span
-          className={`${BADGE_STYLE} border-emerald-500/25 bg-emerald-500/10 text-emerald-300`}
+          className={`${BADGE_STYLE} border-transparent bg-sagebg text-[#4b7f70]`}
         >
           <CheckCircle2 className="h-3.5 w-3.5" />
           You checked out
@@ -164,9 +166,9 @@ const WorkerTaskCard = ({ task, onCheckIn, onCheckOut }) => {
     if (isCheckedIn) {
       return (
         <span
-          className={`${BADGE_STYLE} border-sky-500/25 bg-sky-500/10 text-sky-300`}
+          className={`${BADGE_STYLE} border-transparent bg-accentsoft text-[#426d97]`}
         >
-          <span className="h-1.5 w-1.5 rounded-full bg-sky-400" />
+          <span className="h-1.5 w-1.5 rounded-full bg-accent" />
           Checked in
         </span>
       );
@@ -174,7 +176,7 @@ const WorkerTaskCard = ({ task, onCheckIn, onCheckOut }) => {
 
     return (
       <span
-        className={`${BADGE_STYLE} border-amber-500/25 bg-amber-500/10 text-amber-300`}
+        className={`${BADGE_STYLE} border-transparent bg-amberbg text-[#96703e]`}
       >
         <AlertCircle className="h-3.5 w-3.5" />
         Pending check-in
@@ -236,18 +238,18 @@ const WorkerTaskCard = ({ task, onCheckIn, onCheckOut }) => {
 
   return (
     <>
-      <div className="group relative flex w-full flex-col overflow-hidden rounded-2xl border border-slate-800/80 bg-[#0c1220] transition-all duration-200 hover:border-slate-700/80">
+      <div className="group relative flex w-full flex-col overflow-hidden rounded-[14px] border border-line bg-card shadow-[0_1px_2px_rgba(47,60,74,0.03)] transition-all duration-200 hover:border-[#cfd8e2]">
         {/* HEADER */}
-        <div className="border-b border-slate-800/80 px-5 py-4">
+        <div className="border-b border-linesoft px-4 py-3.5 sm:px-5">
           <div className="flex items-start justify-between gap-3">
             <div className="min-w-0">
-              <p className="mb-1 text-[10px] font-medium uppercase tracking-wider text-slate-500">
+              <p className="mb-1 text-[9.5px] font-semibold uppercase tracking-[0.1em] text-ink3">
                 Field task
               </p>
-              <h3 className="truncate text-base font-semibold tracking-tight text-white sm:text-lg">
+              <h3 className="truncate font-display text-[15px] font-semibold tracking-tight text-ink sm:text-base">
                 {task?.title || "Untitled task"}
               </h3>
-              <p className="mt-0.5 font-mono text-[10px] text-slate-600">
+              <p className="mt-0.5 font-mono text-[10px] text-ink3">
                 ID: #{task?._id?.slice(-6) || "N/A"}
               </p>
             </div>
@@ -257,26 +259,26 @@ const WorkerTaskCard = ({ task, onCheckIn, onCheckOut }) => {
 
         {/* DESCRIPTION */}
         <div className="px-5 pt-4">
-          <p className="line-clamp-2 text-sm leading-relaxed text-slate-400">
+          <p className="line-clamp-2 text-xs leading-relaxed text-ink2">
             {task?.description ||
               "No description provided for this field assignment."}
           </p>
         </div>
 
-                {/* LIVE LOCATION INDICATOR — sirf jab worker abhi checked-in ho */}
+        {/* Live location indicator - only while the worker is checked in */}
         {isCheckedIn && !hasCheckedOut && (
           <div className="px-5 pt-4">
-            <div className="flex items-center gap-2.5 rounded-xl border border-emerald-500/25 bg-emerald-500/10 px-3.5 py-2.5">
+            <div className="flex items-center gap-2.5 rounded-[10px] border border-[#c7ddd5] bg-sagebg px-3 py-2">
               <span className="relative flex h-2 w-2 shrink-0">
-                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75" />
-                <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-500" />
+                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-sage opacity-60" />
+                <span className="relative inline-flex h-2 w-2 rounded-full bg-sage" />
               </span>
 
-              <p className="text-[11px] font-medium text-emerald-300">
+              <p className="text-[10.5px] font-medium text-[#4b7f70]">
                 Live location sharing is on
               </p>
 
-              <span className="ml-auto text-[10px] text-emerald-300/70">
+              <span className="ml-auto text-[10px] text-[#6a9387]">
                 until check-out
               </span>
             </div>
@@ -286,12 +288,12 @@ const WorkerTaskCard = ({ task, onCheckIn, onCheckOut }) => {
         {/* REJECTION REASON */}
         {rejectionReason && (
           <div className="px-5 pt-4">
-            <div className="rounded-xl border border-rose-500/25 bg-rose-500/10 p-3.5">
-              <p className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-rose-300">
+            <div className="rounded-[10px] border border-[#e6cfce] bg-rosebg p-3">
+              <p className="flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-[0.08em] text-[#a05d5a]">
                 <AlertCircle className="h-3.5 w-3.5 shrink-0" />
-                Rejected — please fix and check in again
+                Rejected - fix the issue and check in again
               </p>
-              <p className="mt-1.5 break-words text-sm leading-relaxed text-rose-200/90">
+              <p className="mt-1.5 break-words text-xs leading-relaxed text-[#8f5350]">
                 {rejectionReason}
               </p>
             </div>
@@ -300,17 +302,17 @@ const WorkerTaskCard = ({ task, onCheckIn, onCheckOut }) => {
 
         {/* LOCATION */}
         <div className="px-5 pt-4">
-          <div className="rounded-xl border border-slate-800/80 bg-[#0a0f1a] p-3.5">
+          <div className="rounded-[10px] border border-linesoft bg-card2/60 p-3">
             <div className="flex items-center justify-between gap-3">
               <div className="flex min-w-0 items-center gap-3">
-                <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-sky-500/20 bg-sky-500/10">
-                  <MapPin className="h-4 w-4 text-sky-400" />
+                <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-[9px] bg-accentsoft">
+                  <MapPin className="h-3.5 w-3.5 text-[#4a78a6]" />
                 </div>
                 <div className="min-w-0">
-                  <p className="text-[10px] font-medium uppercase tracking-wider text-slate-500">
+                  <p className="text-[9.5px] font-semibold uppercase tracking-[0.08em] text-ink3">
                     Work location
                   </p>
-                  <p className="mt-0.5 truncate text-sm font-medium text-slate-200">
+                  <p className="mt-0.5 truncate text-[11.5px] font-semibold text-ink">
                     {hasLocation
                       ? location?.name || "Site location"
                       : "No site location for this task"}
@@ -323,7 +325,7 @@ const WorkerTaskCard = ({ task, onCheckIn, onCheckOut }) => {
                   href={mapsUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-slate-700/80 bg-slate-800/80 text-slate-400 transition hover:bg-slate-700 hover:text-white"
+                  className="flex h-8 w-8 shrink-0 items-center justify-center rounded-[9px] border border-line bg-card text-ink3 transition hover:bg-card2 hover:text-ink"
                   title="Open Google Maps"
                   aria-label="Open in Google Maps"
                 >
@@ -333,34 +335,34 @@ const WorkerTaskCard = ({ task, onCheckIn, onCheckOut }) => {
             </div>
 
             {hasLocation ? (
-              <div className="mt-3.5 grid grid-cols-3 gap-3 border-t border-slate-800/80 pt-3.5">
+              <div className="mt-3 grid grid-cols-3 gap-3 border-t border-linesoft pt-3">
                 <div>
-                  <p className="text-[10px] uppercase tracking-wider text-slate-600">
+                  <p className="text-[9.5px] uppercase tracking-[0.06em] text-ink3">
                     Latitude
                   </p>
-                  <p className="mt-1 font-mono text-[11px] text-slate-400">
+                  <p className="mt-1 font-mono text-[10.5px] text-ink2">
                     {formatCoordinate(location.latitude)}
                   </p>
                 </div>
                 <div>
-                  <p className="text-[10px] uppercase tracking-wider text-slate-600">
+                  <p className="text-[9.5px] uppercase tracking-[0.06em] text-ink3">
                     Longitude
                   </p>
-                  <p className="mt-1 font-mono text-[11px] text-slate-400">
+                  <p className="mt-1 font-mono text-[10.5px] text-ink2">
                     {formatCoordinate(location.longitude)}
                   </p>
                 </div>
                 <div>
-                  <p className="text-[10px] uppercase tracking-wider text-slate-600">
+                  <p className="text-[9.5px] uppercase tracking-[0.06em] text-ink3">
                     Radius
                   </p>
-                  <p className="mt-1 font-mono text-[11px] text-slate-400">
+                  <p className="mt-1 font-mono text-[10.5px] text-ink2">
                     {location.radiusInMeters ?? 100}m
                   </p>
                 </div>
               </div>
             ) : (
-              <p className="mt-3.5 border-t border-slate-800/80 pt-3.5 text-xs text-slate-500">
+              <p className="mt-3 border-t border-linesoft pt-3 text-[11px] text-ink3">
                 Your distance from a site is not checked for this task.
               </p>
             )}
@@ -370,29 +372,29 @@ const WorkerTaskCard = ({ task, onCheckIn, onCheckOut }) => {
         {/* TASK INFO */}
         <div className="px-5 py-4">
           <div className="grid grid-cols-2 gap-3">
-            <div className="flex min-w-0 items-center gap-2.5 rounded-xl border border-slate-800/60 bg-[#0a0f1a]/60 p-2.5">
-              <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-slate-800/80">
-                <Calendar className="h-3.5 w-3.5 text-slate-400" />
+            <div className="flex min-w-0 items-center gap-2.5 rounded-[10px] border border-linesoft bg-card2/60 p-2.5">
+              <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-[8px] bg-slatebg">
+                <Calendar className="h-3.5 w-3.5 text-ink3" />
               </div>
               <div className="min-w-0">
-                <p className="text-[10px] font-medium uppercase tracking-wider text-slate-600">
+                <p className="text-[9.5px] font-semibold uppercase tracking-[0.08em] text-ink3">
                   Due date
                 </p>
-                <p className="mt-0.5 truncate text-xs text-slate-300">
+                <p className="mt-0.5 truncate text-[11px] text-ink2">
                   {formatDate(task?.dueDate)}
                 </p>
               </div>
             </div>
 
-            <div className="flex min-w-0 items-center gap-2.5 rounded-xl border border-slate-800/60 bg-[#0a0f1a]/60 p-2.5">
-              <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-slate-800/80">
-                <User className="h-3.5 w-3.5 text-slate-400" />
+            <div className="flex min-w-0 items-center gap-2.5 rounded-[10px] border border-linesoft bg-card2/60 p-2.5">
+              <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-[8px] bg-slatebg">
+                <User className="h-3.5 w-3.5 text-ink3" />
               </div>
               <div className="min-w-0">
-                <p className="text-[10px] font-medium uppercase tracking-wider text-slate-600">
+                <p className="text-[9.5px] font-semibold uppercase tracking-[0.08em] text-ink3">
                   Assigned by
                 </p>
-                <p className="mt-0.5 truncate text-xs text-slate-300">
+                <p className="mt-0.5 truncate text-[11px] text-ink2">
                   {task?.createdBy?.name ||
                     task?.createdBy?.username ||
                     "Manager"}
@@ -405,13 +407,13 @@ const WorkerTaskCard = ({ task, onCheckIn, onCheckOut }) => {
         {/* PROOF UPLOAD */}
         {!isLocked && (
           <div className="px-5 pb-4">
-            <p className="mb-2 text-[11px] font-medium uppercase tracking-wider text-slate-400">
+            <p className="mb-2 text-[10px] font-semibold uppercase tracking-[0.08em] text-ink3">
               {isCheckedIn
                 ? "Completion / check-out proof photo"
                 : taskRejected
                   ? "New arrival photo for re-check-in"
                   : "Check-in arrival photo"}
-              <span className="normal-case tracking-normal text-rose-400">
+              <span className="normal-case tracking-normal text-[#b96f6c]">
                 {" "}
                 * required
               </span>
@@ -427,27 +429,27 @@ const WorkerTaskCard = ({ task, onCheckIn, onCheckOut }) => {
                     document.getElementById(photoInputId)?.click();
                   }
                 }}
-                className="group relative flex h-12 w-full cursor-pointer items-center justify-between gap-3 overflow-hidden rounded-xl border border-dashed border-slate-700/80 bg-[#0a0f1a] px-3.5 transition-all hover:border-sky-500/50 focus-within:border-sky-500/60 focus-within:ring-2 focus-within:ring-sky-500/15 focus:outline-none focus:ring-2 focus:ring-sky-500/20"
+                className="group relative flex h-[52px] w-full cursor-pointer items-center justify-between gap-3 overflow-hidden rounded-[10px] border border-dashed border-[#cfd8e2] bg-card px-3 transition-all hover:border-[#a9bfd6] hover:bg-card2/50 focus-within:border-accent focus-within:ring-2 focus-within:ring-accent/15 focus:outline-none"
               >
                 <div className="flex min-w-0 items-center gap-2.5">
-                  <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-sky-500/20 bg-sky-500/10">
-                    <Camera className="h-4 w-4 text-sky-400" />
+                  <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-[8px] bg-accentsoft">
+                    <Camera className="h-3.5 w-3.5 text-[#4a78a6]" />
                   </div>
                   <div className="min-w-0">
-                    <p className="truncate text-xs font-medium text-slate-300 transition group-hover:text-sky-300">
+                    <p className="truncate text-[11px] font-medium text-ink2 transition group-hover:text-accent">
                       {isCheckedIn
                         ? "Select work proof photo"
                         : taskRejected
                           ? "Select a new arrival photo"
                           : "Select site arrival photo"}
                     </p>
-                    <p className="text-[10px] text-slate-600">
+                    <p className="text-[10px] text-ink3">
                       JPG, PNG or WEBP · max {MAX_IMAGE_MB} MB
                     </p>
                   </div>
                 </div>
 
-                <span className="shrink-0 rounded-lg border border-sky-500/25 bg-sky-500/10 px-2.5 py-1.5 text-[11px] font-medium text-sky-400">
+                <span className="shrink-0 rounded-[7px] border border-line bg-card px-2.5 py-1.5 text-[10.5px] font-semibold text-ink2">
                   Choose
                 </span>
 
@@ -460,16 +462,16 @@ const WorkerTaskCard = ({ task, onCheckIn, onCheckOut }) => {
                 />
               </label>
             ) : (
-              <div className="flex h-12 w-full items-center justify-between gap-3 rounded-xl border border-sky-500/30 bg-[#0a0f1a] px-3.5">
+              <div className="flex h-[52px] w-full items-center justify-between gap-3 rounded-[10px] border border-line bg-card2/60 px-3">
                 <div className="flex min-w-0 items-center gap-2.5">
-                  <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-sky-500/20 bg-sky-500/10">
-                    <ImageIcon className="h-4 w-4 text-sky-400" />
+                  <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-[8px] bg-accentsoft">
+                    <ImageIcon className="h-3.5 w-3.5 text-[#4a78a6]" />
                   </div>
                   <div className="min-w-0">
-                    <p className="truncate text-xs font-medium text-slate-300">
+                    <p className="truncate text-[11px] font-medium text-ink">
                       {imageFile.name}
                     </p>
-                    <p className="text-[10px] text-emerald-400">Photo selected</p>
+                    <p className="text-[10px] text-[#4b7f70]">Photo selected</p>
                   </div>
                 </div>
 
@@ -477,7 +479,7 @@ const WorkerTaskCard = ({ task, onCheckIn, onCheckOut }) => {
                   type="button"
                   onClick={handleRemoveImage}
                   disabled={isProcessing}
-                  className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-rose-500/20 bg-rose-500/10 text-rose-400 transition hover:bg-rose-500/20 disabled:opacity-50"
+                  className="flex h-7 w-7 shrink-0 items-center justify-center rounded-[8px] border border-line bg-card text-ink3 transition hover:border-[#e0c4c3] hover:bg-rosebg hover:text-[#a05d5a] disabled:opacity-50"
                   title="Remove photo"
                   aria-label="Remove photo"
                 >
@@ -487,7 +489,7 @@ const WorkerTaskCard = ({ task, onCheckIn, onCheckOut }) => {
             )}
 
             {imageError && (
-              <p role="alert" className="mt-2 text-xs text-rose-400">
+              <p role="alert" className="mt-2 text-[11px] text-[#a05d5a]">
                 {imageError}
               </p>
             )}
@@ -495,14 +497,14 @@ const WorkerTaskCard = ({ task, onCheckIn, onCheckOut }) => {
         )}
 
         {/* ACTIONS */}
-        <div className="border-t border-slate-800/80 bg-[#0a0f1a]/40 px-5 py-4">
+        <div className="mt-auto border-t border-linesoft bg-card2/40 px-4 py-3.5 sm:px-5">
           <div className="flex gap-2">
             <button
               type="button"
               onClick={() => setDetailsOpen(true)}
-              className="flex h-11 flex-1 items-center justify-center gap-2 rounded-xl border border-slate-700 bg-slate-800 text-sm font-medium text-slate-200 transition hover:bg-slate-700"
+              className="flex h-10 flex-1 items-center justify-center gap-1.5 rounded-[9px] border border-line bg-card text-xs font-medium text-ink2 transition hover:bg-card2 hover:text-ink"
             >
-              <ExternalLink className="h-4 w-4 text-slate-400" />
+              <ExternalLink className="h-3.5 w-3.5 text-ink3" strokeWidth={1.7} />
               View details
             </button>
 
@@ -510,24 +512,24 @@ const WorkerTaskCard = ({ task, onCheckIn, onCheckOut }) => {
               type="button"
               onClick={handleActionClick}
               disabled={disabled}
-              className={`flex h-11 flex-[1.4] items-center justify-center gap-2 rounded-xl text-sm font-medium transition-all ${
+              className={`flex h-10 flex-[1.4] items-center justify-center gap-1.5 rounded-[9px] text-xs font-semibold transition-all ${
                 isLocked
-                  ? "cursor-not-allowed border border-slate-700/80 bg-slate-800/60 text-slate-500"
+                  ? "cursor-not-allowed border border-line bg-card2 text-ink3"
                   : !imageFile
-                    ? "cursor-not-allowed border border-slate-700/80 bg-slate-800/60 text-slate-500"
+                    ? "cursor-not-allowed border border-line bg-card2 text-ink3"
                     : isCheckedIn
-                      ? "bg-rose-600 text-white shadow-lg shadow-rose-600/20 hover:bg-rose-500 active:scale-[0.99]"
-                      : "bg-sky-600 text-white shadow-lg shadow-sky-600/20 hover:bg-sky-500 active:scale-[0.99]"
+                      ? "border border-[#a86461] bg-[#b96f6c] text-[#fbf5f5] hover:bg-[#a9605d] active:scale-[0.99]"
+                      : "border border-btnborder bg-btn text-[#f3f7fb] hover:bg-accentdeep active:scale-[0.99]"
               }`}
             >
               {taskApproved ? (
                 <>
-                  <CheckCircle2 className="h-4 w-4 text-emerald-400" />
+                  <CheckCircle2 className="h-4 w-4 text-[#4b7f70]" />
                   Approved
                 </>
               ) : hasCheckedOut ? (
                 <>
-                  <CheckCircle2 className="h-4 w-4 text-emerald-400" />
+                  <CheckCircle2 className="h-4 w-4 text-[#4b7f70]" />
                   {taskDone ? "Completed" : "Checked out"}
                 </>
               ) : isProcessing ? (
@@ -537,7 +539,7 @@ const WorkerTaskCard = ({ task, onCheckIn, onCheckOut }) => {
                 </>
               ) : !imageFile ? (
                 <>
-                  <UploadCloud className="h-4 w-4 text-slate-500" />
+                  <UploadCloud className="h-4 w-4 text-ink3" />
                   {taskRejected ? "Photo needed to retry" : "Need photo"}
                 </>
               ) : isCheckedIn ? (
@@ -562,7 +564,7 @@ const WorkerTaskCard = ({ task, onCheckIn, onCheckOut }) => {
           {actionError && (
             <div
               role="alert"
-              className="mt-3 flex items-start gap-2.5 rounded-xl border border-rose-500/20 bg-rose-500/10 px-3.5 py-2.5 text-xs text-rose-300"
+              className="mt-3 flex items-start gap-2.5 rounded-[10px] border border-[#e6cfce] bg-rosebg px-3 py-2.5 text-[11px] text-[#8f5350]"
             >
               <AlertCircle className="mt-0.5 h-3.5 w-3.5 shrink-0" />
               <span className="leading-relaxed">{actionError}</span>
@@ -570,16 +572,16 @@ const WorkerTaskCard = ({ task, onCheckIn, onCheckOut }) => {
           )}
 
           {!isLocked && !imageFile && !actionError && (
-            <p className="mt-2.5 text-center text-[11px] text-amber-400/80">
+            <p className="mt-2 text-center text-[10.5px] text-[#96703e]">
               {taskRejected
-                ? "Task reject hua hai — naya photo laga kar dobara check in karein."
+                ? "This task was rejected. Add a new proof photo and check in again."
                 : "Please capture or attach a proof photo first."}
             </p>
           )}
         </div>
       </div>
 
-      {/* DETAILS — tumhara Modal */}
+      {/* Details modal */}
       <Modal
         isOpen={detailsOpen}
         onClose={() => setDetailsOpen(false)}
@@ -588,34 +590,34 @@ const WorkerTaskCard = ({ task, onCheckIn, onCheckOut }) => {
       >
         <div className="space-y-4">
           <div className="flex items-start justify-between gap-3">
-            <h4 className="text-base font-semibold text-white">
+            <h4 className="font-display text-[15px] font-semibold text-ink">
               {task?.title || "Untitled task"}
             </h4>
             <div className="shrink-0">{getStatusBadge()}</div>
           </div>
 
-          <p className="text-sm leading-relaxed text-slate-400">
+          <p className="text-xs leading-relaxed text-ink2">
             {task?.description || "No description provided for this task."}
           </p>
 
           {rejectionReason && (
-            <div className="rounded-xl border border-rose-500/25 bg-rose-500/10 p-3.5">
-              <p className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-rose-300">
+            <div className="rounded-[10px] border border-[#e6cfce] bg-rosebg p-3">
+              <p className="flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-[0.08em] text-[#a05d5a]">
                 <AlertCircle className="h-3.5 w-3.5 shrink-0" />
                 Rejection reason
               </p>
-              <p className="mt-1.5 break-words text-sm leading-relaxed text-rose-200/90">
+              <p className="mt-1.5 break-words text-xs leading-relaxed text-[#8f5350]">
                 {rejectionReason}
               </p>
-              <p className="mt-2 text-[11px] text-rose-300/70">
-                Naya photo laga kar dobara check-in karein.
+              <p className="mt-2 text-[10.5px] text-[#8f5350]">
+                Add a new proof photo and check in again.
               </p>
             </div>
           )}
 
           {taskImages.length > 0 ? (
-            <div className="rounded-xl border border-slate-800 bg-[#0b1220] p-3">
-              <p className="mb-2 text-xs text-slate-500">
+            <div className="rounded-[10px] border border-linesoft bg-card2/60 p-3">
+              <p className="mb-2 text-[10.5px] font-medium text-ink3">
                 Task images ({taskImages.length})
               </p>
               <div className="grid grid-cols-3 gap-2">
@@ -625,7 +627,7 @@ const WorkerTaskCard = ({ task, onCheckIn, onCheckOut }) => {
                     href={src}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="aspect-square overflow-hidden rounded-lg border border-slate-800 bg-[#111827]"
+                    className="aspect-square overflow-hidden rounded-lg border border-line bg-card"
                   >
                     <img
                       src={src}
@@ -638,21 +640,21 @@ const WorkerTaskCard = ({ task, onCheckIn, onCheckOut }) => {
               </div>
             </div>
           ) : (
-            <div className="rounded-xl border border-dashed border-slate-800 bg-[#0b1220] px-3 py-4 text-center text-xs text-slate-500">
+            <div className="rounded-[10px] border border-dashed border-[#cfd8e2] bg-card2/50 px-3 py-4 text-center text-[11px] text-ink3">
               No reference images attached to this task.
             </div>
           )}
 
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-            <div className="rounded-xl border border-slate-800 bg-[#0b1220] p-3">
-              <p className="text-xs text-slate-500">Due date</p>
-              <p className="mt-1 text-sm text-slate-200">
+            <div className="rounded-[10px] border border-linesoft bg-card2/60 p-3">
+              <p className="text-[10.5px] uppercase tracking-[0.06em] text-ink3">Due date</p>
+              <p className="mt-1 text-xs font-medium text-ink">
                 {formatDate(task?.dueDate)}
               </p>
             </div>
-            <div className="rounded-xl border border-slate-800 bg-[#0b1220] p-3">
-              <p className="text-xs text-slate-500">Assigned by</p>
-              <p className="mt-1 text-sm text-slate-200">
+            <div className="rounded-[10px] border border-linesoft bg-card2/60 p-3">
+              <p className="text-[10.5px] uppercase tracking-[0.06em] text-ink3">Assigned by</p>
+              <p className="mt-1 text-xs font-medium text-ink">
                 {task?.createdBy?.name ||
                   task?.createdBy?.username ||
                   "Manager"}
@@ -660,11 +662,11 @@ const WorkerTaskCard = ({ task, onCheckIn, onCheckOut }) => {
             </div>
           </div>
 
-          <div className="rounded-xl border border-slate-800 bg-[#0b1220] p-4">
+          <div className="rounded-[10px] border border-linesoft bg-card2/60 p-4">
             <div className="mb-3 flex items-center justify-between gap-2">
               <div className="flex items-center gap-2">
-                <MapPin className="h-4 w-4 text-sky-400" />
-                <span className="text-sm font-medium text-slate-200">
+                <MapPin className="h-3.5 w-3.5 text-[#4a78a6]" />
+                <span className="text-xs font-semibold text-ink">
                   Site location
                 </span>
               </div>
@@ -673,7 +675,7 @@ const WorkerTaskCard = ({ task, onCheckIn, onCheckOut }) => {
                   href={mapsUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1 text-xs font-medium text-sky-400 hover:text-sky-300"
+                  className="inline-flex items-center gap-1 text-[11px] font-semibold text-accent hover:text-accentdeep"
                 >
                   Maps
                   <ExternalLink className="h-3 w-3" />
@@ -681,29 +683,29 @@ const WorkerTaskCard = ({ task, onCheckIn, onCheckOut }) => {
               )}
             </div>
 
-            <p className="text-sm text-slate-300">
+            <p className="text-xs text-ink2">
               {hasLocation
                 ? location?.name || "Site location"
                 : "No site location was set for this task."}
             </p>
 
             {hasLocation && (
-              <dl className="mt-3 grid grid-cols-3 gap-3 border-t border-slate-800 pt-3">
+              <dl className="mt-3 grid grid-cols-3 gap-3 border-t border-linesoft pt-3">
                 <div>
-                  <dt className="text-[11px] text-slate-500">Latitude</dt>
-                  <dd className="mt-0.5 text-xs text-slate-300">
+                  <dt className="text-[10px] uppercase tracking-[0.06em] text-ink3">Latitude</dt>
+                  <dd className="mt-0.5 font-mono text-[10.5px] text-ink2">
                     {formatCoordinate(location.latitude)}
                   </dd>
                 </div>
                 <div>
-                  <dt className="text-[11px] text-slate-500">Longitude</dt>
-                  <dd className="mt-0.5 text-xs text-slate-300">
+                  <dt className="text-[10px] uppercase tracking-[0.06em] text-ink3">Longitude</dt>
+                  <dd className="mt-0.5 font-mono text-[10.5px] text-ink2">
                     {formatCoordinate(location.longitude)}
                   </dd>
                 </div>
                 <div>
-                  <dt className="text-[11px] text-slate-500">Radius</dt>
-                  <dd className="mt-0.5 text-xs text-slate-300">
+                  <dt className="text-[10px] uppercase tracking-[0.06em] text-ink3">Radius</dt>
+                  <dd className="mt-0.5 font-mono text-[10.5px] text-ink2">
                     {location.radiusInMeters ?? 100} m
                   </dd>
                 </div>
@@ -714,7 +716,7 @@ const WorkerTaskCard = ({ task, onCheckIn, onCheckOut }) => {
           <button
             type="button"
             onClick={() => setDetailsOpen(false)}
-            className="h-10 w-full rounded-lg border border-slate-700 bg-slate-800 text-sm font-medium text-slate-300 transition hover:bg-slate-700"
+            className="h-10 w-full rounded-[9px] border border-line bg-card text-xs font-medium text-ink2 transition hover:bg-card2 hover:text-ink"
           >
             Close
           </button>

@@ -7,11 +7,11 @@ import {
   useDeferredValue,
   memo,
 } from "react";
+import { NavLink } from "react-router-dom";
 import Modal from "../../Modal";
 import LoadingState from "../../LoadingState.jsx";
 import { context } from "../../../context/context.jsx";
 import useTasks from "../../../hooks/useTasks.jsx";
-import ManagerTaskCard from "./TaskCard.jsx";
 import LiveTrackingModal from "./LiveTrackingModal.jsx";
 import LocationPicker from "./LocationPicker.jsx";
 import {
@@ -30,8 +30,47 @@ import {
   CalendarClock,
   PlayCircle,
   XCircle,
+  Users,
+  BadgeCheck,
+  Eye,
+  ArrowRight,
+  Radio,
 } from "lucide-react";
 import PlanBanner from "../../PlanBanner.jsx";
+import {
+  ResponsiveContainer,
+  AreaChart,
+  Area,
+  Line,
+  XAxis,
+  YAxis,
+  CartesianGrid,
+  Tooltip,
+} from "recharts";
+import {
+  btnPrimary,
+  btnGhost,
+  chipGhost,
+  inputSoft,
+  focusRing,
+  displayName,
+  greetingWord,
+  Card,
+  CardTitle,
+  PageHead,
+  Pill,
+  StatStrip,
+  StatTile,
+  Segmented,
+  SoftBox,
+  InitialsAvatar,
+  ChartCard,
+  NoData,
+  LegendDot,
+  EmptyPanel,
+  chartTooltip,
+  axisTick,
+} from "../../DashboardKit.jsx";
 
 /* ------------------------------------------------------------------ */
 /* Constants and helpers                                                */
@@ -51,26 +90,11 @@ const emptyForm = {
 };
 
 const STATUS = {
-  pending: {
-    label: "Pending",
-    badge: "bg-amber-500/10 text-amber-400 border-amber-500/20",
-  },
-  "in-progress": {
-    label: "In progress",
-    badge: "bg-sky-500/10 text-sky-400 border-sky-500/20",
-  },
-  completed: {
-    label: "Completed",
-    badge: "bg-emerald-500/10 text-emerald-400 border-emerald-500/20",
-  },
-  approved: {
-    label: "Approved",
-    badge: "bg-emerald-500/10 text-emerald-400 border-emerald-500/20",
-  },
-  rejected: {
-    label: "Rejected",
-    badge: "bg-rose-500/10 text-rose-400 border-rose-500/20",
-  },
+  pending: { label: "Pending", tone: "amber" },
+  "in-progress": { label: "In progress", tone: "blue" },
+  completed: { label: "Completed", tone: "sage" },
+  approved: { label: "Approved", tone: "sage" },
+  rejected: { label: "Rejected", tone: "rose" },
 };
 
 const FILTERS = [
@@ -82,10 +106,22 @@ const FILTERS = [
   { key: "rejected", label: "Rejected" },
 ];
 
-const inputClass =
-  "w-full h-10 px-3 rounded-lg bg-[#0b1220] border border-slate-800 text-sm text-slate-200 placeholder:text-slate-600 outline-none transition focus:border-sky-500 focus:ring-2 focus:ring-sky-500/20";
+const RANGE_OPTIONS = [
+  { id: 7, label: "7D" },
+  { id: 14, label: "14D" },
+  { id: 30, label: "30D" },
+];
 
-const labelClass = "block text-xs font-medium text-slate-300 mb-1.5";
+const PIN_POSITIONS = [
+  { left: "46%", top: "38%", bg: "#5e9a88" },
+  { left: "61%", top: "55%", bg: "#6b90b8" },
+  { left: "32%", top: "60%", bg: "#b98b4d" },
+  { left: "55%", top: "24%", bg: "#8a86b0" },
+];
+
+const inputClass = inputSoft;
+
+const labelClass = "mb-1.5 block text-[11px] font-medium text-ink3";
 
 const getId = (user) => user?._id || user?.id;
 
@@ -96,18 +132,36 @@ const hasCoordinates = (loc) =>
 
 const isManager = (user) => user?.role?.toLowerCase() === "manager";
 
-const normalizeStatus = (status) => String(status || "pending").toLowerCase();
+const normalizeStatus = (status) =>
+  String(status || "pending").toLowerCase().replace(/_/g, "-");
+
+const statusMeta = (status) => STATUS[normalizeStatus(status)] || STATUS.pending;
 
 const formatDateTime = (value) =>
   value
     ? new Date(value).toLocaleString(undefined, {
-      day: "numeric",
-      month: "short",
-      year: "numeric",
-      hour: "numeric",
-      minute: "2-digit",
-    })
+        day: "numeric",
+        month: "short",
+        year: "numeric",
+        hour: "numeric",
+        minute: "2-digit",
+      })
     : "Not specified";
+
+const formatDueShort = (value) => {
+  if (!value) return "No due date";
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return "No due date";
+  return date.toLocaleString("en-US", {
+    day: "numeric",
+    month: "short",
+    hour: "numeric",
+    minute: "2-digit",
+  });
+};
+
+const dayKey = (date) =>
+  `${date.getFullYear()}-${date.getMonth()}-${date.getDate()}`;
 
 /* ------------------------------------------------------------------ */
 /* Page                                                                 */
@@ -124,6 +178,7 @@ function Home() {
 
   const [statusFilter, setStatusFilter] = useState("all");
   const [taskSearch, setTaskSearch] = useState("");
+  const [chartRange, setChartRange] = useState(14);
 
   const [taskImages, setTaskImages] = useState([]);
 
@@ -150,6 +205,7 @@ function Home() {
   };
 
   const {
+    user,
     myWorkers = [],
     allTasks = [],
     isCreateTaskModalOpen,
@@ -195,6 +251,53 @@ function Home() {
       return matchStatus && matchText;
     });
   }, [allTasks, statusFilter, taskSearch]);
+
+  /* ---------------- Chart data (real tasks) ---------------- */
+
+  const activityData = useMemo(() => {
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+
+    const days = Array.from({ length: chartRange }, (_, index) => {
+      const day = new Date(today);
+      day.setDate(today.getDate() - (chartRange - 1 - index));
+      return day;
+    });
+
+    const created = {};
+    const due = {};
+
+    allTasks.forEach((task) => {
+      if (task.createdAt) {
+        const d = new Date(task.createdAt);
+        if (!Number.isNaN(d.getTime())) {
+          const k = dayKey(d);
+          created[k] = (created[k] || 0) + 1;
+        }
+      }
+      if (task.dueDate) {
+        const d = new Date(task.dueDate);
+        if (!Number.isNaN(d.getTime())) {
+          const k = dayKey(d);
+          due[k] = (due[k] || 0) + 1;
+        }
+      }
+    });
+
+    return days.map((day) => ({
+      label: day.toLocaleDateString("en-US", {
+        day: "2-digit",
+        month: "short",
+      }),
+      created: created[dayKey(day)] || 0,
+      due: due[dayKey(day)] || 0,
+    }));
+  }, [allTasks, chartRange]);
+
+  const teamPreview = useMemo(
+    () => (Array.isArray(myWorkers) ? myWorkers.slice(0, 4) : []),
+    [myWorkers]
+  );
 
   const resetForm = () => {
     setFormData(emptyForm);
@@ -340,16 +443,19 @@ function Home() {
     );
   };
 
-  const today = new Date().toLocaleDateString(undefined, {
-    weekday: "long",
-    day: "numeric",
-    month: "long",
-  });
-
-  const statusKey = normalizeStatus(selectedTask?.status);
-  const selectedStatus = STATUS[statusKey] || STATUS.pending;
+  const selectedKey = normalizeStatus(selectedTask?.status);
+  const selectedStatus = STATUS[selectedKey] || STATUS.pending;
   const selectedLoc = selectedTask?.siteLocation;
   const hasCoords = hasCoordinates(selectedLoc);
+
+  const filtersWithCounts = useMemo(
+    () =>
+      FILTERS.map((f) => ({
+        ...f,
+        count: f.key === "all" ? counts.all : counts[f.key] || 0,
+      })),
+    [counts]
+  );
 
   if (isLoading) {
     return (
@@ -362,110 +468,300 @@ function Home() {
 
   return (
     <>
-      <div className="min-h-full text-slate-100">
-        <div className="mx-auto max-w-7xl p-4 sm:p-6 lg:p-8">
-          <header className="mb-8 flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
-            <div className="min-w-0">
-              <p className="text-sm font-medium text-slate-500">{today}</p>
-              <h1 className="mt-1 text-2xl font-semibold tracking-tight text-white sm:text-3xl">
-                Field operations
-              </h1>
-              <p className="mt-1.5 max-w-xl text-sm leading-relaxed text-slate-400">
-                Create tasks, assign workers and track work at each site.
-              </p>
-            </div>
-
-            <div className="flex w-full items-center gap-3 sm:w-auto sm:shrink-0">
-              <button
-                type="button"
-                onClick={() => setIsCreateTaskModalOpen(true)}
-                className="inline-flex h-11 flex-1 items-center justify-center gap-2 rounded-xl bg-sky-600 px-5 text-sm font-semibold text-white shadow-lg shadow-sky-950/20 transition-all duration-200 hover:bg-sky-500 active:scale-[0.98] focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-400 focus-visible:ring-offset-2 focus-visible:ring-offset-[#0b0f17] sm:flex-none"
-              >
-                <Plus className="h-4 w-4" />
-                Create task
-              </button>
-            </div>
-          </header>
+      <div className="min-h-full text-ink">
+        <div className="mx-auto flex max-w-[1400px] flex-col gap-4 p-4 sm:px-6 sm:py-[22px] lg:px-7">
+          {/* ================= GREETING HEAD ================= */}
+          <PageHead
+            title={`${greetingWord()}, ${displayName(user)}`}
+            sub="Here's what your field team is doing today."
+          >
+            <span className={chipGhost}>
+              <Users className="h-3.5 w-3.5 text-ink3" strokeWidth={1.7} />
+              {myWorkers.length} worker{myWorkers.length === 1 ? "" : "s"}
+            </span>
+            <button
+              type="button"
+              onClick={() => setIsCreateTaskModalOpen(true)}
+              className={btnPrimary}
+            >
+              <Plus className="h-3.5 w-3.5" strokeWidth={2.2} />
+              Assign task
+            </button>
+          </PageHead>
 
           <PlanBanner />
 
-          <section
-            aria-label="Task summary"
-            className="mb-8 grid grid-cols-3 gap-3 sm:gap-4 lg:grid-cols-6"
-          >
-            <StatCard
+          {/* ================= STAT STRIP ================= */}
+          <StatStrip columns={6}>
+            <StatTile
+              icon={ListTodo}
+              tone="slate"
               label="Total tasks"
               value={counts.all}
               hint={`${counts.completed} completed`}
-              icon={ListTodo}
-              tone="slate"
             />
-            <StatCard
+            <StatTile
+              icon={Clock3}
+              tone="amber"
               label="Pending"
               value={counts.pending}
               hint={percentOfTotal(counts.pending)}
-              icon={Clock3}
-              tone="amber"
             />
-            <StatCard
+            <StatTile
+              icon={PlayCircle}
+              tone="blue"
               label="In progress"
               value={counts["in-progress"]}
               hint={percentOfTotal(counts["in-progress"])}
-              icon={PlayCircle}
-              tone="sky"
             />
-            <StatCard
+            <StatTile
+              icon={CheckCircle2}
+              tone="sage"
               label="Completed"
               value={counts.completed}
               hint={percentOfTotal(counts.completed)}
-              icon={CheckCircle2}
-              tone="emerald"
             />
-            <StatCard
+            <StatTile
+              icon={BadgeCheck}
+              tone="sage"
               label="Approved"
               value={counts.approved}
               hint={percentOfTotal(counts.approved)}
-              icon={CheckCircle2}
-              tone="emerald"
             />
-            <StatCard
+            <StatTile
+              icon={XCircle}
+              tone="rose"
               label="Rejected"
               value={counts.rejected}
               hint={percentOfTotal(counts.rejected)}
-              icon={XCircle}
-              tone="rose"
             />
+          </StatStrip>
+
+          {/* ================= CHART + TEAM ================= */}
+          <section className="grid grid-cols-1 gap-4 xl:grid-cols-[1.62fr_1fr]">
+            <ChartCard
+              title="Task activity"
+              sub={`Tasks created and due, last ${chartRange} days`}
+              right={
+                <Segmented
+                  label="Chart range"
+                  options={RANGE_OPTIONS}
+                  value={chartRange}
+                  onChange={setChartRange}
+                />
+              }
+              bodyClass="px-[10px] pb-3 pt-0 sm:pl-[6px] sm:pr-3"
+            >
+              <div className="flex items-center gap-3.5 px-2 pb-1 pt-0.5 sm:px-3">
+                <LegendDot color="#7ba899">Created</LegendDot>
+                <LegendDot color="#6b90b8">Due</LegendDot>
+              </div>
+
+              {allTasks.length === 0 ? (
+                <NoData
+                  label="Task activity shows up as soon as you create tasks"
+                  className="h-[198px]"
+                />
+              ) : (
+                <div
+                  className="h-[198px]"
+                  role="img"
+                  aria-label={`Tasks created and due per day, last ${chartRange} days`}
+                >
+                  <ResponsiveContainer width="100%" height="100%">
+                    <AreaChart
+                      data={activityData}
+                      margin={{ top: 8, right: 10, left: -18, bottom: 0 }}
+                    >
+                      <defs>
+                        <linearGradient
+                          id="mgrCreatedFill"
+                          x1="0"
+                          y1="0"
+                          x2="0"
+                          y2="1"
+                        >
+                          <stop
+                            offset="0%"
+                            stopColor="#7ea3c6"
+                            stopOpacity={0.2}
+                          />
+                          <stop
+                            offset="100%"
+                            stopColor="#7ea3c6"
+                            stopOpacity={0}
+                          />
+                        </linearGradient>
+                      </defs>
+                      <CartesianGrid stroke="#e8edf2" vertical={false} />
+                      <XAxis
+                        dataKey="label"
+                        tick={axisTick}
+                        axisLine={false}
+                        tickLine={false}
+                        minTickGap={26}
+                      />
+                      <YAxis
+                        tick={axisTick}
+                        axisLine={false}
+                        tickLine={false}
+                        allowDecimals={false}
+                      />
+                      <Tooltip {...chartTooltip} />
+                      <Area
+                        type="monotone"
+                        dataKey="created"
+                        name="Created"
+                        stroke="#7ba899"
+                        strokeWidth={2}
+                        fill="url(#mgrCreatedFill)"
+                        dot={false}
+                        activeDot={{ r: 3.5, strokeWidth: 2, stroke: "#f9fafb" }}
+                      />
+                      <Line
+                        type="monotone"
+                        dataKey="due"
+                        name="Due"
+                        stroke="#6b90b8"
+                        strokeWidth={2}
+                        dot={false}
+                        activeDot={{ r: 3.5, strokeWidth: 2, stroke: "#f9fafb" }}
+                      />
+                    </AreaChart>
+                  </ResponsiveContainer>
+                </div>
+              )}
+            </ChartCard>
+
+            {/* ---------- Your team ---------- */}
+            <Card className="flex min-w-0 flex-col">
+              <CardTitle
+                title="Your team"
+                sub={`${myWorkers.length} worker${myWorkers.length === 1 ? "" : "s"} on your team`}
+                right={
+                  <NavLink
+                    to="/manager/available-workers"
+                    className={`inline-flex items-center gap-1 text-[11px] font-semibold text-accent transition hover:text-accentdeep ${focusRing} rounded`}
+                  >
+                    View all
+                    <ArrowRight className="h-3 w-3" strokeWidth={2} />
+                  </NavLink>
+                }
+              />
+
+              <div className="px-[18px] pt-1">
+                <div className="fp-soft-grid relative h-[112px] overflow-hidden rounded-[10px] border border-linesoft">
+                  <div className="absolute left-1/2 top-1/2 h-[108px] w-[108px] -translate-x-1/2 -translate-y-1/2 rounded-full border-[1.5px] border-dashed border-[#86a6c3] bg-[rgba(109,144,181,0.10)]">
+                    <div className="absolute inset-[22px] rounded-full border border-[rgba(134,166,195,0.28)]" />
+                  </div>
+
+                  {teamPreview.map((worker, index) => {
+                    const pos = PIN_POSITIONS[index % PIN_POSITIONS.length];
+                    return (
+                      <span
+                        key={getId(worker) || index}
+                        aria-hidden="true"
+                        className="absolute h-[16px] w-[16px] -rotate-45 rounded-[50%_50%_50%_0] border-2 border-card shadow-[0_1px_3px_rgba(47,60,74,0.2)]"
+                        style={{
+                          left: pos.left,
+                          top: pos.top,
+                          background: pos.bg,
+                        }}
+                      >
+                        <span className="absolute inset-[3px] rounded-full bg-card" />
+                      </span>
+                    );
+                  })}
+
+                  <span className="absolute bottom-2 left-2.5 rounded-full border border-line bg-card/90 px-2 py-0.5 text-[9.5px] font-medium text-ink3">
+                    {myWorkers.length} on team
+                  </span>
+                </div>
+              </div>
+
+              {teamPreview.length === 0 ? (
+                <div className="flex flex-1 flex-col items-start px-[18px] pb-5 pt-4">
+                  <p className="text-[11.5px] leading-relaxed text-ink3">
+                    No workers on your team yet. Invite or add workers to start
+                    assigning field tasks.
+                  </p>
+                  <NavLink
+                    to="/manager/available-workers"
+                    className={`mt-3 ${btnGhost} h-8 px-3 text-[11px]`}
+                  >
+                    Find workers
+                  </NavLink>
+                </div>
+              ) : (
+                <ul className="flex flex-col px-[18px] pb-3 pt-1">
+                  {teamPreview.map((worker, index) => {
+                    const id = getId(worker) || index;
+                    const role = String(worker.role || "worker").toLowerCase();
+                    return (
+                      <li
+                        key={id}
+                        className="flex items-center gap-2.5 border-t border-linesoft py-2 first:border-t-0"
+                      >
+                        <InitialsAvatar
+                          name={worker.name}
+                          src={worker.avatar || worker.profilePic}
+                          fallback="W"
+                          className="h-[26px] w-[26px] text-[9.5px]"
+                        />
+                        <div className="min-w-0 flex-1">
+                          <p className="truncate text-[11.5px] font-semibold leading-[1.25] text-ink">
+                            {worker.name || "Unnamed worker"}
+                          </p>
+                          <p className="truncate text-[10px] text-ink3">
+                            {worker.email || "Field worker"}
+                          </p>
+                        </div>
+                        <Pill tone={role === "manager" ? "blue" : "sage"}>
+                          {role.charAt(0).toUpperCase() + role.slice(1)}
+                        </Pill>
+                      </li>
+                    );
+                  })}
+                </ul>
+              )}
+            </Card>
           </section>
 
-          <section aria-label="Tasks">
-            <div className="mb-4 flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
-              <div>
-                <h2 className="text-base font-semibold text-white">All tasks</h2>
-                <p className="mt-0.5 text-xs text-slate-500">
+          {/* ================= ALL TASKS TABLE ================= */}
+          <Card className="overflow-hidden">
+            <div className="flex flex-col gap-3 px-[18px] pb-3 pt-4 xl:flex-row xl:items-start xl:justify-between">
+              <div className="min-w-0">
+                <h2 className="font-display text-[13.5px] font-semibold leading-snug text-ink">
+                  All tasks
+                </h2>
+                <p className="mt-0.5 text-[11px] text-ink3">
                   Showing {visibleTasks.length} of {counts.all} task
                   {counts.all !== 1 ? "s" : ""}
                 </p>
               </div>
 
-              <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
-                <div className="relative sm:w-64">
-                  <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500" />
+              <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center">
+                <div className="relative w-full sm:w-[210px]">
+                  <Search
+                    className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-ink3"
+                    strokeWidth={1.7}
+                  />
                   <input
                     type="search"
                     value={taskSearch}
                     onChange={(e) => setTaskSearch(e.target.value)}
                     placeholder="Search by title or site"
                     aria-label="Search tasks"
-                    className={`${inputClass} pl-9`}
+                    className={`${inputClass} pl-8`}
                   />
                 </div>
 
                 <div
                   role="tablist"
                   aria-label="Filter by status"
-                  className="flex overflow-x-auto rounded-lg border border-slate-800 bg-[#0f1624] p-1"
+                  className="flex max-w-full gap-0.5 self-start overflow-x-auto rounded-lg bg-[#eef1f5] p-0.5"
                 >
-                  {FILTERS.map((f) => {
+                  {filtersWithCounts.map((f) => {
                     const active = statusFilter === f.key;
                     return (
                       <button
@@ -474,19 +770,15 @@ function Home() {
                         role="tab"
                         aria-selected={active}
                         onClick={() => setStatusFilter(f.key)}
-                        className={`flex shrink-0 items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-medium transition ${active
-                            ? "bg-slate-800 text-white"
-                            : "text-slate-400 hover:text-slate-200"
-                          }`}
+                        className={`shrink-0 rounded-md px-2.5 py-1.5 text-[10.5px] transition ${focusRing} ${
+                          active
+                            ? "bg-card font-semibold text-ink2 shadow-[0_1px_2px_rgba(47,60,74,0.07)]"
+                            : "font-medium text-ink3 hover:text-ink2"
+                        }`}
                       >
                         {f.label}
-                        <span
-                          className={`rounded px-1.5 text-[10px] ${active
-                              ? "bg-slate-700 text-slate-200"
-                              : "text-slate-500"
-                            }`}
-                        >
-                          {f.key === "all" ? counts.all : counts[f.key] || 0}
+                        <span className="ml-1 tabular-nums opacity-70">
+                          {f.count}
                         </span>
                       </button>
                     );
@@ -496,37 +788,163 @@ function Home() {
             </div>
 
             {allTasks.length === 0 ? (
-              <EmptyState
-                icon={ListTodo}
-                title="No tasks yet"
-                text="Create your first field task to assign workers to a site and start tracking their check-ins."
-                actionLabel="Create first task"
-                onAction={() => setIsCreateTaskModalOpen(true)}
-              />
+              <div className="p-4 pt-1">
+                <EmptyPanel
+                  icon={ListTodo}
+                  title="No tasks yet"
+                  text="Create your first field task to assign workers to a site and start tracking their check-ins."
+                  actionLabel="Create first task"
+                  onAction={() => setIsCreateTaskModalOpen(true)}
+                />
+              </div>
             ) : visibleTasks.length === 0 ? (
-              <EmptyState
-                icon={Search}
-                title="No matching tasks"
-                text="Try a different search term or choose another status filter."
-                actionLabel="Clear filters"
-                onAction={() => {
-                  setTaskSearch("");
-                  setStatusFilter("all");
-                }}
-              />
+              <div className="p-4 pt-1">
+                <EmptyPanel
+                  icon={Search}
+                  title="No matching tasks"
+                  text="Try a different search term or choose another status filter."
+                  actionLabel="Clear filters"
+                  onAction={() => {
+                    setTaskSearch("");
+                    setStatusFilter("all");
+                  }}
+                />
+              </div>
             ) : (
-              <div className="grid grid-cols-1 items-start gap-4 md:grid-cols-2 xl:grid-cols-3">
-                {visibleTasks.map((taskItem) => (
-                  <ManagerTaskCard
-                    key={taskItem._id || taskItem.id}
-                    task={taskItem}
-                    onViewDetails={setSelectedTask}
-                    onSeeLive={setLiveTask}
-                  />
-                ))}
+              <div className="overflow-x-auto">
+                <table className="fp-table min-w-[780px]">
+                  <thead>
+                    <tr>
+                      <th className="fp-th">Task</th>
+                      <th className="fp-th">Workers</th>
+                      <th className="fp-th">Site</th>
+                      <th className="fp-th">Due</th>
+                      <th className="fp-th">Status</th>
+                      <th className="fp-th">Action</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {visibleTasks.map((task) => {
+                      const workers = getWorkers(task);
+                      const key = normalizeStatus(task.status);
+                      const meta = STATUS[key] || STATUS.pending;
+                      const canLive =
+                        key === "in-progress" &&
+                        hasCoordinates(task.siteLocation);
+
+                      return (
+                        <tr
+                          key={task._id || task.id}
+                          className="transition-colors hover:bg-card2/60"
+                        >
+                          <td className="fp-td">
+                            <div className="flex items-center gap-2.5">
+                              <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-[7px] bg-[#e8edf2]">
+                                <FileText
+                                  className="h-[13px] w-[13px] text-[#7f8fa0]"
+                                  strokeWidth={1.6}
+                                />
+                              </span>
+                              <div className="min-w-0">
+                                <p
+                                  title={task.title}
+                                  className="max-w-[220px] truncate text-[11.5px] font-semibold leading-[1.25] text-ink"
+                                >
+                                  {task.title || "Untitled task"}
+                                </p>
+                                <p className="max-w-[220px] truncate text-[10px] text-ink3">
+                                  {task.description || `#${String(task._id || "").slice(-6)}`}
+                                </p>
+                              </div>
+                            </div>
+                          </td>
+
+                          <td className="fp-td">
+                            {workers.length === 0 ? (
+                              <span className="text-[11px] text-ink3">
+                                Unassigned
+                              </span>
+                            ) : (
+                              <div className="flex items-center gap-2">
+                                <div className="flex -space-x-1.5">
+                                  {workers.slice(0, 2).map((w, i) => (
+                                    <InitialsAvatar
+                                      key={getId(w) || i}
+                                      name={w.name}
+                                      src={w.avatar || w.profilePic}
+                                      fallback="W"
+                                      title={w.name}
+                                      className="h-[22px] w-[22px] text-[8.5px] ring-2 ring-card"
+                                    />
+                                  ))}
+                                </div>
+                                <span
+                                  title={workers.map((w) => w.name).join(", ")}
+                                  className="max-w-[140px] truncate text-[11px] text-ink2"
+                                >
+                                  {workers
+                                    .slice(0, 2)
+                                    .map((w) => String(w.name || "Worker").split(" ")[0])
+                                    .join(", ")}
+                                  {workers.length > 2
+                                    ? ` +${workers.length - 2}`
+                                    : ""}
+                                </span>
+                              </div>
+                            )}
+                          </td>
+
+                          <td className="fp-td">
+                            <span
+                              title={task.siteLocation?.name || ""}
+                              className="block max-w-[150px] truncate"
+                            >
+                              {task.siteLocation?.name || "—"}
+                            </span>
+                          </td>
+
+                          <td className="fp-td">
+                            <span className="whitespace-nowrap tabular-nums">
+                              {formatDueShort(task.dueDate)}
+                            </span>
+                          </td>
+
+                          <td className="fp-td">
+                            <Pill tone={meta.tone} dot>
+                              {meta.label}
+                            </Pill>
+                          </td>
+
+                          <td className="fp-td">
+                            <div className="inline-flex items-center justify-end gap-1.5">
+                              <button
+                                type="button"
+                                onClick={() => setSelectedTask(task)}
+                                className={`inline-flex h-[26px] items-center gap-1 rounded-[7px] border border-line bg-transparent px-2.5 text-[10.5px] font-semibold text-ink2 transition hover:bg-card2 hover:text-ink ${focusRing}`}
+                              >
+                                <Eye className="h-[11px] w-[11px]" strokeWidth={2} />
+                                View
+                              </button>
+                              {canLive && (
+                                <button
+                                  type="button"
+                                  onClick={() => setLiveTask(task)}
+                                  className={`inline-flex h-[26px] items-center gap-1 rounded-[7px] border border-[#48729c] bg-[#547fa9] px-2.5 text-[10.5px] font-semibold text-[#f4f8fb] transition hover:bg-accentdeep ${focusRing}`}
+                                >
+                                  <Radio className="h-[11px] w-[11px]" strokeWidth={2.2} />
+                                  Live
+                                </button>
+                              )}
+                            </div>
+                          </td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
               </div>
             )}
-          </section>
+          </Card>
         </div>
       </div>
 
@@ -571,7 +989,7 @@ function Home() {
 
             <div>
               <label htmlFor="task-desc" className={labelClass}>
-                Description <span className="text-slate-500">(optional)</span>
+                Description <span className="text-ink3">(optional)</span>
               </label>
               <textarea
                 id="task-desc"
@@ -581,7 +999,7 @@ function Home() {
                   setFormData((p) => ({ ...p, description: e.target.value }))
                 }
                 placeholder="Add instructions, safety notes or what proof is needed."
-                className={`${inputClass} h-auto resize-none py-2.5`}
+                className={`${inputClass} h-auto resize-none py-2.5 leading-relaxed`}
               />
             </div>
           </Panel>
@@ -609,17 +1027,17 @@ function Home() {
               />
             </div>
 
-            <div className="mb-1.5 flex items-center justify-between">
+            <div className="mb-1.5 flex items-center justify-between gap-2">
               <span className={`${labelClass} mb-0`}>Field workers</span>
               <div className="flex items-center gap-3">
-                <span className="rounded-full bg-sky-500/10 px-2 py-0.5 text-[11px] font-medium text-sky-400">
+                <span className="rounded-full bg-accentsoft px-2 py-0.5 text-[10.5px] font-semibold text-[#426d97]">
                   {formData.assignedWorker.length} selected
                 </span>
                 {formData.assignedWorker.length > 0 && (
                   <button
                     type="button"
                     onClick={clearSelection}
-                    className="text-[11px] text-slate-400 transition hover:text-white"
+                    className="text-[11px] text-ink3 transition hover:text-ink"
                   >
                     Clear
                   </button>
@@ -628,33 +1046,36 @@ function Home() {
             </div>
 
             <div className="relative mb-2">
-              <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500" />
+              <Search
+                className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-ink3"
+                strokeWidth={1.7}
+              />
               <input
                 type="text"
                 value={workerSearch}
                 onChange={(e) => setWorkerSearch(e.target.value)}
                 placeholder="Search by name or role"
                 aria-label="Search workers"
-                className={`${inputClass} pl-9`}
+                className={`${inputClass} pl-8`}
               />
             </div>
 
-            <div className="overflow-hidden rounded-lg border border-slate-800">
-              <div className="max-h-64 overflow-y-auto">
-                <table className="w-full text-sm">
-                  <thead className="sticky top-0 z-10 bg-[#111827]">
-                    <tr className="text-left text-[11px] text-slate-400">
+            <div className="overflow-hidden rounded-[10px] border border-line bg-card">
+              <div className="max-h-64 overflow-y-auto [scrollbar-color:#c5ced8_transparent] [scrollbar-width:thin]">
+                <table className="w-full text-xs">
+                  <thead className="sticky top-0 z-10 bg-card2">
+                    <tr className="text-left text-[10px] uppercase tracking-[0.06em] text-ink3">
                       <th className="w-10 px-3 py-2">
                         <input
                           type="checkbox"
                           aria-label="Select all workers"
                           checked={allSelected}
                           onChange={toggleSelectAll}
-                          className="h-4 w-4 cursor-pointer accent-sky-600"
+                          className="h-3.5 w-3.5 cursor-pointer accent-[#4d7aa8]"
                         />
                       </th>
-                      <th className="px-3 py-2 font-medium">Worker</th>
-                      <th className="px-3 py-2 font-medium">Role</th>
+                      <th className="px-3 py-2 font-semibold">Worker</th>
+                      <th className="px-3 py-2 font-semibold">Role</th>
                     </tr>
                   </thead>
 
@@ -663,18 +1084,18 @@ function Home() {
                       <tr>
                         <td
                           colSpan={3}
-                          className="px-3 py-8 text-center text-xs text-slate-500"
+                          className="px-3 py-8 text-center text-[11.5px] text-ink3"
                         >
                           No workers match your search.
                         </td>
                       </tr>
                     )}
 
-                    {filteredUsers.map((user) => (
+                    {filteredUsers.map((worker) => (
                       <WorkerRow
-                        key={getId(user)}
-                        user={user}
-                        checked={selectedSet.has(getId(user))}
+                        key={getId(worker)}
+                        user={worker}
+                        checked={selectedSet.has(getId(worker))}
                         onToggle={toggleWorker}
                       />
                     ))}
@@ -750,7 +1171,6 @@ function Home() {
             )}
           </Panel>
 
-          {/* ---- Add images (UI only) ---- */}
           {/* ---- Add images ---- */}
           <input
             ref={imageInputRef}
@@ -764,32 +1184,32 @@ function Home() {
           <button
             type="button"
             onClick={openImagePicker}
-            className="flex h-10 w-full items-center justify-center gap-2 rounded-lg border border-dashed border-slate-700 bg-[#0b1220] text-sm font-medium text-slate-300 transition hover:border-sky-500/40 hover:bg-sky-500/5 hover:text-sky-300"
+            className={`flex h-10 w-full items-center justify-center gap-2 rounded-[10px] border border-dashed border-[#cfd8e2] bg-card2/60 text-xs font-medium text-ink2 transition hover:border-[#b9c9da] hover:bg-accentsoft/40 hover:text-accent ${focusRing}`}
           >
-            <Plus className="h-4 w-4" />
+            <Plus className="h-4 w-4" strokeWidth={1.8} />
             Add images
             {taskImages.length > 0 && (
-              <span className="rounded-full bg-sky-500/15 px-2 py-0.5 text-[11px] text-sky-400">
+              <span className="rounded-full bg-accentsoft px-2 py-0.5 text-[10.5px] font-semibold text-[#426d97]">
                 {taskImages.length}
               </span>
             )}
           </button>
 
           {taskImages.length > 0 && (
-            <ul className="space-y-1.5 rounded-lg border border-slate-800 bg-[#0b1220] p-2">
+            <ul className="space-y-1 rounded-[10px] border border-line bg-card2/60 p-2">
               {taskImages.map((file, index) => (
                 <li
                   key={`${file.name}-${index}`}
-                  className="flex items-center justify-between gap-2 rounded-md px-2 py-1.5 text-xs text-slate-300"
+                  className="flex items-center justify-between gap-2 rounded-md px-2 py-1.5 text-[11.5px] text-ink2"
                 >
                   <span className="truncate">{file.name}</span>
                   <button
                     type="button"
                     onClick={() => removeTaskImage(index)}
-                    className="shrink-0 text-slate-500 transition hover:text-rose-400"
+                    className="shrink-0 rounded-md p-1 text-ink3 transition hover:bg-rosebg hover:text-[#a05d5a]"
                     aria-label="Remove image"
                   >
-                    <X className="h-3.5 w-3.5" />
+                    <X className="h-3.5 w-3.5" strokeWidth={1.8} />
                   </button>
                 </li>
               ))}
@@ -799,28 +1219,27 @@ function Home() {
           {formError && (
             <div
               role="alert"
-              className="flex items-start gap-2 rounded-lg border border-red-500/20 bg-red-500/10 px-3 py-2.5 text-xs text-red-300"
+              className="flex items-start gap-2 rounded-[10px] border border-[#e6cfce] bg-rosebg px-3 py-2.5 text-[11.5px] text-[#9a5552]"
             >
-              <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
+              <AlertCircle className="mt-0.5 h-3.5 w-3.5 shrink-0" strokeWidth={1.8} />
               <span>{formError}</span>
             </div>
           )}
 
-          <div className="flex gap-2 border-t border-slate-800 pt-4">
+          <div className="flex gap-2 border-t border-linesoft pt-4">
             <button
               type="button"
               onClick={closeCreateModal}
               disabled={isSubmitting}
-              className="flex h-10 flex-1 items-center justify-center gap-2 rounded-lg border border-slate-700 bg-slate-800 text-sm font-medium text-slate-300 transition hover:bg-slate-700 disabled:opacity-50"
+              className={`${btnGhost} h-10 flex-1`}
             >
-              <X className="h-4 w-4" />
               Cancel
             </button>
 
             <button
               type="submit"
               disabled={isSubmitting}
-              className="flex h-10 flex-1 items-center justify-center gap-2 rounded-lg bg-sky-600 text-sm font-medium text-white transition hover:bg-sky-500 disabled:cursor-not-allowed disabled:opacity-60"
+              className={`${btnPrimary} h-10 flex-1`}
             >
               {isSubmitting ? (
                 <>
@@ -829,7 +1248,7 @@ function Home() {
                 </>
               ) : (
                 <>
-                  <Plus className="h-4 w-4" />
+                  <Plus className="h-4 w-4" strokeWidth={2.2} />
                   Create task
                 </>
               )}
@@ -849,17 +1268,15 @@ function Home() {
           <div className="space-y-4">
             <div>
               <div className="flex items-start justify-between gap-3">
-                <h3 className="text-lg font-semibold text-white">
+                <h3 className="font-display text-[15px] font-semibold leading-snug text-ink">
                   {selectedTask.title}
                 </h3>
-                <span
-                  className={`shrink-0 rounded-full border px-2.5 py-1 text-[11px] font-medium ${selectedStatus.badge}`}
-                >
+                <Pill tone={selectedStatus.tone} dot className="mt-0.5 shrink-0">
                   {selectedStatus.label}
-                </span>
+                </Pill>
               </div>
 
-              <p className="mt-2 text-sm leading-relaxed text-slate-400">
+              <p className="mt-2 text-xs leading-relaxed text-ink2">
                 {selectedTask.description ||
                   "No description provided for this task."}
               </p>
@@ -878,8 +1295,8 @@ function Home() {
               if (imgs.length === 0) return null;
 
               return (
-                <div className="rounded-lg border border-slate-800 bg-[#0b1220] p-3">
-                  <p className="mb-2 text-xs text-slate-500">
+                <SoftBox className="p-3">
+                  <p className="mb-2 text-[10.5px] font-medium text-ink3">
                     Task images ({imgs.length})
                   </p>
                   <div className="grid grid-cols-3 gap-2 sm:grid-cols-4">
@@ -897,7 +1314,7 @@ function Home() {
                           href={src}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="group relative aspect-square overflow-hidden rounded-lg border border-slate-800 bg-[#111827]"
+                          className="group relative aspect-square overflow-hidden rounded-lg border border-line bg-card"
                         >
                           <img
                             src={src}
@@ -909,25 +1326,30 @@ function Home() {
                       );
                     })}
                   </div>
-                </div>
+                </SoftBox>
               );
             })()}
 
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
               <InfoBox title="Assigned workers">
                 {getWorkers(selectedTask).length === 0 ? (
-                  <p className="text-sm font-medium text-slate-200">
+                  <p className="text-[11.5px] font-medium text-ink">
                     Unassigned
                   </p>
                 ) : (
-                  <div className="mt-1 max-h-32 space-y-2 overflow-y-auto">
+                  <div className="mt-1 max-h-32 space-y-1.5 overflow-y-auto [scrollbar-color:#c5ced8_transparent] [scrollbar-width:thin]">
                     {getWorkers(selectedTask).map((w, i) => (
                       <div
                         key={getId(w) || i}
                         className="flex items-center gap-2"
                       >
-                        <Avatar user={w} size="w-6 h-6" />
-                        <span className="truncate text-sm text-slate-200">
+                        <InitialsAvatar
+                          name={w.name}
+                          src={w.avatar || w.profilePic}
+                          fallback="W"
+                          className="h-6 w-6 text-[9px]"
+                        />
+                        <span className="truncate text-[11.5px] text-ink">
                           {w.name}
                         </span>
                       </div>
@@ -938,19 +1360,22 @@ function Home() {
 
               <InfoBox title="Due date">
                 <div className="flex items-center gap-2">
-                  <CalendarClock className="h-4 w-4 text-slate-500" />
-                  <p className="text-sm font-medium text-slate-200">
+                  <CalendarClock
+                    className="h-3.5 w-3.5 shrink-0 text-ink3"
+                    strokeWidth={1.7}
+                  />
+                  <p className="text-[11.5px] font-medium text-ink">
                     {formatDateTime(selectedTask.dueDate)}
                   </p>
                 </div>
               </InfoBox>
             </div>
 
-            <div className="rounded-lg border border-slate-800 bg-[#0b1220] p-4">
-              <div className="mb-3 flex items-center justify-between gap-2">
+            <SoftBox className="p-4">
+              <div className="mb-2.5 flex items-center justify-between gap-2">
                 <div className="flex items-center gap-2">
-                  <MapPin className="h-4 w-4 text-sky-400" />
-                  <span className="text-sm font-medium text-slate-200">
+                  <MapPin className="h-3.5 w-3.5 text-accent" strokeWidth={1.8} />
+                  <span className="text-[11.5px] font-semibold text-ink">
                     Site location
                   </span>
                 </div>
@@ -960,45 +1385,49 @@ function Home() {
                     href={`https://www.google.com/maps?q=${selectedLoc.latitude},${selectedLoc.longitude}`}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1 text-xs font-medium text-sky-400 transition hover:text-sky-300"
+                    className="inline-flex items-center gap-1 text-[11px] font-semibold text-accent transition hover:text-accentdeep"
                   >
                     Open in Maps
-                    <ExternalLink className="h-3 w-3" />
+                    <ExternalLink className="h-3 w-3" strokeWidth={1.8} />
                   </a>
                 )}
               </div>
 
-              <p className="text-sm text-slate-300">
+              <p className="text-xs text-ink2">
                 {hasCoords
                   ? selectedLoc?.name || "Site location"
                   : "No site location was set for this task."}
               </p>
 
               {hasCoords && (
-                <dl className="mt-3 grid grid-cols-3 gap-3 border-t border-slate-800 pt-3">
+                <dl className="mt-3 grid grid-cols-3 gap-3 border-t border-linesoft pt-3">
                   <div>
-                    <dt className="text-[11px] text-slate-500">Latitude</dt>
-                    <dd className="mt-0.5 text-xs text-slate-300">
+                    <dt className="text-[10px] uppercase tracking-[0.06em] text-ink3">
+                      Latitude
+                    </dt>
+                    <dd className="mt-0.5 font-mono text-[11px] text-ink2">
                       {selectedLoc?.latitude || "N/A"}
                     </dd>
                   </div>
                   <div>
-                    <dt className="text-[11px] text-slate-500">Longitude</dt>
-                    <dd className="mt-0.5 text-xs text-slate-300">
+                    <dt className="text-[10px] uppercase tracking-[0.06em] text-ink3">
+                      Longitude
+                    </dt>
+                    <dd className="mt-0.5 font-mono text-[11px] text-ink2">
                       {selectedLoc?.longitude || "N/A"}
                     </dd>
                   </div>
                   <div>
-                    <dt className="text-[11px] text-slate-500">
+                    <dt className="text-[10px] uppercase tracking-[0.06em] text-ink3">
                       Check-in radius
                     </dt>
-                    <dd className="mt-0.5 text-xs text-slate-300">
+                    <dd className="mt-0.5 text-[11px] text-ink2">
                       {selectedLoc?.radiusInMeters || 100} m
                     </dd>
                   </div>
                 </dl>
               )}
-            </div>
+            </SoftBox>
 
             {["in-progress", "in_progress"].includes(
               normalizeStatus(selectedTask.status)
@@ -1011,20 +1440,20 @@ function Home() {
                     setSelectedTask(null);
                     setLiveTask(taskForLive);
                   }}
-                  className="flex h-10 w-full items-center justify-center gap-2 rounded-lg border border-emerald-500/25 bg-emerald-500/10 text-sm font-medium text-emerald-300 transition hover:bg-emerald-500/20"
+                  className={`flex h-10 w-full items-center justify-center gap-2 rounded-[9px] border border-[#c7ddd5] bg-sagebg text-xs font-semibold text-[#4b7f70] transition hover:bg-[#dcebe5] ${focusRing}`}
                 >
                   <span className="relative flex h-2 w-2">
-                    <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75" />
-                    <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-500" />
+                    <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-sage opacity-60" />
+                    <span className="relative inline-flex h-2 w-2 rounded-full bg-sage" />
                   </span>
-                  See live
+                  See live location
                 </button>
               )}
 
             <button
               type="button"
               onClick={() => setSelectedTask(null)}
-              className="h-10 w-full rounded-lg border border-slate-700 bg-slate-800 text-sm font-medium text-slate-300 transition hover:bg-slate-700"
+              className={`${btnGhost} h-10 w-full`}
             >
               Close
             </button>
@@ -1039,39 +1468,6 @@ function Home() {
 /* Small reusable components                                            */
 /* ------------------------------------------------------------------ */
 
-function Avatar({ user, size = "w-8 h-8" }) {
-  const [failed, setFailed] = useState(false);
-  const pic = user?.profilePic || user?.avatar || user?.image || user?.photo;
-
-  if (pic && !failed) {
-    return (
-      <img
-        src={pic}
-        alt={user?.name || "User"}
-        loading="lazy"
-        decoding="async"
-        onError={() => setFailed(true)}
-        className={`${size} shrink-0 rounded-full border border-slate-700 object-cover`}
-      />
-    );
-  }
-
-  const initials = (user?.name || "?")
-    .split(" ")
-    .map((word) => word[0])
-    .slice(0, 2)
-    .join("")
-    .toUpperCase();
-
-  return (
-    <div
-      className={`${size} flex shrink-0 items-center justify-center rounded-full bg-sky-500/15 text-[11px] font-semibold text-sky-300`}
-    >
-      {initials}
-    </div>
-  );
-}
-
 const WorkerRow = memo(function WorkerRow({ user, checked, onToggle }) {
   const id = getId(user);
   const disabled = isManager(user);
@@ -1079,12 +1475,13 @@ const WorkerRow = memo(function WorkerRow({ user, checked, onToggle }) {
   return (
     <tr
       onClick={() => !disabled && onToggle(id)}
-      className={`border-t border-slate-800 transition-colors ${disabled
+      className={`border-t border-linesoft transition-colors ${
+        disabled
           ? "cursor-not-allowed opacity-50"
           : checked
-            ? "cursor-pointer bg-sky-500/10"
-            : "cursor-pointer hover:bg-slate-800/50"
-        }`}
+            ? "cursor-pointer bg-accentsoft/50"
+            : "cursor-pointer hover:bg-card2"
+      }`}
     >
       <td className="w-10 px-3 py-2">
         <input
@@ -1094,26 +1491,33 @@ const WorkerRow = memo(function WorkerRow({ user, checked, onToggle }) {
           disabled={disabled}
           onChange={() => onToggle(id)}
           onClick={(e) => e.stopPropagation()}
-          className="h-4 w-4 cursor-pointer accent-sky-600 disabled:cursor-not-allowed"
+          className="h-3.5 w-3.5 cursor-pointer accent-[#4d7aa8] disabled:cursor-not-allowed"
         />
       </td>
 
       <td className="px-3 py-2">
-        <div className="flex items-center gap-3">
-          <Avatar user={user} />
+        <div className="flex items-center gap-2.5">
+          <InitialsAvatar
+            name={user.name}
+            src={user.avatar || user.profilePic}
+            fallback="W"
+            className="h-7 w-7 text-[9.5px]"
+          />
           <div className="min-w-0">
-            <p className="truncate text-slate-200">{user.name}</p>
+            <p className="truncate text-[11.5px] font-medium text-ink">
+              {user.name}
+            </p>
             {user.email && (
-              <p className="truncate text-[11px] text-slate-500">{user.email}</p>
+              <p className="truncate text-[10px] text-ink3">{user.email}</p>
             )}
           </div>
         </div>
       </td>
 
-      <td className="px-3 py-2 capitalize text-slate-400">
+      <td className="px-3 py-2 capitalize text-[11px] text-ink3">
         {user.role || "Worker"}
         {disabled && (
-          <span className="block text-[10px] normal-case text-slate-500">
+          <span className="block text-[10px] normal-case text-ink3">
             Managers can&apos;t be assigned
           </span>
         )}
@@ -1122,61 +1526,8 @@ const WorkerRow = memo(function WorkerRow({ user, checked, onToggle }) {
   );
 });
 
-const TONES = {
-  slate: { value: "text-white", icon: "text-slate-300", bg: "bg-slate-800" },
-  amber: {
-    value: "text-amber-400",
-    icon: "text-amber-400",
-    bg: "bg-amber-500/10",
-  },
-  sky: { value: "text-sky-400", icon: "text-sky-400", bg: "bg-sky-500/10" },
-  emerald: {
-    value: "text-emerald-400",
-    icon: "text-emerald-400",
-    bg: "bg-emerald-500/10",
-  },
-  rose: {
-    value: "text-rose-400",
-    icon: "text-rose-400",
-    bg: "bg-rose-500/10",
-  },
-};
-
-function StatCard({ label, value, hint, icon: Icon, tone = "slate" }) {
-  const t = TONES[tone] || TONES.slate;
-
-  return (
-    <div className="flex min-w-0 flex-col rounded-xl border border-slate-800 bg-[#111827] p-3 sm:p-4 lg:p-5">
-      <div className="flex items-start justify-between gap-2">
-        <p className="min-w-0 truncate text-[11px] font-medium text-slate-400 sm:text-xs lg:text-sm">
-          {label}
-        </p>
-        <div
-          className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-lg sm:h-8 sm:w-8 lg:h-9 lg:w-9 ${t.bg}`}
-        >
-          <Icon className={`h-3.5 w-3.5 sm:h-4 sm:w-4 ${t.icon}`} />
-        </div>
-      </div>
-
-      <p
-        className={`mt-2 text-xl font-semibold tabular-nums tracking-tight sm:mt-3 sm:text-2xl lg:text-3xl ${t.value}`}
-      >
-        {value ?? 0}
-      </p>
-
-      <p className="mt-1 line-clamp-2 text-[10px] leading-snug text-slate-500 sm:text-xs">
-        {hint}
-      </p>
-    </div>
-  );
-}
-
 function Panel({ children }) {
-  return (
-    <div className="rounded-xl border border-slate-800 bg-[#0e1522] p-4">
-      {children}
-    </div>
-  );
+  return <SoftBox className="p-4">{children}</SoftBox>;
 }
 
 function SectionTitle({
@@ -1188,12 +1539,14 @@ function SectionTitle({
 }) {
   return (
     <div className={`flex items-center gap-3 ${className}`}>
-      <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-sky-500/10">
-        <Icon className="h-4 w-4 text-sky-400" />
+      <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-[9px] bg-accentsoft">
+        <Icon className="h-4 w-4 text-[#4a78a6]" strokeWidth={1.7} />
       </div>
       <div className="min-w-0 flex-1">
-        <h3 className="text-sm font-semibold text-slate-100">{title}</h3>
-        <p className="text-xs text-slate-500">{subtitle}</p>
+        <h3 className="font-display text-[12.5px] font-semibold text-ink">
+          {title}
+        </h3>
+        <p className="text-[10.5px] text-ink3">{subtitle}</p>
       </div>
       {action}
     </div>
@@ -1208,12 +1561,14 @@ function Toggle({ checked, onChange, label }) {
       aria-checked={checked}
       aria-label={label}
       onClick={() => onChange(!checked)}
-      className={`relative inline-flex h-6 w-11 shrink-0 items-center rounded-full transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-400 ${checked ? "bg-sky-600" : "bg-slate-700"
-        }`}
+      className={`relative inline-flex h-6 w-11 shrink-0 items-center rounded-full transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-accent/40 ${
+        checked ? "bg-accent" : "bg-[#d5dde6]"
+      }`}
     >
       <span
-        className={`inline-block h-5 w-5 rounded-full bg-white shadow transition-transform ${checked ? "translate-x-[22px]" : "translate-x-0.5"
-          }`}
+        className={`inline-block h-5 w-5 rounded-full bg-card shadow-[0_1px_2px_rgba(47,60,74,0.2)] transition-transform ${
+          checked ? "translate-x-[22px]" : "translate-x-0.5"
+        }`}
       />
     </button>
   );
@@ -1221,34 +1576,12 @@ function Toggle({ checked, onChange, label }) {
 
 function InfoBox({ title, children }) {
   return (
-    <div className="rounded-lg border border-slate-800 bg-[#0b1220] p-3">
-      <p className="mb-1.5 text-xs text-slate-500">{title}</p>
-      {children}
-    </div>
-  );
-}
-
-function EmptyState({ icon: Icon, title, text, actionLabel, onAction }) {
-  return (
-    <div className="flex min-h-[300px] flex-col items-center justify-center rounded-xl border border-dashed border-slate-700 bg-[#111827]/60 px-6 text-center">
-      <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-xl border border-slate-700 bg-slate-800">
-        <Icon className="h-5 w-5 text-slate-400" />
-      </div>
-      <h3 className="text-sm font-semibold text-slate-100">{title}</h3>
-      <p className="mt-1.5 max-w-sm text-xs leading-relaxed text-slate-500">
-        {text}
+    <SoftBox className="p-3">
+      <p className="mb-1.5 text-[10px] font-medium uppercase tracking-[0.06em] text-ink3">
+        {title}
       </p>
-      <button
-        type="button"
-        onClick={onAction}
-        className="mt-5 inline-flex h-9 items-center gap-2 rounded-lg bg-sky-600 px-4 text-xs font-medium text-white transition hover:bg-sky-500"
-      >
-        {actionLabel.toLowerCase().includes("create") && (
-          <Plus className="h-3.5 w-3.5" />
-        )}
-        {actionLabel}
-      </button>
-    </div>
+      {children}
+    </SoftBox>
   );
 }
 

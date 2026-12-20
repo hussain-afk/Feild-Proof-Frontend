@@ -1,5 +1,5 @@
-import { useEffect, useRef, useState } from "react";
-import proovixlogo from "../assets/proovix-logo.png";
+﻿import { useEffect, useRef, useState } from "react";
+import proovixlogo from "../assets/proovix-logo-light.png";
 import { Link } from "react-router-dom";
 import gsap from "gsap";
 import usePageMeta from "../hooks/usePageMeta.jsx";
@@ -37,10 +37,10 @@ import {
  * Setup:   npm i gsap
  * Route:   <Route path="/" element={<LandingPage />} />
  *
- * Palette: ink #0a1220, ink-2 #0f1a2e, line #1d2b45,
- *          mist #e8eef7, steel #93a4bd,
- *          signal #38bdf8, hi-vis #fbbf24
- * Type:    Bricolage Grotesque (headings), Instrument Sans (body)
+ * Palette: page #f6f8fb, surface #ffffff, line #e2e8f0,
+ *          ink #0f172a, muted #64748b,
+ *          accent #2563eb, hi-vis #f59e0b
+ * Type:    Plus Jakarta Sans (headings), Inter (body)
  */
 
 gsap.registerPlugin(ScrollTrigger);
@@ -234,9 +234,9 @@ const ROLES = {
 };
 
 const TONE = {
-  sky: "border-sky-400/25 bg-sky-400/10 text-sky-300",
-  amber: "border-amber-400/25 bg-amber-400/10 text-amber-300",
-  emerald: "border-emerald-400/25 bg-emerald-400/10 text-emerald-300",
+  sky: "border-blue-500/25 bg-blue-600/10 text-blue-700",
+  amber: "border-amber-500/25 bg-amber-500/10 text-amber-600",
+  emerald: "border-emerald-500/25 bg-emerald-500/10 text-emerald-700",
 };
 
 const FAQ = [
@@ -277,10 +277,10 @@ const FEED = [
 ];
 
 const FEED_DOT = {
-  in: "bg-[#38bdf8]",
-  out: "bg-emerald-400",
-  task: "bg-[#fbbf24]",
-  delete: "bg-rose-400",
+  in: "bg-blue-600",
+  out: "bg-emerald-500",
+  task: "bg-amber-500",
+  delete: "bg-rose-500",
 };
 
 const FEED_LABEL = {
@@ -445,9 +445,9 @@ export default function LandingPage() {
   return (
     <div
       ref={rootRef}
-      className="min-h-screen bg-[#0a1220] text-[#e8eef7] antialiased selection:bg-sky-400/30"
+      className="min-h-screen bg-[#f6f8fb] text-slate-900 antialiased selection:bg-blue-600/15"
       style={{
-        fontFamily: "'Instrument Sans', system-ui, -apple-system, 'Segoe UI', sans-serif",
+        fontFamily: "'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif",
       }}
     >
       <style>{CSS}</style>
@@ -456,7 +456,7 @@ export default function LandingPage() {
         Skip to content
       </a>
 
-      <div className="scroll-progress fixed inset-x-0 top-0 z-[60] h-0.5 origin-left scale-x-0 bg-[#38bdf8]" />
+      <div className="scroll-progress fixed inset-x-0 top-0 z-[60] h-0.5 origin-left scale-x-0 bg-blue-600" />
 
       <Header menuOpen={menuOpen} setMenuOpen={setMenuOpen} scrolled={scrolled} activeNav={activeNav} />
 
@@ -489,12 +489,12 @@ export default function LandingPage() {
 function SectionHeading({ eyebrow, title, text, className = "" }) {
   return (
     <div className={className}>
-      <p className="mb-3 inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.18em] text-[#38bdf8]">
-        <span className="h-px w-6 bg-[#38bdf8]" />
+      <p className="mb-3 inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.18em] text-blue-600">
+        <span className="h-px w-6 bg-blue-600" />
         {eyebrow}
       </p>
       <h2 className="font-display text-3xl font-bold leading-tight tracking-tight sm:text-4xl">{title}</h2>
-      {text && <p className="mt-4 max-w-xl text-lg leading-8 text-[#93a4bd]">{text}</p>}
+      {text && <p className="mt-4 max-w-xl text-lg leading-8 text-slate-500">{text}</p>}
     </div>
   );
 }
@@ -502,7 +502,7 @@ function SectionHeading({ eyebrow, title, text, className = "" }) {
 function Logo() {
   return (
     <a href="#top" className="flex items-center gap-2.5" aria-label="Proovix home">
-      <img src={proovixlogo} alt="Proovix Logo" className="h-12 w-auto" decoding="async" />
+      <img src={proovixlogo} alt="Proovix Logo" className="h-11 w-auto shrink-0 sm:h-12" decoding="async" />
     </a>
   );
 }
@@ -543,10 +543,12 @@ function Header({ menuOpen, setMenuOpen, scrolled, activeNav }) {
         scrolled || menuOpen ? "is-scrolled" : ""
       }`}
     >
-      <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-5">
+      <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-5">
         <Logo />
 
-        <nav aria-label="Main" className="hidden items-center gap-1 md:flex">
+        
+
+        <nav aria-label="Main" className="hidden items-center gap-1 xl:flex">
           {NAV.map((item) => {
             const active = activeNav === item.href;
             return (
@@ -555,12 +557,12 @@ function Header({ menuOpen, setMenuOpen, scrolled, activeNav }) {
                 href={item.href}
                 aria-current={active ? "true" : undefined}
                 className={`relative rounded-lg px-3.5 py-2 text-sm font-medium transition-colors duration-200 ${
-                  active ? "text-white" : "text-[#93a4bd] hover:text-white"
+                  active ? "text-slate-900" : "text-slate-500 hover:text-slate-900"
                 }`}
               >
                 {item.label}
                 <span
-                  className={`absolute inset-x-3.5 -bottom-0.5 h-0.5 rounded-full bg-[#38bdf8] transition-opacity duration-300 ${
+                  className={`absolute inset-x-3.5 -bottom-0.5 h-0.5 rounded-full bg-blue-600 transition-opacity duration-300 ${
                     active ? "opacity-100" : "opacity-0"
                   }`}
                 />
@@ -569,27 +571,27 @@ function Header({ menuOpen, setMenuOpen, scrolled, activeNav }) {
           })}
         </nav>
 
-        <div className="hidden items-center gap-2 md:flex">
+        <div className="hidden items-center gap-2 xl:flex">
           <Link
             to="/docs"
-            className="inline-flex items-center gap-1.5 rounded-xl px-3.5 py-2.5 text-sm font-medium text-[#e8eef7] transition-colors hover:bg-white/5"
+            className="inline-flex items-center gap-1.5 rounded-xl px-3.5 py-2.5 text-sm font-medium text-slate-900 transition-colors hover:bg-slate-100"
           >
             <BookOpen className="h-4 w-4" />
             Documentation
           </Link>
-          <DownloadDesktopLink className="inline-flex items-center gap-1.5 rounded-xl border border-[#1d2b45] px-3.5 py-2.5 text-sm font-medium text-[#e8eef7] transition-colors hover:border-[#2a3b5a] hover:bg-white/5">
+          <DownloadDesktopLink className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm font-medium text-slate-900 transition-colors hover:border-slate-300 hover:bg-slate-100">
             <Download className="h-4 w-4" />
             Desktop
           </DownloadDesktopLink>
           <Link
             to={LOGIN_PATH}
-            className="rounded-xl px-4 py-2.5 text-sm font-medium text-[#e8eef7] transition-colors hover:bg-white/5"
+            className="rounded-xl px-4 py-2.5 text-sm font-medium text-slate-900 transition-colors hover:bg-slate-100"
           >
             Log in
           </Link>
           <Link
             to={REGISTER_PATH}
-            className="btn-primary rounded-xl bg-[#38bdf8] px-4 py-2.5 text-sm font-semibold text-[#0a1220] shadow-lg shadow-sky-500/20 hover:bg-[#7dd3fc]"
+            className="btn-primary rounded-xl bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white shadow-lg shadow-blue-600/15 hover:bg-blue-700"
           >
             Get started
           </Link>
@@ -600,24 +602,24 @@ function Header({ menuOpen, setMenuOpen, scrolled, activeNav }) {
           onClick={() => setMenuOpen(!menuOpen)}
           aria-label={menuOpen ? "Close menu" : "Open menu"}
           aria-expanded={menuOpen}
-          className="flex h-10 w-10 items-center justify-center rounded-xl text-[#e8eef7] hover:bg-white/5 md:hidden"
+          className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-slate-900 hover:bg-slate-100 xl:hidden"
         >
           {menuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
         </button>
       </div>
 
       {menuOpen && (
-        <div ref={panelRef} className="border-t border-[#1d2b45] bg-[#0a1220] px-5 pb-5 pt-2 md:hidden">
+        <div ref={panelRef} className="border-t border-slate-200 bg-white px-5 pb-5 pt-2 xl:hidden">
           <nav aria-label="Mobile" className="flex flex-col">
             {NAV.map((item) => (
               <a
                 key={item.href}
                 href={item.href}
                 onClick={close}
-                className="flex items-center justify-between border-b border-[#1d2b45] py-3.5 text-base text-[#e8eef7]"
+                className="flex items-center justify-between border-b border-slate-200 py-3.5 text-base text-slate-900"
               >
                 {item.label}
-                <ArrowRight className="h-4 w-4 text-[#93a4bd]" />
+                <ArrowRight className="h-4 w-4 text-slate-500" />
               </a>
             ))}
           </nav>
@@ -625,22 +627,22 @@ function Header({ menuOpen, setMenuOpen, scrolled, activeNav }) {
             <Link
               to="/docs"
               onClick={close}
-              className="flex items-center justify-center gap-2 rounded-xl border border-[#1d2b45] py-2.5 text-center text-sm font-medium"
+              className="flex items-center justify-center gap-2 rounded-xl border border-slate-200 py-2.5 text-center text-sm font-medium"
             >
               <BookOpen className="h-4 w-4" />
               Documentation
             </Link>
-            <DownloadDesktopLink className="flex items-center justify-center gap-2 rounded-xl border border-[#1d2b45] py-2.5 text-center text-sm font-medium">
+            <DownloadDesktopLink className="flex items-center justify-center gap-2 rounded-xl border border-slate-200 py-2.5 text-center text-sm font-medium">
               <Download className="h-4 w-4" />
               Download for Windows
             </DownloadDesktopLink>
             <div className="grid grid-cols-2 gap-3">
-              <Link to={LOGIN_PATH} className="rounded-xl border border-[#1d2b45] py-2.5 text-center text-sm font-medium">
+              <Link to={LOGIN_PATH} className="rounded-xl border border-slate-200 py-2.5 text-center text-sm font-medium">
                 Log in
               </Link>
               <Link
                 to={REGISTER_PATH}
-                className="rounded-xl bg-[#38bdf8] py-2.5 text-center text-sm font-semibold text-[#0a1220]"
+                className="rounded-xl bg-blue-600 py-2.5 text-center text-sm font-semibold text-white"
               >
                 Get started
               </Link>
@@ -662,18 +664,18 @@ function Hero() {
       {/* Soft glows and a faint grid behind everything (decoration only) */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute -right-40 top-10 h-[480px] w-[480px] rounded-full bg-[#38bdf8]/10 blur-3xl"
+        className="pointer-events-none absolute -right-40 top-10 h-[480px] w-[480px] rounded-full bg-blue-600/10 blur-3xl"
       />
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute -left-48 top-64 h-[360px] w-[360px] rounded-full bg-[#38bdf8]/[0.06] blur-3xl"
+        className="pointer-events-none absolute -left-48 top-64 h-[360px] w-[360px] rounded-full bg-blue-600/[0.06] blur-3xl"
       />
       <div aria-hidden="true" className="hero-grid pointer-events-none absolute inset-0" />
 
       <div className="relative mx-auto grid max-w-6xl items-center gap-14 px-5 pb-20 lg:grid-cols-[1.05fr_0.95fr] lg:pb-24">
         <div>
-          <p className="hero-fade mb-6 inline-flex items-center gap-2.5 rounded-full border border-[#1d2b45] bg-[#0f1a2e]/80 py-1.5 pl-2 pr-4 text-xs font-medium text-[#93a4bd] backdrop-blur-sm">
-            <span className="flex h-6 w-6 items-center justify-center rounded-full bg-[#38bdf8]/15 text-[#38bdf8]">
+          <p className="hero-fade mb-6 inline-flex items-center gap-2.5 rounded-full border border-slate-200 bg-white/80 py-1.5 pl-2 pr-4 text-xs font-medium text-slate-500 backdrop-blur-sm">
+            <span className="flex h-6 w-6 items-center justify-center rounded-full bg-blue-600/10 text-blue-600">
               <MapPin className="h-3 w-3" strokeWidth={2.6} />
             </span>
             Proovix · GPS and photo proof for field teams
@@ -690,37 +692,37 @@ function Hero() {
             </span>
           </h1>
 
-          <p className="hero-fade mt-6 max-w-xl text-lg leading-8 text-[#93a4bd]">
+          <p className="hero-fade mt-6 max-w-xl text-lg leading-8 text-slate-500">
             Proovix checks every worker&apos;s GPS position and photo against the site you set, so attendance
             stops being a matter of trust.
           </p>
 
-          <div className="hero-fade mt-9 flex flex-wrap items-center gap-3">
+          <div className="hero-fade mt-9 flex flex-wrap items-center gap-2.5">
             <Link
               to={REGISTER_PATH}
-              className="btn-primary group inline-flex items-center gap-2 rounded-xl bg-[#38bdf8] px-7 py-3.5 text-base font-semibold text-[#0a1220] shadow-lg shadow-sky-500/25 hover:bg-[#7dd3fc]"
+              className="btn-primary group inline-flex items-center gap-2 rounded-xl bg-blue-600 px-5 py-3 text-[15px] font-semibold text-white shadow-lg shadow-blue-600/20 hover:bg-blue-700"
             >
               Get started
               <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
             </Link>
-            <DownloadDesktopLink className="inline-flex items-center gap-2 rounded-xl border border-[#2a3b5a] px-6 py-3.5 text-base font-medium text-[#e8eef7] transition-all hover:border-[#3d5380] hover:bg-white/[0.04]">
+            <DownloadDesktopLink className="inline-flex items-center gap-2 rounded-xl border border-slate-300 bg-white px-5 py-3 text-[15px] font-medium text-slate-900 transition-all hover:border-blue-400 hover:bg-slate-50">
               <Download className="h-4 w-4" />
               Download for Windows
             </DownloadDesktopLink>
             <a
               href="#how"
-              className="rounded-xl border border-[#2a3b5a] px-7 py-3.5 text-base font-medium text-[#e8eef7] transition-all hover:border-[#3d5380] hover:bg-white/[0.04]"
+              className="rounded-xl border border-slate-300 bg-white px-5 py-3 text-[15px] font-medium text-slate-900 transition-all hover:border-blue-400 hover:bg-slate-50"
             >
               See how it works
             </a>
           </div>
 
-          <p className="hero-fade mt-6 flex flex-col gap-2 text-sm text-[#93a4bd] sm:flex-row sm:items-center sm:gap-4">
+          <p className="hero-fade mt-6 flex flex-col gap-2 text-sm text-slate-500 sm:flex-row sm:items-center sm:gap-4">
             <span className="inline-flex items-center gap-2">
               <Smartphone className="h-4 w-4 shrink-0" />
               Runs in the browser on any phone.
             </span>
-            <span className="hidden h-1 w-1 rounded-full bg-[#93a4bd]/50 sm:inline-block" />
+            <span className="hidden h-1 w-1 rounded-full bg-slate-300 sm:inline-block" />
             <span className="inline-flex items-center gap-2">
               <Download className="h-4 w-4 shrink-0" />
               Optional Windows desktop app for the office.
@@ -740,67 +742,67 @@ function HeroVisual() {
       <div
         role="img"
         aria-label="Animation: a worker walks toward a work site. When they are inside the radius, a check-in stamp appears and the manager approves it."
-        className="hero-visual relative h-[380px] overflow-hidden rounded-2xl border border-[#1d2b45] bg-[#0f1a2e] shadow-[0_40px_100px_-40px_rgba(56,189,248,0.35)] sm:h-[460px]"
+        className="hero-visual relative h-[380px] overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-[0_30px_80px_-40px_rgba(15,23,42,0.25)] sm:h-[460px]"
         style={{
           backgroundImage:
             "linear-gradient(rgba(147,164,189,0.07) 1px, transparent 1px), linear-gradient(90deg, rgba(147,164,189,0.07) 1px, transparent 1px)",
           backgroundSize: "32px 32px",
         }}
       >
-        <div className="absolute inset-x-0 top-0 z-20 flex items-center justify-between border-b border-[#1d2b45]/80 bg-[#0f1a2e]/90 px-4 py-3 text-xs text-[#93a4bd] backdrop-blur-sm">
-          <span className="flex items-center gap-2 font-medium text-[#e8eef7]">
+        <div className="absolute inset-x-0 top-0 z-20 flex items-center justify-between border-b border-slate-200/80 bg-white/90 px-4 py-3 text-xs text-slate-500 backdrop-blur-sm">
+          <span className="flex items-center gap-2 font-medium text-slate-900">
             <span className="flex gap-1" aria-hidden="true">
-              <span className="h-2 w-2 rounded-full bg-[#1d2b45]" />
-              <span className="h-2 w-2 rounded-full bg-[#1d2b45]" />
-              <span className="h-2 w-2 rounded-full bg-[#1d2b45]" />
+              <span className="h-2 w-2 rounded-full bg-slate-200" />
+              <span className="h-2 w-2 rounded-full bg-slate-200" />
+              <span className="h-2 w-2 rounded-full bg-slate-200" />
             </span>
             Inspect generator
           </span>
-          <span className="rounded-md border border-[#1d2b45] bg-[#0a1220] px-2 py-0.5">Radius 100 m</span>
+          <span className="rounded-md border border-slate-200 bg-white px-2 py-0.5">Radius 100 m</span>
         </div>
 
         <div className="absolute inset-0 grid place-items-center pt-8">
-          <span className="radar-ring col-start-1 row-start-1 h-48 w-48 rounded-full border border-[#38bdf8]/60 sm:h-60 sm:w-60" />
-          <span className="radar-ring col-start-1 row-start-1 h-48 w-48 rounded-full border border-[#38bdf8]/60 sm:h-60 sm:w-60" />
-          <span className="radar-ring col-start-1 row-start-1 h-48 w-48 rounded-full border border-[#38bdf8]/60 sm:h-60 sm:w-60" />
+          <span className="radar-ring col-start-1 row-start-1 h-48 w-48 rounded-full border border-blue-500/60 sm:h-60 sm:w-60" />
+          <span className="radar-ring col-start-1 row-start-1 h-48 w-48 rounded-full border border-blue-500/60 sm:h-60 sm:w-60" />
+          <span className="radar-ring col-start-1 row-start-1 h-48 w-48 rounded-full border border-blue-500/60 sm:h-60 sm:w-60" />
 
-          <span className="col-start-1 row-start-1 h-48 w-48 rounded-full border-2 border-dashed border-[#38bdf8]/70 bg-[#38bdf8]/[0.07] sm:h-60 sm:w-60" />
+          <span className="col-start-1 row-start-1 h-48 w-48 rounded-full border-2 border-dashed border-blue-500/70 bg-blue-600/[0.06] sm:h-60 sm:w-60" />
 
-          <span className="relative z-10 col-start-1 row-start-1 flex h-12 w-12 items-center justify-center rounded-full bg-[#38bdf8] text-[#0a1220] shadow-[0_0_36px_rgba(56,189,248,0.55)]">
+          <span className="relative z-10 col-start-1 row-start-1 flex h-12 w-12 items-center justify-center rounded-full bg-blue-600 text-white shadow-[0_10px_30px_-8px_rgba(37,99,235,0.55)]">
             <MapPin className="h-6 w-6" strokeWidth={2.4} />
           </span>
         </div>
 
-        <span className="worker-dot absolute left-1/2 top-[calc(50%+16px)] -ml-2 -mt-2 h-4 w-4 rounded-full border-2 border-[#0a1220] bg-emerald-400 shadow-[0_0_0_6px_rgba(52,211,153,0.2)]" />
+        <span className="worker-dot absolute left-1/2 top-[calc(50%+16px)] -ml-2 -mt-2 h-4 w-4 rounded-full border-2 border-white bg-emerald-500 shadow-[0_0_0_6px_rgba(52,211,153,0.2)]" />
 
-        <div className="photo-card absolute left-4 top-16 z-10 flex items-center gap-3 rounded-xl border border-[#2a3b5a] bg-[#0a1220]/90 p-2.5 pr-4 backdrop-blur">
-          <span className="flex h-10 w-10 items-center justify-center rounded-lg bg-[#38bdf8]/10 text-[#38bdf8]">
+        <div className="photo-card absolute left-4 top-16 z-10 flex items-center gap-3 rounded-xl border border-slate-200 bg-white/95 p-2.5 pr-4 backdrop-blur">
+          <span className="flex h-10 w-10 items-center justify-center rounded-lg bg-blue-600/10 text-blue-600">
             <Camera className="h-5 w-5" />
           </span>
           <div className="text-xs">
-            <p className="font-semibold text-[#e8eef7]">Photo saved</p>
-            <p className="mt-0.5 text-[#93a4bd]">38 m from the pin</p>
+            <p className="font-semibold text-slate-900">Photo saved</p>
+            <p className="mt-0.5 text-slate-500">38 m from the pin</p>
           </div>
         </div>
 
         {/* The manager approves (appears after the stamp) */}
-        <div className="review-card absolute right-4 top-16 z-10 hidden items-center gap-3 rounded-xl border border-emerald-400/30 bg-[#0a1220]/90 p-2.5 pr-4 backdrop-blur sm:flex">
-          <span className="flex h-10 w-10 items-center justify-center rounded-lg bg-emerald-400/10 text-emerald-400">
+        <div className="review-card absolute right-4 top-16 z-10 hidden items-center gap-3 rounded-xl border border-emerald-500/30 bg-white/90 p-2.5 pr-4 backdrop-blur sm:flex">
+          <span className="flex h-10 w-10 items-center justify-center rounded-lg bg-emerald-500/10 text-emerald-600">
             <ShieldCheck className="h-5 w-5" />
           </span>
           <div className="text-xs">
-            <p className="font-semibold text-[#e8eef7]">Manager review</p>
-            <p className="mt-0.5 text-emerald-300">Approved</p>
+            <p className="font-semibold text-slate-900">Manager review</p>
+            <p className="mt-0.5 text-emerald-700">Approved</p>
           </div>
         </div>
 
         <div className="absolute inset-x-0 bottom-4 flex justify-center px-4">
-          <div className="status-chip rounded-lg border border-[#2a3b5a] bg-[#0a1220]/90 px-3 py-2 text-xs text-[#e8eef7] backdrop-blur">
+          <div className="status-chip rounded-lg border border-slate-200 bg-white/95 px-3 py-2 text-xs text-slate-900 backdrop-blur">
             Ali Raza is inside the radius. Photo attached.
           </div>
         </div>
 
-        <div className="stamp absolute bottom-16 right-5 flex h-24 w-24 -rotate-[10deg] flex-col items-center justify-center rounded-full border-[3px] border-[#fbbf24] bg-[#fbbf24]/[0.12] text-center text-[#fbbf24] shadow-[0_0_40px_rgba(251,191,36,0.25)] sm:bottom-20 sm:right-8 sm:h-28 sm:w-28">
+        <div className="stamp absolute bottom-16 right-5 flex h-24 w-24 -rotate-[10deg] flex-col items-center justify-center rounded-full border-[3px] border-amber-500 bg-amber-500/10 text-center text-amber-600 shadow-[0_16px_36px_-18px_rgba(217,119,6,0.45)] sm:bottom-20 sm:right-8 sm:h-28 sm:w-28">
           <span className="font-display text-xs font-semibold">Checked in</span>
           <span className="font-display text-xl font-bold leading-tight">08:42</span>
         </div>
@@ -815,16 +817,16 @@ function HeroVisual() {
 
 function Facts() {
   return (
-    <section aria-label="Key facts" className="border-y border-[#1d2b45] bg-[#0c1626]">
-      <div className="mx-auto grid max-w-6xl grid-cols-2 gap-px bg-[#1d2b45] lg:grid-cols-4">
+    <section aria-label="Key facts" className="border-y border-slate-200 bg-slate-50">
+      <div className="mx-auto grid max-w-6xl grid-cols-2 gap-px bg-slate-200 lg:grid-cols-4">
         {FACTS.map(({ icon: Icon, value, label }) => (
-          <div key={label} className="reveal flex items-center gap-4 bg-[#0c1626] px-5 py-7 sm:px-8">
-            <span className="hidden h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-[#1d2b45] bg-[#0f1a2e] text-[#38bdf8] sm:flex">
+          <div key={label} className="reveal flex items-center gap-4 bg-slate-50 px-5 py-7 sm:px-8">
+            <span className="hidden h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-slate-200 bg-white text-blue-600 sm:flex">
               <Icon className="h-5 w-5" />
             </span>
             <div>
               <p className="font-display text-xl font-bold tracking-tight sm:text-2xl">{value}</p>
-              <p className="mt-0.5 text-xs leading-5 text-[#93a4bd] sm:text-sm">{label}</p>
+              <p className="mt-0.5 text-xs leading-5 text-slate-500 sm:text-sm">{label}</p>
             </div>
           </div>
         ))}
@@ -840,16 +842,16 @@ function UseCases() {
       <li
         key={`${name}${hidden ? "-copy" : ""}`}
         aria-hidden={hidden || undefined}
-        className="flex shrink-0 items-center gap-2.5 rounded-full border border-[#1d2b45] bg-[#0f1a2e] px-4 py-2 text-sm text-[#cbd5e1]"
+        className="flex shrink-0 items-center gap-2.5 rounded-full border border-slate-200 bg-white px-4 py-2 text-sm text-slate-700"
       >
-        <MapPin className="h-3.5 w-3.5 text-[#38bdf8]" />
+        <MapPin className="h-3.5 w-3.5 text-blue-600" />
         {name}
       </li>
     ));
 
   return (
     <section aria-label="Kinds of work" className="py-10">
-      <p className="mb-5 text-center text-xs font-semibold uppercase tracking-[0.18em] text-[#93a4bd]">
+      <p className="mb-5 text-center text-xs font-semibold uppercase tracking-[0.18em] text-slate-500">
         Made for work like
       </p>
       <div className="marquee-mask overflow-hidden">
@@ -874,12 +876,12 @@ function Contrast() {
         />
 
         <div className="mt-12 grid gap-5 md:grid-cols-2">
-          <div className="reveal rounded-2xl border border-[#1d2b45] bg-[#0c1626] p-6 sm:p-8">
-            <p className="font-display text-lg font-semibold text-[#93a4bd]">Without proof</p>
+          <div className="reveal rounded-2xl border border-slate-200 bg-slate-50 p-6 sm:p-8">
+            <p className="font-display text-lg font-semibold text-slate-500">Without proof</p>
             <ul className="mt-5 space-y-4">
               {CONTRAST.without.map((item) => (
-                <li key={item} className="flex items-start gap-3 text-[#93a4bd]">
-                  <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-rose-400/10 text-rose-400">
+                <li key={item} className="flex items-start gap-3 text-slate-500">
+                  <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-rose-500/10 text-rose-700">
                     <X className="h-3.5 w-3.5" strokeWidth={3} />
                   </span>
                   {item}
@@ -888,12 +890,12 @@ function Contrast() {
             </ul>
           </div>
 
-          <div className="reveal rounded-2xl border border-[#38bdf8]/30 bg-gradient-to-br from-[#0f1a2e] to-[#0c1a2c] p-6 shadow-[0_30px_70px_-40px_rgba(56,189,248,0.5)] sm:p-8">
-            <p className="font-display text-lg font-semibold text-[#38bdf8]">With Proovix</p>
+          <div className="reveal rounded-2xl border border-blue-500/30 bg-gradient-to-br from-white to-blue-50/60 p-6 shadow-[0_24px_60px_-40px_rgba(37,99,235,0.35)] sm:p-8">
+            <p className="font-display text-lg font-semibold text-blue-600">With Proovix</p>
             <ul className="mt-5 space-y-4">
               {CONTRAST.with.map((item) => (
-                <li key={item} className="flex items-start gap-3 text-[#e8eef7]">
-                  <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#38bdf8]/15 text-[#38bdf8]">
+                <li key={item} className="flex items-start gap-3 text-slate-900">
+                  <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-blue-600/10 text-blue-600">
                     <Check className="h-3.5 w-3.5" strokeWidth={3} />
                   </span>
                   {item}
@@ -915,19 +917,19 @@ function Contrast() {
 function RadiusGraphic() {
   return (
     <div aria-hidden="true" className="relative hidden h-36 w-36 shrink-0 place-items-center sm:grid">
-      <span className="absolute h-36 w-36 rounded-full border border-[#38bdf8]/20" />
-      <span className="absolute h-24 w-24 rounded-full border border-dashed border-[#38bdf8]/50 bg-[#38bdf8]/[0.06]" />
-      <span className="relative flex h-9 w-9 items-center justify-center rounded-full bg-[#38bdf8] text-[#0a1220] shadow-[0_0_24px_rgba(56,189,248,0.5)]">
+      <span className="absolute h-36 w-36 rounded-full border border-blue-500/20" />
+      <span className="absolute h-24 w-24 rounded-full border border-dashed border-blue-500/50 bg-blue-600/[0.06]" />
+      <span className="relative flex h-9 w-9 items-center justify-center rounded-full bg-blue-600 text-white shadow-[0_8px_22px_-8px_rgba(37,99,235,0.5)]">
         <MapPin className="h-4 w-4" strokeWidth={2.6} />
       </span>
-      <span className="absolute bottom-3 right-5 h-3 w-3 rounded-full border-2 border-[#0f1a2e] bg-emerald-400" />
+      <span className="absolute bottom-3 right-5 h-3 w-3 rounded-full border-2 border-white bg-emerald-500" />
     </div>
   );
 }
 
 function Proof() {
   return (
-    <section id="proof" className="scroll-mt-20 border-t border-[#1d2b45] py-20 sm:py-28">
+    <section id="proof" className="scroll-mt-20 border-t border-slate-200 py-20 sm:py-28">
       <div className="mx-auto max-w-6xl px-5">
         <SectionHeading
           eyebrow="What you get"
@@ -944,17 +946,17 @@ function Proof() {
               <li
                 key={title}
                 onMouseMove={followMouse}
-                className={`reveal card-hover spotlight group relative overflow-hidden rounded-2xl border border-[#1d2b45] bg-[#0f1a2e] p-6 ${
+                className={`reveal card-hover spotlight group relative overflow-hidden rounded-2xl border border-slate-200 bg-white p-6 ${
                   featured ? "lg:col-span-2" : ""
                 }`}
               >
                 <div className={featured ? "flex flex-col gap-6 sm:flex-row sm:items-center sm:justify-between" : ""}>
                   <div>
-                    <span className="flex h-12 w-12 items-center justify-center rounded-xl border border-[#38bdf8]/20 bg-[#38bdf8]/10 text-[#38bdf8] transition-all duration-300 group-hover:scale-105 group-hover:border-[#38bdf8]/40 group-hover:bg-[#38bdf8] group-hover:text-[#0a1220]">
+                    <span className="flex h-12 w-12 items-center justify-center rounded-xl border border-blue-500/20 bg-blue-600/10 text-blue-600 transition-all duration-300 group-hover:scale-105 group-hover:border-blue-500/40 group-hover:bg-blue-600 group-hover:text-white">
                       <Icon className="h-5 w-5" />
                     </span>
-                    <h3 className="mt-5 font-display text-lg font-semibold tracking-tight text-white">{title}</h3>
-                    <p className="mt-2.5 max-w-lg text-[15px] leading-7 text-[#93a4bd]">{text}</p>
+                    <h3 className="mt-5 font-display text-lg font-semibold tracking-tight text-slate-900">{title}</h3>
+                    <p className="mt-2.5 max-w-lg text-[15px] leading-7 text-slate-500">{text}</p>
                   </div>
 
                   {featured && <RadiusGraphic />}
@@ -974,30 +976,30 @@ function Proof() {
 
 function HowItWorks() {
   return (
-    <section id="how" className="scroll-mt-20 border-y border-[#1d2b45] bg-[#0f1a2e] py-20 sm:py-28">
+    <section id="how" className="scroll-mt-20 border-y border-slate-200 bg-white py-20 sm:py-28">
       <div className="mx-auto max-w-3xl px-5">
         <SectionHeading eyebrow="How it works" title="From assignment to proof in three steps" />
 
         <ol className="steps relative mt-14">
-          <span aria-hidden="true" className="absolute bottom-6 left-[19.5px] top-6 w-px bg-[#1d2b45]" />
+          <span aria-hidden="true" className="absolute bottom-6 left-[19.5px] top-6 w-px bg-slate-200" />
           <span
             aria-hidden="true"
-            className="steps-fill absolute bottom-6 left-[19.5px] top-6 w-px bg-[#38bdf8]"
+            className="steps-fill absolute bottom-6 left-[19.5px] top-6 w-px bg-blue-600"
           />
 
           {STEPS.map((step, index) => (
             <li key={step.title} className="step relative flex gap-6 pb-14 last:pb-0">
-              <span className="step-dot relative z-10 flex h-10 w-10 shrink-0 items-center justify-center rounded-full border-2 border-[#1d2b45] bg-[#0f1a2e] font-display text-base font-bold text-[#93a4bd]">
+              <span className="step-dot relative z-10 flex h-10 w-10 shrink-0 items-center justify-center rounded-full border-2 border-slate-200 bg-white font-display text-base font-bold text-slate-500">
                 {index + 1}
               </span>
               <div className="pt-1.5">
                 <div className="flex flex-wrap items-center gap-3">
                   <h3 className="step-title font-display text-xl font-semibold tracking-tight">{step.title}</h3>
-                  <span className="rounded-full border border-[#1d2b45] bg-[#0a1220] px-2.5 py-0.5 text-[11px] font-medium uppercase tracking-wider text-[#93a4bd]">
+                  <span className="rounded-full border border-slate-200 bg-white px-2.5 py-0.5 text-[11px] font-medium uppercase tracking-wider text-slate-500">
                     {step.tag}
                   </span>
                 </div>
-                <p className="mt-2 max-w-xl leading-7 text-[#93a4bd]">{step.text}</p>
+                <p className="mt-2 max-w-xl leading-7 text-slate-500">{step.text}</p>
               </div>
             </li>
           ))}
@@ -1013,17 +1015,17 @@ function HowItWorks() {
 
 function ReviewMock() {
   return (
-    <div className="overflow-hidden rounded-2xl border border-[#1d2b45] bg-[#0a1220] shadow-[0_30px_80px_-40px_rgba(0,0,0,0.8)]">
+    <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-[0_24px_60px_-36px_rgba(15,23,42,0.28)]">
       {/* Header */}
-      <div className="flex items-center justify-between gap-3 border-b border-[#1d2b45] px-4 py-3">
+      <div className="flex items-center justify-between gap-3 border-b border-slate-200 px-4 py-3">
         <div className="flex min-w-0 items-center gap-2.5">
-          <span className="inline-flex shrink-0 items-center gap-1.5 rounded-md border border-[#38bdf8]/20 bg-[#38bdf8]/10 px-2 py-1 text-[10px] font-bold uppercase tracking-wider text-[#38bdf8]">
+          <span className="inline-flex shrink-0 items-center gap-1.5 rounded-md border border-blue-500/20 bg-blue-600/10 px-2 py-1 text-[10px] font-bold uppercase tracking-wider text-blue-600">
             <ShieldCheck className="h-3 w-3" />
             Field audit
           </span>
           <span className="truncate text-sm font-semibold">Inspect generator</span>
         </div>
-        <span className="shrink-0 rounded-md border border-amber-400/25 bg-amber-400/10 px-2 py-1 text-[10px] font-semibold uppercase tracking-wider text-amber-300">
+        <span className="shrink-0 rounded-md border border-amber-500/25 bg-amber-500/10 px-2 py-1 text-[10px] font-semibold uppercase tracking-wider text-amber-600">
           Pending review
         </span>
       </div>
@@ -1031,31 +1033,31 @@ function ReviewMock() {
       {/* Check-in and check-out proof */}
       <div className="grid grid-cols-2 gap-3 p-4">
         {[
-          { label: "Check-in", time: "08:42", note: "38 m from the pin", tone: "text-[#38bdf8]" },
-          { label: "Check-out", time: "12:57", note: "21 m from the pin", tone: "text-emerald-400" },
+          { label: "Check-in", time: "08:42", note: "38 m from the pin", tone: "text-blue-600" },
+          { label: "Check-out", time: "12:57", note: "21 m from the pin", tone: "text-emerald-600" },
         ].map((item) => (
-          <div key={item.label} className="rounded-xl border border-[#1d2b45] bg-[#0f1a2e] p-3">
+          <div key={item.label} className="rounded-xl border border-slate-200 bg-white p-3">
             <p className={`text-[11px] font-bold uppercase tracking-wider ${item.tone}`}>{item.label}</p>
-            <div className="mt-2 flex h-16 items-center justify-center rounded-lg border border-[#1d2b45] bg-[#0a1220] text-[#38bdf8]/60">
+            <div className="mt-2 flex h-16 items-center justify-center rounded-lg border border-slate-200 bg-white text-blue-600/60">
               <Camera className="h-6 w-6" />
             </div>
-            <p className="mt-2 font-mono text-xs text-[#e8eef7]">{item.time}</p>
-            <p className="text-[11px] text-[#93a4bd]">{item.note}</p>
+            <p className="mt-2 font-mono text-xs text-slate-900">{item.time}</p>
+            <p className="text-[11px] text-slate-500">{item.note}</p>
           </div>
         ))}
       </div>
 
       {/* Reject with a required reason */}
-      <div className="border-t border-[#1d2b45] bg-[#0c1626] p-4">
-        <p className="text-xs font-semibold text-[#cbd5e1]">
-          Reason for rejection <span className="text-rose-400">*</span>
+      <div className="border-t border-slate-200 bg-slate-50 p-4">
+        <p className="text-xs font-semibold text-slate-700">
+          Reason for rejection <span className="text-rose-700">*</span>
         </p>
-        <div className="mt-2 rounded-lg border border-rose-400/30 bg-[#0a1220] px-3 py-2.5 text-xs leading-5 text-[#cbd5e1]">
+        <div className="mt-2 rounded-lg border border-rose-500/30 bg-white px-3 py-2.5 text-xs leading-5 text-slate-700">
           The check-out photo is blurry. Please take it again.
         </div>
 
         <div className="mt-3 grid grid-cols-2 gap-2.5">
-          <span className="flex h-9 items-center justify-center rounded-lg border border-[#2a3b5a] text-xs font-bold text-[#cbd5e1]">
+          <span className="flex h-9 items-center justify-center rounded-lg border border-slate-300 text-xs font-bold text-slate-700">
             Cancel
           </span>
           <span className="flex h-9 items-center justify-center gap-1.5 rounded-lg bg-rose-600 text-xs font-bold text-white">
@@ -1065,7 +1067,7 @@ function ReviewMock() {
         </div>
       </div>
 
-      <p className="border-t border-[#1d2b45] px-4 py-2 text-center text-[11px] text-[#5f7191]">Sample data</p>
+      <p className="border-t border-slate-200 px-4 py-2 text-center text-[11px] text-slate-500">Sample data</p>
     </div>
   );
 }
@@ -1083,8 +1085,8 @@ function ReviewFlow() {
 
           <ul className="mt-8 space-y-4">
             {REVIEW_POINTS.map((point) => (
-              <li key={point} className="flex items-start gap-3 text-[#cbd5e1]">
-                <span className="mt-1 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#38bdf8]/15 text-[#38bdf8]">
+              <li key={point} className="flex items-start gap-3 text-slate-700">
+                <span className="mt-1 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-blue-600/10 text-blue-600">
                   <Check className="h-3.5 w-3.5" strokeWidth={3} />
                 </span>
                 {point}
@@ -1123,7 +1125,7 @@ function Roles() {
   const current = ROLES[role];
 
   return (
-    <section id="roles" className="scroll-mt-20 border-t border-[#1d2b45] py-20 sm:py-28">
+    <section id="roles" className="scroll-mt-20 border-t border-slate-200 py-20 sm:py-28">
       <div className="mx-auto max-w-6xl px-5">
         <SectionHeading
           eyebrow="Who uses it"
@@ -1134,7 +1136,7 @@ function Roles() {
         <div
           role="tablist"
           aria-label="Choose a role"
-          className="mt-10 inline-flex rounded-xl border border-[#1d2b45] bg-[#0a1220] p-1.5"
+          className="mt-10 inline-flex rounded-xl border border-slate-200 bg-white p-1.5"
         >
           {Object.entries(ROLES).map(([key, item]) => {
             const Icon = item.icon;
@@ -1149,8 +1151,8 @@ function Roles() {
                 onClick={() => setRole(key)}
                 className={`flex items-center gap-2 rounded-lg px-4 py-2 text-sm font-medium transition-colors sm:px-5 ${
                   role === key
-                    ? "bg-[#38bdf8] text-[#0a1220] shadow-md shadow-sky-500/20"
-                    : "text-[#93a4bd] hover:text-white"
+                    ? "bg-blue-600 text-white shadow-md shadow-blue-600/15"
+                    : "text-slate-500 hover:text-slate-900"
                 }`}
               >
                 <Icon className="h-4 w-4" />
@@ -1165,7 +1167,7 @@ function Roles() {
           id="role-panel"
           role="tabpanel"
           aria-labelledby={`tab-${role}`}
-          className="mt-8 grid gap-10 rounded-2xl border border-[#1d2b45] bg-[#0f1a2e] p-6 sm:p-10 lg:grid-cols-2 lg:items-center"
+          className="mt-8 grid gap-10 rounded-2xl border border-slate-200 bg-white p-6 sm:p-10 lg:grid-cols-2 lg:items-center"
         >
           <div>
             <h3 className="font-display text-2xl font-bold leading-tight tracking-tight sm:text-3xl">
@@ -1173,8 +1175,8 @@ function Roles() {
             </h3>
             <ul className="mt-6 space-y-4">
               {current.points.map((point) => (
-                <li key={point} className="flex items-start gap-3 text-[#cbd5e1]">
-                  <span className="mt-1 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#38bdf8]/15 text-[#38bdf8]">
+                <li key={point} className="flex items-start gap-3 text-slate-700">
+                  <span className="mt-1 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-blue-600/10 text-blue-600">
                     <Check className="h-3.5 w-3.5" strokeWidth={3} />
                   </span>
                   {point}
@@ -1183,17 +1185,17 @@ function Roles() {
             </ul>
           </div>
 
-          <div className="overflow-hidden rounded-xl border border-[#1d2b45] bg-[#0a1220]">
-            <div className="flex items-center justify-between border-b border-[#1d2b45] px-4 py-3 text-sm">
+          <div className="overflow-hidden rounded-xl border border-slate-200 bg-white">
+            <div className="flex items-center justify-between border-b border-slate-200 px-4 py-3 text-sm">
               <span className="font-medium">{current.previewTitle}</span>
-              <span className="text-xs text-[#93a4bd]">Sample data</span>
+              <span className="text-xs text-slate-500">Sample data</span>
             </div>
-            <ul className="divide-y divide-[#1d2b45]">
+            <ul className="divide-y divide-slate-200">
               {current.preview.map((row) => (
                 <li key={row.title} className="flex items-center justify-between gap-3 px-4 py-3.5">
                   <div className="min-w-0">
-                    <p className="truncate text-sm font-medium text-[#e8eef7]">{row.title}</p>
-                    <p className="mt-0.5 truncate text-xs text-[#93a4bd]">{row.meta}</p>
+                    <p className="truncate text-sm font-medium text-slate-900">{row.title}</p>
+                    <p className="mt-0.5 truncate text-xs text-slate-500">{row.meta}</p>
                   </div>
                   <span className={`shrink-0 rounded-full border px-2.5 py-0.5 text-xs font-medium ${TONE[row.tone]}`}>
                     {row.status}
@@ -1214,26 +1216,26 @@ function Roles() {
 
 function DesktopMock() {
   return (
-    <div className="overflow-hidden rounded-xl border border-[#1d2b45] bg-[#0a1220] shadow-[0_30px_80px_-40px_rgba(0,0,0,0.8)]">
+    <div className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-[0_24px_60px_-36px_rgba(15,23,42,0.28)]">
       {/* Title bar of the window */}
-      <div className="flex items-center gap-2 border-b border-[#1d2b45] bg-[#0f1a2e] px-3 py-2.5">
+      <div className="flex items-center gap-2 border-b border-slate-200 bg-white px-3 py-2.5">
         <span className="flex gap-1.5" aria-hidden="true">
-          <span className="h-2.5 w-2.5 rounded-full bg-[#1d2b45]" />
-          <span className="h-2.5 w-2.5 rounded-full bg-[#1d2b45]" />
-          <span className="h-2.5 w-2.5 rounded-full bg-[#1d2b45]" />
+          <span className="h-2.5 w-2.5 rounded-full bg-slate-200" />
+          <span className="h-2.5 w-2.5 rounded-full bg-slate-200" />
+          <span className="h-2.5 w-2.5 rounded-full bg-slate-200" />
         </span>
-        <span className="mx-auto text-[11px] font-medium text-[#93a4bd]">Proovix</span>
+        <span className="mx-auto text-[11px] font-medium text-slate-500">Proovix</span>
         <span className="w-10" aria-hidden="true" />
       </div>
 
       <div className="grid sm:grid-cols-[130px_1fr]">
         {/* Menu */}
-        <div className="hidden space-y-2 border-r border-[#1d2b45] p-3 sm:block">
+        <div className="hidden space-y-2 border-r border-slate-200 p-3 sm:block">
           {["Tasks", "Verification", "My workers", "Reviewed"].map((item, index) => (
             <div
               key={item}
               className={`rounded-md px-2.5 py-1.5 text-xs ${
-                index === 0 ? "bg-[#38bdf8]/15 font-medium text-[#38bdf8]" : "text-[#93a4bd]"
+                index === 0 ? "bg-blue-600/10 font-medium text-blue-600" : "text-slate-500"
               }`}
             >
               {item}
@@ -1242,10 +1244,10 @@ function DesktopMock() {
         </div>
 
         {/* Rows */}
-        <ul className="divide-y divide-[#1d2b45]">
+        <ul className="divide-y divide-slate-200">
           {ROLES.manager.preview.map((row) => (
             <li key={row.title} className="flex items-center justify-between gap-3 px-4 py-3">
-              <span className="truncate text-xs font-medium text-[#e8eef7]">{row.title}</span>
+              <span className="truncate text-xs font-medium text-slate-900">{row.title}</span>
               <span className={`shrink-0 rounded-full border px-2 py-0.5 text-[10px] font-medium ${TONE[row.tone]}`}>
                 {row.status}
               </span>
@@ -1254,14 +1256,14 @@ function DesktopMock() {
         </ul>
       </div>
 
-      <p className="border-t border-[#1d2b45] px-4 py-2 text-center text-[11px] text-[#5f7191]">Sample data</p>
+      <p className="border-t border-slate-200 px-4 py-2 text-center text-[11px] text-slate-500">Sample data</p>
     </div>
   );
 }
 
 function DesktopApp() {
   return (
-    <section className="border-y border-[#1d2b45] bg-[#0c1626] py-20 sm:py-28">
+    <section className="border-y border-slate-200 bg-slate-50 py-20 sm:py-28">
       <div className="mx-auto grid max-w-6xl items-center gap-12 px-5 lg:grid-cols-2 lg:gap-20">
         <div className="reveal order-2 lg:order-1">
           <DesktopMock />
@@ -1276,8 +1278,8 @@ function DesktopApp() {
 
           <ul className="mt-8 space-y-4">
             {DESKTOP_POINTS.map((point) => (
-              <li key={point} className="flex items-start gap-3 text-[#cbd5e1]">
-                <span className="mt-1 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#38bdf8]/15 text-[#38bdf8]">
+              <li key={point} className="flex items-start gap-3 text-slate-700">
+                <span className="mt-1 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-blue-600/10 text-blue-600">
                   <Check className="h-3.5 w-3.5" strokeWidth={3} />
                 </span>
                 {point}
@@ -1285,7 +1287,7 @@ function DesktopApp() {
             ))}
           </ul>
 
-          <DownloadDesktopLink className="btn-primary group mt-9 inline-flex items-center gap-2.5 rounded-xl bg-[#38bdf8] px-7 py-3.5 text-base font-semibold text-[#0a1220] shadow-lg shadow-sky-500/25 hover:bg-[#7dd3fc]">
+          <DownloadDesktopLink className="btn-primary group mt-9 inline-flex items-center gap-2.5 rounded-xl bg-blue-600 px-7 py-3.5 text-base font-semibold text-white shadow-lg shadow-blue-600/20 hover:bg-blue-700">
             <Monitor className="h-4 w-4" />
             Download for Windows
           </DownloadDesktopLink>
@@ -1309,8 +1311,8 @@ function Activity({ feedActive }) {
             title="One timeline for everything that happens"
             text="Check-ins, check-outs, new tasks and deletions are written to a log that admins can read. When someone asks who did what, there is an answer with a time on it."
           />
-          <p className="mt-6 inline-flex items-center gap-2 text-sm text-[#93a4bd]">
-            <Timer className="h-4 w-4 text-[#38bdf8]" />
+          <p className="mt-6 inline-flex items-center gap-2 text-sm text-slate-500">
+            <Timer className="h-4 w-4 text-blue-600" />
             Every entry is saved with its time.
           </p>
         </div>
@@ -1336,8 +1338,8 @@ function ActivityFeed({ active }) {
     const newest = listRef.current.firstElementChild;
     gsap.fromTo(
       newest,
-      { opacity: 0, y: -14, backgroundColor: "rgba(56,189,248,0.18)" },
-      { opacity: 1, y: 0, backgroundColor: "rgba(56,189,248,0)", duration: 0.6, ease: "power2.out" }
+      { opacity: 0, y: -14, backgroundColor: "rgba(37,99,235,0.10)" },
+      { opacity: 1, y: 0, backgroundColor: "rgba(37,99,235,0)", duration: 0.6, ease: "power2.out" }
     );
   }, [tick]);
 
@@ -1348,30 +1350,30 @@ function ActivityFeed({ active }) {
   });
 
   return (
-    <div className="feed-box overflow-hidden rounded-2xl border border-[#1d2b45] bg-[#0a1220] shadow-[0_30px_80px_-40px_rgba(0,0,0,0.8)]">
-      <div className="flex items-center justify-between border-b border-[#1d2b45] px-5 py-3 text-sm">
+    <div className="feed-box overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-[0_24px_60px_-36px_rgba(15,23,42,0.28)]">
+      <div className="flex items-center justify-between border-b border-slate-200 px-5 py-3 text-sm">
         <span className="flex items-center gap-2 font-medium">
           <span className="relative flex h-2 w-2">
-            <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-60" />
-            <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-400" />
+            <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-500 opacity-60" />
+            <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-500" />
           </span>
           Activity log
         </span>
-        <span className="text-xs text-[#93a4bd]">Sample data</span>
+        <span className="text-xs text-slate-500">Sample data</span>
       </div>
 
       <ul ref={listRef} aria-live="off">
         {rows.map((row) => (
           <li
             key={row.key}
-            className="flex items-start gap-3 border-b border-[#1d2b45] px-5 py-3.5 last:border-b-0"
+            className="flex items-start gap-3 border-b border-slate-200 px-5 py-3.5 last:border-b-0"
           >
             <span className={`mt-2 h-2 w-2 shrink-0 rounded-full ${FEED_DOT[row.type]}`} />
             <div className="flex-1">
-              <p className="text-sm leading-6 text-[#e8eef7]">{row.text}</p>
-              <p className="text-[11px] uppercase tracking-wider text-[#5f7191]">{FEED_LABEL[row.type]}</p>
+              <p className="text-sm leading-6 text-slate-900">{row.text}</p>
+              <p className="text-[11px] uppercase tracking-wider text-slate-500">{FEED_LABEL[row.type]}</p>
             </div>
-            <span className="shrink-0 pt-0.5 text-xs tabular-nums text-[#93a4bd]">{row.when}</span>
+            <span className="shrink-0 pt-0.5 text-xs tabular-nums text-slate-500">{row.when}</span>
           </li>
         ))}
       </ul>
@@ -1387,7 +1389,7 @@ function Faq() {
   const [openIndex, setOpenIndex] = useState(0);
 
   return (
-    <section id="faq" className="scroll-mt-20 border-t border-[#1d2b45] py-20 sm:py-28">
+    <section id="faq" className="scroll-mt-20 border-t border-slate-200 py-20 sm:py-28">
       <div className="mx-auto max-w-3xl px-5">
         <SectionHeading eyebrow="Questions" title="Questions people ask first" />
 
@@ -1433,8 +1435,8 @@ function FaqItem({ id, question, answer, open, onToggle }) {
     <div
       className={`rounded-2xl border transition-all duration-300 ${
         open
-          ? "border-[#2a3b5a] bg-[#0f1a2e] shadow-lg shadow-black/20"
-          : "border-[#1d2b45] bg-[#0c1626] hover:border-[#2a3b5a]"
+          ? "border-slate-300 bg-white shadow-lg shadow-slate-900/10"
+          : "border-slate-200 bg-slate-50 hover:border-slate-300"
       }`}
     >
       <h3>
@@ -1443,18 +1445,18 @@ function FaqItem({ id, question, answer, open, onToggle }) {
           onClick={onToggle}
           aria-expanded={open}
           aria-controls={`faq-${id}`}
-          className="flex w-full items-center justify-between gap-4 px-5 py-5 text-left font-display text-lg font-semibold tracking-tight transition-colors hover:text-[#38bdf8]"
+          className="flex w-full items-center justify-between gap-4 px-5 py-5 text-left font-display text-lg font-semibold tracking-tight transition-colors hover:text-blue-600"
         >
           {question}
           <ChevronDown
-            className={`h-5 w-5 shrink-0 text-[#93a4bd] transition-transform duration-300 ${
-              open ? "rotate-180 text-[#38bdf8]" : ""
+            className={`h-5 w-5 shrink-0 text-slate-500 transition-transform duration-300 ${
+              open ? "rotate-180 text-blue-600" : ""
             }`}
           />
         </button>
       </h3>
       <div ref={bodyRef} id={`faq-${id}`} role="region" className="overflow-hidden">
-        <p className="max-w-2xl px-5 pb-6 leading-7 text-[#93a4bd]">{answer}</p>
+        <p className="max-w-2xl px-5 pb-6 leading-7 text-slate-500">{answer}</p>
       </div>
     </div>
   );
@@ -1466,42 +1468,46 @@ function FaqItem({ id, question, answer, open, onToggle }) {
 
 function FinalCta() {
   return (
-    <section className="relative overflow-hidden bg-[#fbbf24] text-[#0a1220]">
-      <div aria-hidden="true" className="hazard h-3 w-full" />
+    <section className="mx-auto max-w-6xl px-5 pb-16 pt-6 sm:pb-24">
+      <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-blue-600 via-blue-600 to-indigo-700 px-6 py-12 text-white shadow-xl shadow-blue-600/15 sm:px-12 sm:py-16">
+        <div aria-hidden="true" className="pointer-events-none absolute -right-24 top-4 h-72 w-72 rounded-full bg-white/10 blur-3xl" />
+        <div aria-hidden="true" className="pointer-events-none absolute -bottom-24 left-10 h-56 w-56 rounded-full bg-indigo-950/20 blur-3xl" />
+        <div aria-hidden="true" className="hazard absolute inset-x-0 top-0 h-1.5 w-full opacity-80" />
 
-      {/* Soft light shapes (decoration only) */}
-      <div aria-hidden="true" className="pointer-events-none absolute -right-24 top-10 h-72 w-72 rounded-full bg-white/20 blur-3xl" />
-      <div aria-hidden="true" className="pointer-events-none absolute -bottom-24 left-10 h-56 w-56 rounded-full bg-[#0a1220]/10 blur-3xl" />
+        <div className="relative flex flex-col items-start justify-between gap-10 md:flex-row md:items-center">
+          <div className="max-w-xl">
+            <p className="mb-3 inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.18em] text-blue-200">
+              <span className="h-px w-6 bg-blue-300" />
+              Start today
+            </p>
+            <h2 className="font-display text-3xl font-bold leading-tight tracking-tight sm:text-4xl lg:text-[2.6rem]">
+              See who is really on site today
+            </h2>
+            <p className="mt-4 text-base leading-7 text-blue-100 sm:text-lg sm:leading-8">
+              Create an account, add your first task and watch the first check-in arrive with its photo. Prefer a
+              desktop window? Download the Windows app.
+            </p>
+          </div>
 
-      <div className="relative mx-auto flex max-w-6xl flex-col items-start justify-between gap-10 px-5 py-20 md:flex-row md:items-center sm:py-24">
-        <div className="max-w-xl">
-          <h2 className="font-display text-3xl font-bold leading-tight tracking-tight sm:text-4xl lg:text-[2.75rem]">
-            See who is really on site today
-          </h2>
-          <p className="mt-4 text-lg leading-8 text-[#3b3410]/90">
-            Create an account, add your first task and watch the first check-in arrive with its photo. Prefer a
-            desktop window? Download the Windows app.
-          </p>
-        </div>
-
-        <div className="flex flex-wrap gap-3">
-          <Link
-            to={REGISTER_PATH}
-            className="group inline-flex items-center gap-2 rounded-xl bg-[#0a1220] px-7 py-3.5 text-base font-semibold text-[#e8eef7] shadow-xl shadow-black/20 transition hover:bg-[#16233a]"
-          >
-            Get started
-            <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
-          </Link>
-          <DownloadDesktopLink className="inline-flex items-center gap-2 rounded-xl border-2 border-[#0a1220]/80 px-6 py-3.5 text-base font-semibold transition hover:bg-[#0a1220]/10">
-            <Download className="h-4 w-4" />
-            Download for Windows
-          </DownloadDesktopLink>
-          <Link
-            to={LOGIN_PATH}
-            className="rounded-xl border-2 border-[#0a1220]/80 px-7 py-3.5 text-base font-semibold transition hover:bg-[#0a1220]/10"
-          >
-            Log in
-          </Link>
+          <div className="flex flex-wrap gap-3">
+            <Link
+              to={REGISTER_PATH}
+              className="group inline-flex items-center gap-2 rounded-xl bg-white px-7 py-3.5 text-base font-semibold text-blue-700 shadow-lg shadow-blue-950/15 transition hover:bg-blue-50"
+            >
+              Get started
+              <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
+            </Link>
+            <DownloadDesktopLink className="inline-flex items-center gap-2 rounded-xl border border-white/40 bg-white/5 px-6 py-3.5 text-base font-semibold text-white transition hover:bg-white/15">
+              <Download className="h-4 w-4" />
+              Download for Windows
+            </DownloadDesktopLink>
+            <Link
+              to={LOGIN_PATH}
+              className="rounded-xl border border-white/40 bg-white/5 px-7 py-3.5 text-base font-semibold text-white transition hover:bg-white/15"
+            >
+              Log in
+            </Link>
+          </div>
         </div>
       </div>
     </section>
@@ -1510,11 +1516,11 @@ function FinalCta() {
 
 function Footer() {
   return (
-    <footer className="border-t border-[#1d2b45] bg-[#0a1220] pb-24 pt-14 md:pb-14">
+    <footer className="border-t border-slate-200 bg-white pb-24 pt-14 md:pb-14">
       <div className="mx-auto grid max-w-6xl gap-10 px-5 sm:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1fr_1fr]">
         <div>
           <Logo />
-          <p className="mt-4 max-w-xs text-sm leading-6 text-[#93a4bd]">
+          <p className="mt-4 max-w-xs text-sm leading-6 text-slate-500">
             Proof that your field team was where they said they were, with the time and the photo to show for it.
           </p>
         </div>
@@ -1544,11 +1550,11 @@ function Footer() {
         />
       </div>
 
-      <div className="mx-auto mt-12 flex max-w-6xl flex-col items-start justify-between gap-4 border-t border-[#1d2b45] px-5 pt-6 text-sm text-[#93a4bd] sm:flex-row sm:items-center">
+      <div className="mx-auto mt-12 flex max-w-6xl flex-col items-start justify-between gap-4 border-t border-slate-200 px-5 pt-6 text-sm text-slate-500 sm:flex-row sm:items-center">
         <span>&copy; {new Date().getFullYear()} Proovix. All rights reserved.</span>
         <a
           href="#top"
-          className="inline-flex items-center gap-2 rounded-xl border border-[#1d2b45] px-3 py-1.5 transition-colors hover:border-[#2a3b5a] hover:text-[#e8eef7]"
+          className="inline-flex items-center gap-2 rounded-xl border border-slate-200 px-3 py-1.5 transition-colors hover:border-slate-300 hover:text-slate-900"
         >
           Back to top
           <ArrowUp className="h-3.5 w-3.5" />
@@ -1566,13 +1572,13 @@ function FooterColumn({ title, links }) {
         {links.map((link) => (
           <li key={link.label}>
             {link.to ? (
-              <Link to={link.to} className="text-sm text-[#93a4bd] transition-colors hover:text-[#e8eef7]">
+              <Link to={link.to} className="text-sm text-slate-500 transition-colors hover:text-slate-900">
                 {link.label}
               </Link>
             ) : (
               <a
                 href={link.href}
-                className="text-sm text-[#93a4bd] transition-colors hover:text-[#e8eef7]"
+                className="text-sm text-slate-500 transition-colors hover:text-slate-900"
                 {...(link.external ? { rel: "noopener noreferrer" } : {})}
               >
                 {link.label}
@@ -1590,7 +1596,7 @@ function StickyCta({ visible }) {
   return (
     <div
       aria-hidden={!visible}
-      className={`fixed inset-x-0 bottom-0 z-40 border-t border-[#1d2b45] bg-[#0a1220]/90 p-3 backdrop-blur-md transition-transform duration-300 md:hidden ${
+      className={`fixed inset-x-0 bottom-0 z-40 border-t border-slate-200 bg-white/90 p-3 backdrop-blur-md transition-transform duration-300 md:hidden ${
         visible ? "translate-y-0" : "translate-y-full"
       }`}
     >
@@ -1598,7 +1604,7 @@ function StickyCta({ visible }) {
         <Link
           to={REGISTER_PATH}
           tabIndex={visible ? 0 : -1}
-          className="btn-primary flex h-11 flex-1 items-center justify-center gap-2 rounded-xl bg-[#38bdf8] text-sm font-semibold text-[#0a1220]"
+          className="btn-primary flex h-11 flex-1 items-center justify-center gap-2 rounded-xl bg-blue-600 text-sm font-semibold text-white"
         >
           Get started
           <ArrowRight className="h-4 w-4" />
@@ -1606,7 +1612,7 @@ function StickyCta({ visible }) {
         <Link
           to={LOGIN_PATH}
           tabIndex={visible ? 0 : -1}
-          className="flex h-11 items-center rounded-xl border border-[#2a3b5a] px-4 text-sm font-medium"
+          className="flex h-11 items-center rounded-xl border border-slate-300 px-4 text-sm font-medium"
         >
           Log in
         </Link>
@@ -1620,10 +1626,10 @@ function StickyCta({ visible }) {
 /* ------------------------------------------------------------------ */
 
 const CSS = `
-@import url('https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..800&family=Instrument+Sans:wght@400..600&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap');
 
 .font-display {
-  font-family: 'Bricolage Grotesque', 'Instrument Sans', system-ui, sans-serif;
+  font-family: 'Plus Jakarta Sans', 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
 }
 
 html { scroll-behavior: smooth; }
@@ -1632,13 +1638,13 @@ html { scroll-behavior: smooth; }
 }
 
 ::selection {
-  background: rgba(56, 189, 248, 0.35);
-  color: #fff;
+  background: rgba(37, 99, 235, 0.16);
+  color: #0f172a;
 }
 
 a:focus-visible,
 button:focus-visible {
-  outline: 2px solid #38bdf8;
+  outline: 2px solid #2563eb;
   outline-offset: 3px;
   border-radius: 10px;
 }
@@ -1648,8 +1654,8 @@ button:focus-visible {
   left: 16px;
   top: -60px;
   z-index: 100;
-  background: #38bdf8;
-  color: #0a1220;
+  background: #2563eb;
+  color: #ffffff;
   font-weight: 600;
   padding: 10px 16px;
   border-radius: 10px;
@@ -1661,17 +1667,17 @@ button:focus-visible {
   transition: background-color 0.3s ease, border-color 0.3s ease, backdrop-filter 0.3s ease, box-shadow 0.3s ease;
 }
 .site-header.is-scrolled {
-  background-color: rgba(10, 18, 32, 0.88);
+  background-color: rgba(255, 255, 255, 0.9);
   backdrop-filter: blur(16px);
   -webkit-backdrop-filter: blur(16px);
-  border-bottom-color: #1d2b45;
-  box-shadow: 0 4px 30px -10px rgba(0, 0, 0, 0.4);
+  border-bottom-color: #e2e8f0;
+  box-shadow: 0 8px 30px -18px rgba(15, 23, 42, 0.2);
 }
 
 /* "there." in the headline: the blue slowly slides */
 .text-gradient {
-  color: #38bdf8;
-  background: linear-gradient(90deg, #38bdf8, #7dd3fc, #bae6fd, #38bdf8);
+  color: #2563eb;
+  background: linear-gradient(90deg, #2563eb, #3b82f6, #60a5fa, #2563eb);
   background-size: 200% auto;
   -webkit-background-clip: text;
   background-clip: text;
@@ -1683,8 +1689,8 @@ button:focus-visible {
 /* A faint grid behind the hero that fades away at the edges */
 .hero-grid {
   background-image:
-    linear-gradient(rgba(147, 164, 189, 0.05) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(147, 164, 189, 0.05) 1px, transparent 1px);
+    linear-gradient(rgba(148, 163, 184, 0.12) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(148, 163, 184, 0.12) 1px, transparent 1px);
   background-size: 48px 48px;
   -webkit-mask-image: radial-gradient(ellipse at 50% 30%, black 20%, transparent 70%);
   mask-image: radial-gradient(ellipse at 50% 30%, black 20%, transparent 70%);
@@ -1695,16 +1701,16 @@ button:focus-visible {
 }
 .btn-primary:hover {
   transform: translateY(-1px);
-  box-shadow: 0 12px 32px -10px rgba(56, 189, 248, 0.55);
+  box-shadow: 0 12px 28px -12px rgba(37, 99, 235, 0.5);
 }
 
 .card-hover {
   transition: border-color 0.3s ease, transform 0.3s ease, box-shadow 0.3s ease;
 }
 .card-hover:hover {
-  border-color: rgba(56, 189, 248, 0.45);
+  border-color: rgba(37, 99, 235, 0.35);
   transform: translateY(-4px);
-  box-shadow: 0 24px 48px -28px rgba(56, 189, 248, 0.4);
+  box-shadow: 0 24px 48px -28px rgba(15, 23, 42, 0.22);
 }
 
 /* The soft light that follows the mouse inside a card */
@@ -1713,7 +1719,7 @@ button:focus-visible {
   position: absolute;
   inset: 0;
   border-radius: inherit;
-  background: radial-gradient(320px circle at var(--mx, 50%) var(--my, 50%), rgba(56, 189, 248, 0.12), transparent 60%);
+  background: radial-gradient(320px circle at var(--mx, 50%) var(--my, 50%), rgba(37, 99, 235, 0.08), transparent 60%);
   opacity: 0;
   transition: opacity 0.3s ease;
   pointer-events: none;
@@ -1742,22 +1748,22 @@ button:focus-visible {
   transition: color 0.3s ease;
 }
 .step.is-active .step-dot {
-  background-color: #38bdf8;
-  border-color: #38bdf8;
-  color: #0a1220;
-  box-shadow: 0 0 20px rgba(56, 189, 248, 0.4);
+  background-color: #2563eb;
+  border-color: #2563eb;
+  color: #ffffff;
+  box-shadow: 0 0 0 6px rgba(37, 99, 235, 0.12);
 }
 .step:not(.is-active) .step-title {
-  color: #cbd5e1;
+  color: #64748b;
 }
 
 .hazard {
   background: repeating-linear-gradient(
     -45deg,
-    #0a1220 0,
-    #0a1220 14px,
-    #fbbf24 14px,
-    #fbbf24 28px
+    #0f172a 0,
+    #0f172a 14px,
+    #2563eb 14px,
+    #2563eb 28px
   );
 }
 `;

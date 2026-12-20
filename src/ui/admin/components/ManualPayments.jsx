@@ -13,9 +13,12 @@ import {
   Loader2,
   RefreshCw,
   Search,
+  Wallet,
+  Clock,
   X,
   XCircle,
 } from "lucide-react";
+import { StatStrip, StatTile } from "../../DashboardKit.jsx";
 
 import LoadingState from "../../LoadingState.jsx";
 import { socket } from "../../../services/socket.js";
@@ -28,12 +31,12 @@ import {
 } from "../../../api/admin.api.js";
 
 const STATUS_STYLES = {
-  pending: "border-amber-500/25 bg-amber-500/10 text-amber-300",
-  paid: "border-emerald-500/25 bg-emerald-500/10 text-emerald-300",
-  rejected: "border-rose-500/25 bg-rose-500/10 text-rose-300",
-  processing: "border-sky-500/25 bg-sky-500/10 text-sky-300",
-  failed: "border-rose-500/25 bg-rose-500/10 text-rose-300",
-  canceled: "border-slate-600/30 bg-slate-700/20 text-slate-300",
+  pending: "border-amber-500/25 bg-amber-500/10 text-amber-700",
+  paid: "border-emerald-500/25 bg-emerald-500/10 text-emerald-700",
+  rejected: "border-rose-500/25 bg-rose-500/10 text-rose-700",
+  processing: "border-blue-500/25 bg-blue-600/10 text-blue-700",
+  failed: "border-rose-500/25 bg-rose-500/10 text-rose-700",
+  canceled: "border-slate-300 bg-slate-200 text-slate-400",
 };
 
 const METHOD_LABELS = {
@@ -161,18 +164,18 @@ function ReviewDialog({ payment, onClose, onDecided }) {
         aria-modal="true"
         aria-labelledby="review-payment-title"
         onClick={(event) => event.stopPropagation()}
-        className="max-h-[92vh] w-full max-w-lg overflow-y-auto rounded-t-2xl border border-slate-800 bg-[#111827] shadow-2xl sm:rounded-2xl"
+        className="max-h-[92vh] w-full max-w-lg overflow-y-auto rounded-t-2xl border border-slate-200 bg-[#ffffff] shadow-2xl sm:rounded-2xl"
       >
-        <div className="flex items-start justify-between gap-3 border-b border-slate-800 p-5">
+        <div className="flex items-start justify-between gap-3 border-b border-slate-200 p-5">
           <div>
             <h2
               id="review-payment-title"
-              className="text-lg font-semibold text-white"
+              className="text-lg font-semibold text-slate-900"
             >
               Review manual payment
             </h2>
 
-            <p className="mt-1 text-xs text-slate-400">
+            <p className="mt-1 text-xs text-slate-500">
               Verify the transfer in your bank or wallet app before approving.
             </p>
           </div>
@@ -182,18 +185,18 @@ function ReviewDialog({ payment, onClose, onDecided }) {
             onClick={onClose}
             disabled={Boolean(busy)}
             aria-label="Close dialog"
-            className="rounded-lg p-1.5 text-slate-500 transition hover:bg-slate-800 hover:text-white disabled:opacity-50"
+            className="rounded-lg p-1.5 text-slate-500 transition hover:bg-slate-100 hover:text-slate-900 disabled:opacity-50"
           >
             <X className="h-4 w-4" />
           </button>
         </div>
 
         <div className="space-y-4 p-5">
-          <div className="rounded-xl border border-slate-800 bg-[#0b1220] p-4">
+          <div className="rounded-xl border border-slate-200 bg-[#ffffff] p-4">
             <dl className="space-y-2 text-sm">
               <div className="flex items-center justify-between gap-3">
                 <dt className="text-slate-500">Manager</dt>
-                <dd className="text-right font-medium text-white">
+                <dd className="text-right font-medium text-slate-900">
                   {manager.name}
                   {manager.email ? (
                     <span className="block text-xs font-normal text-slate-500">
@@ -205,35 +208,35 @@ function ReviewDialog({ payment, onClose, onDecided }) {
 
               <div className="flex items-center justify-between gap-3">
                 <dt className="text-slate-500">Plan</dt>
-                <dd className="text-right font-medium capitalize text-white">
+                <dd className="text-right font-medium capitalize text-slate-900">
                   {payment.planId?.plan || payment.planSnapshot?.plan || "—"}
                 </dd>
               </div>
 
               <div className="flex items-center justify-between gap-3">
                 <dt className="text-slate-500">Amount</dt>
-                <dd className="text-right font-semibold tabular-nums text-emerald-300">
+                <dd className="text-right font-semibold tabular-nums text-emerald-700">
                   {money(payment.amount)}
                 </dd>
               </div>
 
               <div className="flex items-center justify-between gap-3">
                 <dt className="text-slate-500">Method</dt>
-                <dd className="text-right text-white">
+                <dd className="text-right text-slate-900">
                   {METHOD_LABELS[payment.method] || payment.method || "—"}
                 </dd>
               </div>
 
               <div className="flex items-center justify-between gap-3">
                 <dt className="text-slate-500">Reference</dt>
-                <dd className="flex items-center gap-2 text-right font-mono text-xs text-white">
+                <dd className="flex items-center gap-2 text-right font-mono text-xs text-slate-900">
                   {payment.reference || "—"}
                   {payment.reference ? (
                     <button
                       type="button"
                       onClick={() => copyValue(payment.reference)}
                       aria-label="Copy reference"
-                      className="rounded p-1 text-slate-400 hover:bg-slate-800 hover:text-white"
+                      className="rounded p-1 text-slate-500 hover:bg-slate-100 hover:text-slate-900"
                     >
                       <Copy className="h-3 w-3" />
                     </button>
@@ -243,14 +246,14 @@ function ReviewDialog({ payment, onClose, onDecided }) {
 
               <div className="flex items-center justify-between gap-3">
                 <dt className="text-slate-500">Submitted</dt>
-                <dd className="text-right text-xs text-slate-400">
+                <dd className="text-right text-xs text-slate-500">
                   {formatDateTime(payment.createdAt)}
                 </dd>
               </div>
             </dl>
 
             {payment.note ? (
-              <p className="mt-3 border-t border-slate-800 pt-3 text-xs leading-relaxed text-slate-400">
+              <p className="mt-3 border-t border-slate-200 pt-3 text-xs leading-relaxed text-slate-500">
                 <span className="text-slate-500">Note: </span>
                 {payment.note}
               </p>
@@ -268,7 +271,7 @@ function ReviewDialog({ payment, onClose, onDecided }) {
                   href={payment.proofUrl}
                   target="_blank"
                   rel="noreferrer"
-                  className="inline-flex items-center gap-1.5 text-sm font-medium text-sky-400 hover:text-sky-300"
+                  className="inline-flex items-center gap-1.5 text-sm font-medium text-blue-600 hover:text-blue-700"
                 >
                   Open full size
                   <ExternalLink className="h-3.5 w-3.5" />
@@ -278,12 +281,12 @@ function ReviewDialog({ payment, onClose, onDecided }) {
                   <img
                     src={payment.proofUrl}
                     alt="Payment receipt"
-                    className="max-h-64 w-full rounded-lg border border-slate-800 object-contain"
+                    className="max-h-64 w-full rounded-lg border border-slate-200 object-contain"
                   />
                 </a>
               </div>
             ) : (
-              <p className="mt-2 rounded-lg border border-dashed border-slate-800 bg-[#0b1220] p-3 text-xs text-slate-500">
+              <p className="mt-2 rounded-lg border border-dashed border-slate-200 bg-[#ffffff] p-3 text-xs text-slate-500">
                 No screenshot attached. Verify the reference in your bank or
                 wallet app.
               </p>
@@ -291,7 +294,7 @@ function ReviewDialog({ payment, onClose, onDecided }) {
           </div>
 
           {payment.status === "rejected" && payment.reviewNote ? (
-            <div className="rounded-lg border border-rose-500/25 bg-rose-500/10 p-3 text-xs text-rose-200">
+            <div className="rounded-lg border border-rose-500/25 bg-rose-500/10 p-3 text-xs text-rose-700">
               <span className="font-medium">Previously rejected: </span>
               {payment.reviewNote}
             </div>
@@ -313,7 +316,7 @@ function ReviewDialog({ payment, onClose, onDecided }) {
                 rows={2}
                 maxLength={500}
                 placeholder="e.g. No matching transaction found in the bank statement"
-                className="mt-2 w-full resize-none rounded-lg border border-slate-800 bg-[#0b1220] p-3 text-sm text-white placeholder:text-slate-600 outline-none transition focus:border-amber-500/60 focus:ring-2 focus:ring-amber-500/20"
+                className="mt-2 w-full resize-none rounded-lg border border-slate-200 bg-[#ffffff] p-3 text-sm text-slate-900 placeholder:text-slate-500 outline-none transition focus:border-amber-500/60 focus:ring-2 focus:ring-amber-500/20"
               />
             </div>
           ) : null}
@@ -321,7 +324,7 @@ function ReviewDialog({ payment, onClose, onDecided }) {
           {error ? (
             <div
               role="alert"
-              className="flex items-start gap-2 rounded-lg border border-rose-500/30 bg-rose-500/10 p-3 text-sm text-rose-200"
+              className="flex items-start gap-2 rounded-lg border border-rose-500/30 bg-rose-500/10 p-3 text-sm text-rose-700"
             >
               <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
               <span>{error}</span>
@@ -329,12 +332,12 @@ function ReviewDialog({ payment, onClose, onDecided }) {
           ) : null}
         </div>
 
-        <div className="flex flex-col-reverse gap-2 border-t border-slate-800 p-4 sm:flex-row sm:justify-end">
+        <div className="flex flex-col-reverse gap-2 border-t border-slate-200 p-4 sm:flex-row sm:justify-end">
           <button
             type="button"
             onClick={onClose}
             disabled={Boolean(busy)}
-            className="h-10 rounded-lg border border-slate-700 px-4 text-sm font-medium text-slate-300 transition hover:bg-slate-800 disabled:opacity-50"
+            className="h-10 rounded-lg border border-slate-300 px-4 text-sm font-medium text-slate-400 transition hover:bg-slate-100 disabled:opacity-50"
           >
             Close
           </button>
@@ -344,7 +347,7 @@ function ReviewDialog({ payment, onClose, onDecided }) {
               type="button"
               onClick={reject}
               disabled={Boolean(busy)}
-              className="inline-flex h-10 items-center justify-center gap-2 rounded-lg border border-rose-500/30 bg-rose-500/10 px-4 text-sm font-semibold text-rose-300 transition hover:bg-rose-500/20 disabled:opacity-60"
+              className="inline-flex h-10 items-center justify-center gap-2 rounded-lg border border-rose-500/30 bg-rose-500/10 px-4 text-sm font-semibold text-rose-700 transition hover:bg-rose-500/20 disabled:opacity-60"
             >
               {busy === "reject" ? (
                 <Loader2 className="h-4 w-4 animate-spin" />
@@ -518,7 +521,7 @@ function ManualPayments() {
   const pendingCount = Number(counts.pending || 0);
 
   return (
-    <div className="min-h-screen bg-[#0b0f17] text-white">
+    <div className="min-h-screen text-slate-900">
       <div className="mx-auto max-w-6xl p-4 pb-16 sm:p-6 lg:p-8">
         <header className="mb-6 flex flex-wrap items-end justify-between gap-3">
           <div>
@@ -526,7 +529,7 @@ function ManualPayments() {
               Payments
             </h1>
 
-            <p className="mt-1.5 max-w-xl text-sm text-slate-400">
+            <p className="mt-1.5 max-w-xl text-sm text-slate-500">
               Manual bank, JazzCash and Easypaisa transfers. Verify each one,
               then approve to activate the plan or reject with a reason.
             </p>
@@ -537,7 +540,7 @@ function ManualPayments() {
             onClick={() => load({ silent: true })}
             disabled={isRefreshing}
             aria-label="Refresh payments"
-            className="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-slate-800 bg-[#111827] text-slate-300 transition hover:border-slate-700 hover:bg-slate-800 disabled:opacity-60"
+            className="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-slate-200 bg-[#ffffff] text-slate-400 transition hover:border-slate-300 hover:bg-slate-100 disabled:opacity-60"
           >
             <RefreshCw
               className={`h-4 w-4 ${isRefreshing ? "animate-spin" : ""}`}
@@ -546,24 +549,24 @@ function ManualPayments() {
         </header>
 
         {/* Safepay visibility */}
-        <div className="mb-5 flex flex-col gap-3 rounded-xl border border-slate-800 bg-[#111827] p-4 sm:flex-row sm:items-center sm:justify-between">
+        <div className="mb-5 flex flex-col gap-3 rounded-xl border border-slate-200 bg-[#ffffff] p-4 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex items-start gap-3">
             <div
               className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-lg ${
                 safepayEnabled
-                  ? "bg-sky-500/10 text-sky-300"
-                  : "bg-slate-800 text-slate-400"
+                  ? "bg-blue-600/10 text-blue-700"
+                  : "bg-slate-100 text-slate-500"
               }`}
             >
               {safepayEnabled ? <Eye size={17} /> : <EyeOff size={17} />}
             </div>
 
             <div>
-              <p className="text-sm font-medium text-white">
+              <p className="text-sm font-medium text-slate-900">
                 Safepay checkout
               </p>
 
-              <p className="mt-0.5 max-w-xl text-xs leading-relaxed text-slate-400">
+              <p className="mt-0.5 max-w-xl text-xs leading-relaxed text-slate-500">
                 {safepayEnabled
                   ? "Managers see the “Choose this plan” card payment button on the plans page."
                   : "Hidden — managers only see bank / JazzCash. Turn it back on once Safepay is live."}
@@ -580,8 +583,8 @@ function ManualPayments() {
             disabled={settingsLoading || savingSettings}
             className={`inline-flex h-9 shrink-0 items-center gap-2 rounded-lg border px-3 text-xs font-semibold transition disabled:cursor-not-allowed disabled:opacity-60 ${
               safepayEnabled
-                ? "border-emerald-500/30 bg-emerald-500/10 text-emerald-300 hover:bg-emerald-500/20"
-                : "border-slate-700 bg-slate-800 text-slate-300 hover:bg-slate-700"
+                ? "border-emerald-500/30 bg-emerald-500/10 text-emerald-700 hover:bg-emerald-500/20"
+                : "border-slate-300 bg-slate-100 text-slate-400 hover:bg-slate-200"
             }`}
           >
             {savingSettings ? (
@@ -597,59 +600,44 @@ function ManualPayments() {
         </div>
 
         {/* Money KPIs */}
-        <div className="mb-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-          <div className="rounded-xl border border-emerald-500/20 bg-emerald-500/[0.06] p-4">
-            <p className="text-[11px] uppercase tracking-wider text-emerald-300/70">
-              Total collected
-            </p>
-            <p className="mt-1 text-2xl font-semibold tabular-nums text-emerald-200">
-              {money(totals.paid || 0)}
-            </p>
-            <p className="mt-0.5 text-[11px] text-slate-500">
-              {Number(counts.paid || 0)} approved
-            </p>
-          </div>
+        {/* Money KPIs */}
+        <StatStrip columns={4} className="mb-5">
+          <StatTile
+            icon={Wallet}
+            label="Total collected"
+            value={money(totals.paid || 0)}
+            hint={`${Number(counts.paid || 0)} approved`}
+            tone="sage"
+          />
 
-          <div className="rounded-xl border border-amber-500/20 bg-amber-500/[0.06] p-4">
-            <p className="text-[11px] uppercase tracking-wider text-amber-300/70">
-              Awaiting review
-            </p>
-            <p className="mt-1 text-2xl font-semibold tabular-nums text-amber-200">
-              {money(totals.pending || 0)}
-            </p>
-            <p className="mt-0.5 text-[11px] text-slate-500">
-              {pendingCount} pending
-            </p>
-          </div>
+          <StatTile
+            icon={Clock}
+            label="Awaiting review"
+            value={money(totals.pending || 0)}
+            hint={`${pendingCount} pending`}
+            tone="amber"
+          />
 
-          <div className="rounded-xl border border-sky-500/20 bg-sky-500/[0.06] p-4">
-            <p className="text-[11px] uppercase tracking-wider text-sky-300/70">
-              Approved
-            </p>
-            <p className="mt-1 text-2xl font-semibold tabular-nums text-sky-200">
-              {Number(counts.paid || 0)}
-            </p>
-            <p className="mt-0.5 text-[11px] text-slate-500">
-              {money(totals.paid || 0)} collected
-            </p>
-          </div>
+          <StatTile
+            icon={CheckCircle2}
+            label="Approved"
+            value={Number(counts.paid || 0)}
+            hint={`${money(totals.paid || 0)} collected`}
+            tone="blue"
+          />
 
-          <div className="rounded-xl border border-rose-500/20 bg-rose-500/[0.06] p-4">
-            <p className="text-[11px] uppercase tracking-wider text-rose-300/70">
-              Rejected
-            </p>
-            <p className="mt-1 text-2xl font-semibold tabular-nums text-rose-200">
-              {Number(counts.rejected || 0)}
-            </p>
-            <p className="mt-0.5 text-[11px] text-slate-500">
-              {money(totals.rejected || 0)} declined
-            </p>
-          </div>
-        </div>
+          <StatTile
+            icon={XCircle}
+            label="Rejected"
+            value={Number(counts.rejected || 0)}
+            hint={`${money(totals.rejected || 0)} declined`}
+            tone="rose"
+          />
+        </StatStrip>
 
         {/* Filters */}
         <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-          <div className="inline-flex w-full rounded-lg border border-slate-800 bg-[#111827] p-1 sm:w-auto">
+          <div className="inline-flex w-full rounded-lg border border-slate-200 bg-[#ffffff] p-1 sm:w-auto">
             {TABS.map((tab) => (
               <button
                 key={tab.id}
@@ -661,8 +649,8 @@ function ManualPayments() {
                 aria-pressed={status === tab.id}
                 className={`flex-1 rounded-md px-3 py-1.5 text-xs font-medium transition sm:flex-none ${
                   status === tab.id
-                    ? "bg-slate-700 text-white"
-                    : "text-slate-400 hover:text-white"
+                    ? "bg-slate-200 text-slate-900"
+                    : "text-slate-500 hover:text-slate-900"
                 }`}
               >
                 {tab.label}
@@ -687,13 +675,13 @@ function ManualPayments() {
                 onChange={(event) => setSearchInput(event.target.value)}
                 placeholder="Reference, manager or email"
                 aria-label="Search payments"
-                className="h-10 w-full rounded-lg border border-slate-800 bg-[#0b1220] pl-9 pr-3 text-sm text-white placeholder:text-slate-600 outline-none transition focus:border-amber-500/60 focus:ring-2 focus:ring-amber-500/20 sm:w-64"
+                className="h-10 w-full rounded-lg border border-slate-200 bg-[#ffffff] pl-9 pr-3 text-sm text-slate-900 placeholder:text-slate-500 outline-none transition focus:border-amber-500/60 focus:ring-2 focus:ring-amber-500/20 sm:w-64"
               />
             </div>
 
             <button
               type="submit"
-              className="h-10 rounded-lg border border-slate-700 px-3 text-sm font-medium text-slate-300 transition hover:bg-slate-800"
+              className="h-10 rounded-lg border border-slate-300 px-3 text-sm font-medium text-slate-400 transition hover:bg-slate-100"
             >
               Search
             </button>
@@ -703,21 +691,21 @@ function ManualPayments() {
         {error ? (
           <div
             role="alert"
-            className="mb-4 flex items-start gap-2 rounded-xl border border-rose-500/30 bg-rose-500/10 p-3 text-sm text-rose-200"
+            className="mb-4 flex items-start gap-2 rounded-xl border border-rose-500/30 bg-rose-500/10 p-3 text-sm text-rose-700"
           >
             <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
             <span>{error}</span>
           </div>
         ) : null}
 
-        <div className="overflow-hidden rounded-xl border border-slate-800 bg-[#111827]">
+        <div className="overflow-hidden rounded-xl border border-slate-200 bg-[#ffffff]">
           {items.length === 0 ? (
             <div className="flex flex-col items-center px-6 py-16 text-center">
-              <div className="flex h-12 w-12 items-center justify-center rounded-xl border border-slate-800 bg-[#0b1220] text-slate-500">
+              <div className="flex h-12 w-12 items-center justify-center rounded-xl border border-slate-200 bg-[#ffffff] text-slate-500">
                 <Banknote className="h-6 w-6" />
               </div>
 
-              <h2 className="mt-4 text-sm font-semibold text-white">
+              <h2 className="mt-4 text-sm font-semibold text-slate-900">
                 No payments found
               </h2>
 
@@ -730,7 +718,7 @@ function ManualPayments() {
             <div className="overflow-x-auto">
               <table className="w-full min-w-[760px] text-left text-sm">
                 <thead>
-                  <tr className="border-b border-slate-800 text-[11px] uppercase tracking-wide text-slate-500">
+                  <tr className="border-b border-slate-200 text-[11px] uppercase tracking-wide text-slate-500">
                     <th className="px-4 py-3 font-medium">Manager</th>
                     <th className="px-4 py-3 font-medium">Plan</th>
                     <th className="px-4 py-3 font-medium">Amount</th>
@@ -750,10 +738,10 @@ function ManualPayments() {
                     return (
                       <tr
                         key={payment._id}
-                        className="border-b border-slate-800/70 last:border-0 hover:bg-white/[0.02]"
+                        className="border-b border-slate-200 last:border-0 hover:bg-slate-100"
                       >
                         <td className="px-4 py-3">
-                          <p className="max-w-[170px] truncate font-medium text-white">
+                          <p className="max-w-[170px] truncate font-medium text-slate-900">
                             {manager.name}
                           </p>
 
@@ -763,7 +751,7 @@ function ManualPayments() {
                         </td>
 
                         <td className="px-4 py-3">
-                          <p className="capitalize text-slate-200">
+                          <p className="capitalize text-slate-800">
                             {payment.planId?.plan ||
                               payment.planSnapshot?.plan ||
                               "—"}
@@ -776,7 +764,7 @@ function ManualPayments() {
                           </p>
                         </td>
 
-                        <td className="whitespace-nowrap px-4 py-3 font-semibold tabular-nums text-emerald-300">
+                        <td className="whitespace-nowrap px-4 py-3 font-semibold tabular-nums text-emerald-700">
                           {money(payment.amount)}
                         </td>
 
@@ -794,17 +782,17 @@ function ManualPayments() {
                                   src={payment.proofUrl}
                                   alt="Payment receipt"
                                   loading="lazy"
-                                  className="h-10 w-10 rounded-md border border-slate-700 object-cover transition hover:border-amber-500/60"
+                                  className="h-10 w-10 rounded-md border border-slate-300 object-cover transition hover:border-amber-500/60"
                                 />
                               </a>
                             ) : (
-                              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-md border border-dashed border-slate-800 text-[10px] text-slate-600">
+                              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-md border border-dashed border-slate-200 text-[10px] text-slate-500">
                                 —
                               </span>
                             )}
 
                             <div className="min-w-0">
-                              <p className="max-w-[130px] truncate font-mono text-xs text-slate-300">
+                              <p className="max-w-[130px] truncate font-mono text-xs text-slate-400">
                                 {payment.reference || "—"}
                               </p>
 
@@ -813,13 +801,13 @@ function ManualPayments() {
                                   href={payment.proofUrl}
                                   target="_blank"
                                   rel="noreferrer"
-                                  className="inline-flex items-center gap-1 text-[11px] text-sky-400 hover:text-sky-300"
+                                  className="inline-flex items-center gap-1 text-[11px] text-blue-600 hover:text-blue-700"
                                 >
                                   Receipt
                                   <ExternalLink className="h-3 w-3" />
                                 </a>
                               ) : (
-                                <span className="text-[11px] text-slate-600">
+                                <span className="text-[11px] text-slate-500">
                                   No receipt
                                 </span>
                               )}
@@ -835,7 +823,7 @@ function ManualPayments() {
                           </span>
                         </td>
 
-                        <td className="whitespace-nowrap px-4 py-3 text-xs text-slate-400">
+                        <td className="whitespace-nowrap px-4 py-3 text-xs text-slate-500">
                           {formatDateTime(payment.createdAt)}
                         </td>
 
@@ -845,8 +833,8 @@ function ManualPayments() {
                             onClick={() => setActive(payment)}
                             className={`inline-flex h-8 items-center gap-1.5 rounded-lg border px-2.5 text-xs font-medium transition ${
                               payment.status === "pending"
-                                ? "border-amber-500/30 bg-amber-500/10 text-amber-200 hover:bg-amber-500/20"
-                                : "border-slate-700 text-slate-300 hover:bg-slate-800"
+                                ? "border-amber-500/30 bg-amber-500/10 text-amber-700 hover:bg-amber-500/20"
+                                : "border-slate-300 text-slate-400 hover:bg-slate-100"
                             }`}
                           >
                             {payment.status === "pending" ? "Review" : "View"}
@@ -876,7 +864,7 @@ function ManualPayments() {
               type="button"
               onClick={() => setPage((current) => Math.max(1, current - 1))}
               disabled={page <= 1}
-              className="inline-flex h-8 items-center gap-1 rounded-lg border border-slate-800 px-2.5 font-medium text-slate-300 transition hover:bg-slate-800 disabled:cursor-not-allowed disabled:opacity-40"
+              className="inline-flex h-8 items-center gap-1 rounded-lg border border-slate-200 px-2.5 font-medium text-slate-400 transition hover:bg-slate-100 disabled:cursor-not-allowed disabled:opacity-40"
             >
               <ChevronLeft className="h-3.5 w-3.5" />
               Prev
@@ -892,7 +880,7 @@ function ManualPayments() {
                 setPage((current) => Math.min(totalPages, current + 1))
               }
               disabled={page >= totalPages}
-              className="inline-flex h-8 items-center gap-1 rounded-lg border border-slate-800 px-2.5 font-medium text-slate-300 transition hover:bg-slate-800 disabled:cursor-not-allowed disabled:opacity-40"
+              className="inline-flex h-8 items-center gap-1 rounded-lg border border-slate-200 px-2.5 font-medium text-slate-400 transition hover:bg-slate-100 disabled:cursor-not-allowed disabled:opacity-40"
             >
               Next
               <ChevronRight className="h-3.5 w-3.5" />

@@ -10,13 +10,16 @@ import {
   FileText,
   Inbox,
   Loader2,
+  LogIn,
+  LogOut,
   MapPin,
   RefreshCw,
+  Timer,
   Users,
   Wallet,
   XCircle,
 } from "lucide-react";
-
+import { StatTile, StatStrip } from "../../DashboardKit.jsx";
 import { context } from "../../../context/context.jsx";
 import { getMonthlyReportAPI } from "../../../api/report.api.js";
 import { downloadMonthlyReportPdf, downloadTaskReportPdf } from "../../../utils/reportPdf.js";
@@ -78,22 +81,22 @@ const workerName = (row) =>
 const STATUS = {
   approved: {
     label: "Approved",
-    className: "border-emerald-500/20 bg-emerald-500/10 text-emerald-300",
+    className: "border-emerald-500/20 bg-emerald-500/10 text-emerald-700",
     Icon: CheckCircle2,
   },
   rejected: {
     label: "Rejected",
-    className: "border-rose-500/20 bg-rose-500/10 text-rose-300",
+    className: "border-rose-500/20 bg-rose-500/10 text-rose-700",
     Icon: XCircle,
   },
   pending_review: {
     label: "Pending review",
-    className: "border-amber-500/20 bg-amber-500/10 text-amber-300",
+    className: "border-amber-500/20 bg-amber-500/10 text-amber-700",
     Icon: Clock,
   },
   in_progress: {
     label: "In progress",
-    className: "border-sky-500/20 bg-sky-500/10 text-sky-300",
+    className: "border-blue-500/20 bg-blue-600/10 text-blue-700",
     Icon: Clock,
   },
 };
@@ -108,7 +111,7 @@ const focusRing =
 function StatusBadge({ status }) {
   const config = STATUS[status] || {
     label: status || "—",
-    className: "border-slate-700 bg-slate-800/60 text-slate-300",
+    className: "border-slate-300 bg-slate-100 text-slate-400",
     Icon: AlertCircle,
   };
   const Icon = config.Icon;
@@ -120,24 +123,6 @@ function StatusBadge({ status }) {
       <Icon className="h-3.5 w-3.5" />
       {config.label}
     </span>
-  );
-}
-
-function SummaryCard({ icon: Icon, label, value, accent }) {
-  return (
-    <div className="rounded-2xl border border-slate-800 bg-[#111827] p-4">
-      <div className="flex items-center gap-2">
-        <span
-          className={`flex h-8 w-8 items-center justify-center rounded-lg border ${accent}`}
-        >
-          <Icon className="h-4 w-4" />
-        </span>
-        <p className="text-[11px] font-semibold uppercase tracking-wide text-slate-500">
-          {label}
-        </p>
-      </div>
-      <p className="mt-3 text-xl font-bold tracking-tight text-white">{value}</p>
-    </div>
   );
 }
 
@@ -155,7 +140,7 @@ function PhotoBlock({ label, url, time }) {
     <div className="min-w-0">
       <p className="mb-2 text-[11px] font-semibold uppercase tracking-wide text-slate-500">
         {label}
-        {time ? <span className="ml-1.5 normal-case text-slate-400">• {time}</span> : null}
+        {time ? <span className="ml-1.5 normal-case text-slate-500">• {time}</span> : null}
       </p>
 
       {url ? (
@@ -163,7 +148,7 @@ function PhotoBlock({ label, url, time }) {
           href={url}
           target="_blank"
           rel="noreferrer"
-          className="block overflow-hidden rounded-xl border border-slate-800 bg-[#0b1220]"
+          className="block overflow-hidden rounded-xl border border-slate-200 bg-[#ffffff]"
           title="Open photo in new tab"
         >
           <img
@@ -174,7 +159,7 @@ function PhotoBlock({ label, url, time }) {
           />
         </a>
       ) : (
-        <div className="flex h-44 items-center justify-center rounded-xl border border-dashed border-slate-800 bg-[#0b1220] text-xs text-slate-500">
+        <div className="flex h-44 items-center justify-center rounded-xl border border-dashed border-slate-200 bg-[#ffffff] text-xs text-slate-500">
           No photo
         </div>
       )}
@@ -223,7 +208,7 @@ function ReportsPage() {
           setData(null);
           setError(
             requestError?.response?.data?.message ||
-              "Could not load the report. Please try again."
+            "Could not load the report. Please try again."
           );
         }
       } finally {
@@ -291,19 +276,19 @@ function ReportsPage() {
   const hasLocation = Number.isFinite(lat) && Number.isFinite(lng);
 
   return (
-    <div className="min-h-screen p-4 text-slate-200 sm:p-6 lg:p-8">
+    <div className="min-h-screen p-4 text-slate-800 sm:p-6 lg:p-8">
       <div className="mx-auto max-w-6xl">
         {/* Header */}
         <header className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
           <div className="flex items-start gap-3">
-            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-violet-500/20 bg-violet-500/10 text-violet-300">
+            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-violet-500/20 bg-violet-500/10 text-violet-700">
               <FileText className="h-5 w-5" />
             </div>
             <div>
-              <h1 className="text-xl font-bold tracking-tight text-white sm:text-2xl">
+              <h1 className="text-xl font-bold tracking-tight text-slate-900 sm:text-2xl">
                 Work Reports
               </h1>
-              <p className="mt-1 text-xs text-slate-400 sm:text-sm">
+              <p className="mt-1 text-xs text-slate-500 sm:text-sm">
                 Monthly attendance, hours, and payment proof in one place.
               </p>
             </div>
@@ -313,7 +298,7 @@ function ReportsPage() {
             type="button"
             onClick={handleDownloadMonthly}
             disabled={pdfBusy || loading || !hasRows}
-            className={`inline-flex h-10 items-center justify-center gap-2 rounded-xl border border-violet-500/30 bg-violet-500/15 px-4 text-sm font-semibold text-violet-200 transition hover:border-violet-400/50 hover:bg-violet-500/25 disabled:cursor-not-allowed disabled:opacity-50 ${focusRing}`}
+            className={`inline-flex h-10 items-center justify-center gap-2 rounded-xl border border-violet-500/30 bg-violet-500/15 px-4 text-sm font-semibold text-violet-700 transition hover:border-violet-400/50 hover:bg-violet-500/25 disabled:cursor-not-allowed disabled:opacity-50 ${focusRing}`}
           >
             {pdfBusy ? (
               <Loader2 className="h-4 w-4 animate-spin" />
@@ -325,26 +310,26 @@ function ReportsPage() {
         </header>
 
         {/* Filters */}
-        <section className="mb-6 rounded-2xl border border-slate-800 bg-[#111827] p-4">
+        <section className="mb-6 rounded-2xl border border-slate-200 bg-[#ffffff] p-4">
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
-              <label className="flex items-center gap-2 text-xs font-medium text-slate-400">
+              <label className="flex items-center gap-2 text-xs font-medium text-slate-500">
                 <CalendarDays className="h-4 w-4 text-slate-500" />
                 Month
                 <input
                   type="month"
                   value={month}
                   onChange={(event) => setMonth(event.target.value)}
-                  className={`h-10 rounded-xl border border-slate-700 bg-[#0b1220] px-3 text-sm text-slate-200 [color-scheme:dark] transition hover:border-slate-600 ${focusRing}`}
+                  className={`h-10 rounded-xl border border-slate-300 bg-[#ffffff] px-3 text-sm text-slate-800 [color-scheme:dark] transition hover:border-slate-300 ${focusRing}`}
                 />
               </label>
 
-              <label className="flex cursor-pointer items-center gap-2 text-xs font-medium text-slate-400">
+              <label className="flex cursor-pointer items-center gap-2 text-xs font-medium text-slate-500">
                 <input
                   type="checkbox"
                   checked={includePending}
                   onChange={(event) => setIncludePending(event.target.checked)}
-                  className="h-4 w-4 rounded border-slate-600 bg-[#0b1220] accent-violet-500"
+                  className="h-4 w-4 rounded border-slate-300 bg-[#ffffff] accent-violet-500"
                 />
                 Include pending & rejected
               </label>
@@ -358,7 +343,7 @@ function ReportsPage() {
                 type="button"
                 onClick={() => setReloadKey((key) => key + 1)}
                 disabled={loading}
-                className={`inline-flex h-9 items-center gap-2 rounded-lg border border-slate-700 bg-slate-800/50 px-3 text-xs font-medium text-slate-300 transition hover:border-slate-600 hover:bg-slate-800 disabled:opacity-50 ${focusRing}`}
+                className={`inline-flex h-9 items-center gap-2 rounded-lg border border-slate-300 bg-slate-100 px-3 text-xs font-medium text-slate-400 transition hover:border-slate-300 hover:bg-slate-100 disabled:opacity-50 ${focusRing}`}
               >
                 <RefreshCw
                   className={`h-3.5 w-3.5 ${loading ? "animate-spin" : ""}`}
@@ -377,18 +362,18 @@ function ReportsPage() {
         ) : error ? (
           <div className="rounded-2xl border border-rose-500/20 bg-rose-500/[0.06] p-6">
             <div className="flex items-start gap-3">
-              <AlertCircle className="mt-0.5 h-5 w-5 shrink-0 text-rose-400" />
+              <AlertCircle className="mt-0.5 h-5 w-5 shrink-0 text-rose-600" />
               <div>
-                <h2 className="text-sm font-semibold text-rose-200">
+                <h2 className="text-sm font-semibold text-rose-700">
                   Could not load report
                 </h2>
-                <p className="mt-1 text-xs leading-relaxed text-rose-200/70">
+                <p className="mt-1 text-xs leading-relaxed text-rose-700/70">
                   {error}
                 </p>
                 <button
                   type="button"
                   onClick={() => setReloadKey((key) => key + 1)}
-                  className={`mt-3 inline-flex h-9 items-center gap-2 rounded-lg border border-rose-500/30 bg-rose-500/10 px-3 text-xs font-medium text-rose-200 transition hover:bg-rose-500/20 ${focusRing}`}
+                  className={`mt-3 inline-flex h-9 items-center gap-2 rounded-lg border border-rose-500/30 bg-rose-500/10 px-3 text-xs font-medium text-rose-700 transition hover:bg-rose-500/20 ${focusRing}`}
                 >
                   <RefreshCw className="h-3.5 w-3.5" />
                   Try again
@@ -397,11 +382,11 @@ function ReportsPage() {
             </div>
           </div>
         ) : !month ? (
-          <div className="rounded-2xl border border-slate-800 bg-[#111827] px-4 py-12 text-center">
-            <div className="mx-auto mb-3 flex h-11 w-11 items-center justify-center rounded-xl border border-slate-800 bg-slate-800/50 text-slate-500">
+          <div className="rounded-2xl border border-slate-200 bg-[#ffffff] px-4 py-12 text-center">
+            <div className="mx-auto mb-3 flex h-11 w-11 items-center justify-center rounded-xl border border-slate-200 bg-slate-100 text-slate-500">
               <CalendarDays className="h-5 w-5" />
             </div>
-            <h3 className="text-sm font-semibold text-white">Select a month</h3>
+            <h3 className="text-sm font-semibold text-slate-900">Select a month</h3>
             <p className="mt-1 text-xs text-slate-500">
               Choose a month above to view its work report.
             </p>
@@ -409,39 +394,44 @@ function ReportsPage() {
         ) : (
           <>
             {/* Summary */}
-            <section className="mb-6 grid grid-cols-2 gap-3 lg:grid-cols-4">
-              <SummaryCard
+            {/* Summary */}
+            <StatStrip columns={4} className="mb-6">
+              <StatTile
                 icon={CheckCircle2}
                 label="Approved tasks"
                 value={String(summary.approved ?? summary.totalTasks ?? 0)}
-                accent="border-emerald-500/20 bg-emerald-500/10 text-emerald-300"
+                hint={monthLabel(month)}
+                tone="sage"
               />
-              <SummaryCard
+              <StatTile
                 icon={Clock}
                 label="Total hours"
                 value={formatHours(summary.totalHours)}
-                accent="border-sky-500/20 bg-sky-500/10 text-sky-300"
+                hint="Logged work time"
+                tone="blue"
               />
-              <SummaryCard
+              <StatTile
                 icon={Wallet}
                 label="Total amount"
                 value={formatMoney(summary.totalAmount)}
-                accent="border-amber-500/20 bg-amber-500/10 text-amber-300"
+                hint="Payable total"
+                tone="amber"
               />
-              <SummaryCard
+              <StatTile
                 icon={Users}
                 label="Workers"
                 value={String(byWorker.length)}
-                accent="border-violet-500/20 bg-violet-500/10 text-violet-300"
+                hint="Active in report"
+                tone="slate"
               />
-            </section>
+            </StatStrip>
 
             {/* Grouped tables */}
             <section className="mb-6 grid grid-cols-1 gap-4 lg:grid-cols-2">
-              <div className="overflow-hidden rounded-2xl border border-slate-800 bg-[#111827]">
-                <div className="flex items-center gap-2 border-b border-slate-800 px-4 py-3">
-                  <Users className="h-4 w-4 text-violet-300" />
-                  <h2 className="text-sm font-semibold text-white">
+              <div className="overflow-hidden rounded-2xl border border-slate-200 bg-[#ffffff]">
+                <div className="flex items-center gap-2 border-b border-slate-200 px-4 py-3">
+                  <Users className="h-4 w-4 text-violet-700" />
+                  <h2 className="text-sm font-semibold text-slate-900">
                     By worker
                   </h2>
                 </div>
@@ -451,7 +441,7 @@ function ReportsPage() {
                 ) : (
                   <div className="overflow-x-auto">
                     <table className="w-full text-left text-xs">
-                      <thead className="bg-[#0b1220] text-[10px] uppercase tracking-wide text-slate-500">
+                      <thead className="bg-[#ffffff] text-[10px] uppercase tracking-wide text-slate-500">
                         <tr>
                           <th className="px-4 py-2.5 font-semibold">Worker</th>
                           <th className="px-3 py-2.5 text-right font-semibold">Tasks</th>
@@ -459,19 +449,19 @@ function ReportsPage() {
                           <th className="px-4 py-2.5 text-right font-semibold">Amount</th>
                         </tr>
                       </thead>
-                      <tbody className="divide-y divide-slate-800/80">
+                      <tbody className="divide-y divide-slate-200">
                         {byWorker.map((item) => (
-                          <tr key={item.workerId || item.name} className="hover:bg-white/[0.03]">
-                            <td className="px-4 py-3 font-medium text-slate-200">
+                          <tr key={item.workerId || item.name} className="hover:bg-slate-100">
+                            <td className="px-4 py-3 font-medium text-slate-800">
                               {item.name || "Unknown worker"}
                             </td>
-                            <td className="px-3 py-3 text-right text-slate-300">
+                            <td className="px-3 py-3 text-right text-slate-400">
                               {item.tasks ?? 0}
                             </td>
-                            <td className="px-3 py-3 text-right text-slate-300">
+                            <td className="px-3 py-3 text-right text-slate-400">
                               {Number(item.hours || 0).toFixed(2)}
                             </td>
-                            <td className="px-4 py-3 text-right font-semibold text-white">
+                            <td className="px-4 py-3 text-right font-semibold text-slate-900">
                               {formatMoney(item.amount)}
                             </td>
                           </tr>
@@ -482,10 +472,10 @@ function ReportsPage() {
                 )}
               </div>
 
-              <div className="overflow-hidden rounded-2xl border border-slate-800 bg-[#111827]">
-                <div className="flex items-center gap-2 border-b border-slate-800 px-4 py-3">
-                  <Building2 className="h-4 w-4 text-sky-300" />
-                  <h2 className="text-sm font-semibold text-white">By site</h2>
+              <div className="overflow-hidden rounded-2xl border border-slate-200 bg-[#ffffff]">
+                <div className="flex items-center gap-2 border-b border-slate-200 px-4 py-3">
+                  <Building2 className="h-4 w-4 text-blue-700" />
+                  <h2 className="text-sm font-semibold text-slate-900">By site</h2>
                 </div>
 
                 {bySite.length === 0 ? (
@@ -493,7 +483,7 @@ function ReportsPage() {
                 ) : (
                   <div className="overflow-x-auto">
                     <table className="w-full text-left text-xs">
-                      <thead className="bg-[#0b1220] text-[10px] uppercase tracking-wide text-slate-500">
+                      <thead className="bg-[#ffffff] text-[10px] uppercase tracking-wide text-slate-500">
                         <tr>
                           <th className="px-4 py-2.5 font-semibold">Site</th>
                           <th className="px-3 py-2.5 text-right font-semibold">Tasks</th>
@@ -501,19 +491,19 @@ function ReportsPage() {
                           <th className="px-4 py-2.5 text-right font-semibold">Amount</th>
                         </tr>
                       </thead>
-                      <tbody className="divide-y divide-slate-800/80">
+                      <tbody className="divide-y divide-slate-200">
                         {bySite.map((item) => (
-                          <tr key={item.site} className="hover:bg-white/[0.03]">
-                            <td className="px-4 py-3 font-medium text-slate-200">
+                          <tr key={item.site} className="hover:bg-slate-100">
+                            <td className="px-4 py-3 font-medium text-slate-800">
                               {item.site || "Unnamed site"}
                             </td>
-                            <td className="px-3 py-3 text-right text-slate-300">
+                            <td className="px-3 py-3 text-right text-slate-400">
                               {item.tasks ?? 0}
                             </td>
-                            <td className="px-3 py-3 text-right text-slate-300">
+                            <td className="px-3 py-3 text-right text-slate-400">
                               {Number(item.hours || 0).toFixed(2)}
                             </td>
-                            <td className="px-4 py-3 text-right font-semibold text-white">
+                            <td className="px-4 py-3 text-right font-semibold text-slate-900">
                               {formatMoney(item.amount)}
                             </td>
                           </tr>
@@ -526,14 +516,14 @@ function ReportsPage() {
             </section>
 
             {/* Detail records */}
-            <section className="overflow-hidden rounded-2xl border border-slate-800 bg-[#111827]">
-              <div className="flex items-center justify-between gap-3 border-b border-slate-800 px-4 py-3">
+            <section className="overflow-hidden rounded-2xl border border-slate-200 bg-[#ffffff]">
+              <div className="flex items-center justify-between gap-3 border-b border-slate-200 px-4 py-3">
                 <div className="flex items-center gap-2">
-                  <FileText className="h-4 w-4 text-slate-400" />
-                  <h2 className="text-sm font-semibold text-white">
+                  <FileText className="h-4 w-4 text-slate-500" />
+                  <h2 className="text-sm font-semibold text-slate-900">
                     Work records
                   </h2>
-                  <span className="rounded-full border border-slate-700 bg-slate-800/60 px-2 py-0.5 text-[10px] font-semibold text-slate-400">
+                  <span className="rounded-full border border-slate-300 bg-slate-100 px-2 py-0.5 text-[10px] font-semibold text-slate-500">
                     {rows.length}
                   </span>
                 </div>
@@ -544,10 +534,10 @@ function ReportsPage() {
 
               {!hasRows ? (
                 <div className="px-4 py-12 text-center">
-                  <div className="mx-auto mb-3 flex h-11 w-11 items-center justify-center rounded-xl border border-slate-800 bg-slate-800/50 text-slate-500">
+                  <div className="mx-auto mb-3 flex h-11 w-11 items-center justify-center rounded-xl border border-slate-200 bg-slate-100 text-slate-500">
                     <Inbox className="h-5 w-5" />
                   </div>
-                  <h3 className="text-sm font-semibold text-white">
+                  <h3 className="text-sm font-semibold text-slate-900">
                     No records for this month
                   </h3>
                   <p className="mt-1 text-xs text-slate-500">
@@ -557,7 +547,7 @@ function ReportsPage() {
               ) : (
                 <div className="overflow-x-auto">
                   <table className="w-full min-w-[860px] text-left text-xs">
-                    <thead className="bg-[#0b1220] text-[10px] uppercase tracking-wide text-slate-500">
+                    <thead className="bg-[#ffffff] text-[10px] uppercase tracking-wide text-slate-500">
                       <tr>
                         <th className="px-4 py-2.5 font-semibold">Date</th>
                         <th className="px-3 py-2.5 font-semibold">Task</th>
@@ -570,7 +560,7 @@ function ReportsPage() {
                         <th className="px-4 py-2.5 text-right font-semibold">Detail</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-slate-800/80">
+                    <tbody className="divide-y divide-slate-200">
                       {rows.map((row) => (
                         <tr
                           key={row._id}
@@ -582,39 +572,39 @@ function ReportsPage() {
                               setSelected(row);
                             }
                           }}
-                          className="cursor-pointer transition hover:bg-white/[0.03] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-violet-400/60"
+                          className="cursor-pointer transition hover:bg-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-violet-400/60"
                         >
-                          <td className="whitespace-nowrap px-4 py-3 text-slate-400">
+                          <td className="whitespace-nowrap px-4 py-3 text-slate-500">
                             {formatDate(row.checkIn?.time)}
                           </td>
                           <td className="max-w-[220px] px-3 py-3">
-                            <p className="truncate font-medium text-slate-200">
+                            <p className="truncate font-medium text-slate-800">
                               {row.taskSnapshot?.title || "Untitled task"}
                             </p>
                             <p className="truncate text-[11px] text-slate-500">
                               {row.taskSnapshot?.siteName || "No site"}
                             </p>
                           </td>
-                          <td className="whitespace-nowrap px-3 py-3 text-slate-300">
+                          <td className="whitespace-nowrap px-3 py-3 text-slate-400">
                             {workerName(row)}
                           </td>
-                          <td className="whitespace-nowrap px-3 py-3 text-slate-400">
+                          <td className="whitespace-nowrap px-3 py-3 text-slate-500">
                             {formatTime(row.checkIn?.time)}
                           </td>
-                          <td className="whitespace-nowrap px-3 py-3 text-slate-400">
+                          <td className="whitespace-nowrap px-3 py-3 text-slate-500">
                             {formatTime(row.checkOut?.time)}
                           </td>
-                          <td className="whitespace-nowrap px-3 py-3 text-right text-slate-300">
+                          <td className="whitespace-nowrap px-3 py-3 text-right text-slate-400">
                             {Number(row.totalHours || 0).toFixed(2)}
                           </td>
-                          <td className="whitespace-nowrap px-3 py-3 text-right font-semibold text-white">
+                          <td className="whitespace-nowrap px-3 py-3 text-right font-semibold text-slate-900">
                             {formatMoney(row.totalAmount)}
                           </td>
                           <td className="whitespace-nowrap px-3 py-3">
                             <StatusBadge status={row.status} />
                           </td>
                           <td className="whitespace-nowrap px-4 py-3 text-right">
-                            <span className="text-[11px] font-semibold text-violet-300">
+                            <span className="text-[11px] font-semibold text-violet-700">
                               View
                             </span>
                           </td>
@@ -637,8 +627,8 @@ function ReportsPage() {
         subtitle={
           selected
             ? `${selected.taskSnapshot?.siteName || "No site"} • ${formatDate(
-                selected.checkIn?.time
-              )} • ${workerName(selected)}`
+              selected.checkIn?.time
+            )} • ${workerName(selected)}`
             : ""
         }
         maxWidth="max-w-3xl"
@@ -648,55 +638,42 @@ function ReportsPage() {
             <div className="flex flex-wrap items-center gap-2">
               <StatusBadge status={selected.status} />
               {selected.attempt > 1 ? (
-                <span className="rounded-full border border-slate-700 bg-slate-800/60 px-2.5 py-1 text-[11px] font-medium text-slate-300">
+                <span className="rounded-full border border-slate-300 bg-slate-100 px-2.5 py-1 text-[11px] font-medium text-slate-400">
                   Attempt {selected.attempt}
                 </span>
               ) : null}
             </div>
 
-            <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-              <div className="rounded-xl border border-slate-800 bg-[#0b1220] p-3">
-                <p className="text-[10px] font-semibold uppercase tracking-wide text-slate-500">
-                  Check-in
-                </p>
-                <p className="mt-1 text-sm font-semibold text-white">
-                  {formatTime(selected.checkIn?.time)}
-                </p>
-                <p className="text-[11px] text-slate-500">
-                  {formatDate(selected.checkIn?.time)}
-                </p>
-              </div>
-
-              <div className="rounded-xl border border-slate-800 bg-[#0b1220] p-3">
-                <p className="text-[10px] font-semibold uppercase tracking-wide text-slate-500">
-                  Check-out
-                </p>
-                <p className="mt-1 text-sm font-semibold text-white">
-                  {formatTime(selected.checkOut?.time)}
-                </p>
-                <p className="text-[11px] text-slate-500">
-                  {formatDate(selected.checkOut?.time)}
-                </p>
-              </div>
-
-              <div className="rounded-xl border border-slate-800 bg-[#0b1220] p-3">
-                <p className="text-[10px] font-semibold uppercase tracking-wide text-slate-500">
-                  Hours
-                </p>
-                <p className="mt-1 text-sm font-semibold text-white">
-                  {formatHours(selected.totalHours)}
-                </p>
-              </div>
-
-              <div className="rounded-xl border border-slate-800 bg-[#0b1220] p-3">
-                <p className="text-[10px] font-semibold uppercase tracking-wide text-slate-500">
-                  Amount
-                </p>
-                <p className="mt-1 text-sm font-semibold text-white">
-                  {formatMoney(selected.totalAmount)}
-                </p>
-              </div>
-            </div>
+            <StatStrip columns={4}>
+              <StatTile
+                icon={LogIn}
+                tone="blue"
+                label="Check-in"
+                value={formatTime(selected.checkIn?.time)}
+                hint={formatDate(selected.checkIn?.time)}
+              />
+              <StatTile
+                icon={LogOut}
+                tone="sage"
+                label="Check-out"
+                value={formatTime(selected.checkOut?.time)}
+                hint={formatDate(selected.checkOut?.time)}
+              />
+              <StatTile
+                icon={Timer}
+                tone="amber"
+                label="Hours"
+                value={formatHours(selected.totalHours)}
+                hint="Logged work time"
+              />
+              <StatTile
+                icon={Wallet}
+                tone="slate"
+                label="Amount"
+                value={formatMoney(selected.totalAmount)}
+                hint="Payable total"
+              />
+            </StatStrip>
 
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <PhotoBlock
@@ -711,7 +688,7 @@ function ReportsPage() {
               />
             </div>
 
-            <div className="flex flex-col gap-3 rounded-xl border border-slate-800 bg-[#0b1220] p-4 sm:flex-row sm:items-center sm:justify-between">
+            <div className="flex flex-col gap-3 rounded-xl border border-slate-200 bg-[#ffffff] p-4 sm:flex-row sm:items-center sm:justify-between">
               <div className="min-w-0">
                 <p className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wide text-slate-500">
                   <MapPin className="h-3.5 w-3.5" />
@@ -723,7 +700,7 @@ function ReportsPage() {
                     href={`https://www.google.com/maps?q=${lat},${lng}`}
                     target="_blank"
                     rel="noreferrer"
-                    className="mt-1 inline-block text-xs font-medium text-sky-300 hover:text-sky-200"
+                    className="mt-1 inline-block text-xs font-medium text-blue-700 hover:text-blue-700"
                   >
                     {lat.toFixed(6)}, {lng.toFixed(6)} — View on map
                   </a>
@@ -738,7 +715,7 @@ function ReportsPage() {
                 type="button"
                 onClick={handleDownloadTask}
                 disabled={taskPdfBusy}
-                className={`inline-flex h-9 shrink-0 items-center justify-center gap-2 rounded-lg border border-violet-500/30 bg-violet-500/15 px-3 text-xs font-semibold text-violet-200 transition hover:bg-violet-500/25 disabled:opacity-50 ${focusRing}`}
+                className={`inline-flex h-9 shrink-0 items-center justify-center gap-2 rounded-lg border border-violet-500/30 bg-violet-500/15 px-3 text-xs font-semibold text-violet-700 transition hover:bg-violet-500/25 disabled:opacity-50 ${focusRing}`}
               >
                 {taskPdfBusy ? (
                   <Loader2 className="h-3.5 w-3.5 animate-spin" />
@@ -751,10 +728,10 @@ function ReportsPage() {
 
             {selected.review?.reason ? (
               <div className="rounded-xl border border-rose-500/20 bg-rose-500/[0.06] p-4">
-                <p className="text-[11px] font-semibold uppercase tracking-wide text-rose-300">
+                <p className="text-[11px] font-semibold uppercase tracking-wide text-rose-700">
                   Rejection reason
                 </p>
-                <p className="mt-1 text-xs leading-relaxed text-rose-100/80">
+                <p className="mt-1 text-xs leading-relaxed text-rose-800/80">
                   {selected.review.reason}
                 </p>
               </div>

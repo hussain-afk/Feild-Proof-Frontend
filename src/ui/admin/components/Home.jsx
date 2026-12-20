@@ -1,18 +1,25 @@
-
-import { useContext, useState } from "react";
+import { Fragment, useContext, useState } from "react";
 import {
   Activity,
   Search,
   X,
   RefreshCw,
   ArrowDownUp,
-  CalendarDays,
-  CalendarRange,
-  Zap,
 } from "lucide-react";
 import { context } from "../../../context/context.jsx";
 import LoadingState from "../../LoadingState.jsx";
 import DashboardCharts from "./DashboardCharts.jsx";
+import {
+  btnPrimary,
+  btnGhost,
+  inputSoft,
+  focusRing,
+  displayName,
+  greetingWord,
+  Card,
+  PageHead,
+  Pill,
+} from "../../DashboardKit.jsx";
 
 /* ------------------------------------------------------------------ */
 /* Settings                                                             */
@@ -24,40 +31,23 @@ const FILTERS = [
   { id: "week", label: "Last 7 days" },
 ];
 
-const FEED_DOT = {
-  login: "bg-emerald-400",
-  logout: "bg-slate-400",
-  register: "bg-blue-400",
-  create: "bg-amber-400",
-  update: "bg-orange-400",
-  delete: "bg-rose-400",
-  checkin: "bg-cyan-400",
-  checkout: "bg-indigo-400",
-  approve: "bg-green-400",
-  reject: "bg-red-500",
-  ban: "bg-red-600",
-  unban: "bg-lime-400",
-  assign: "bg-violet-400",
-  invite: "bg-pink-400",
-  other: "bg-[#5f7191]",
-};
-
-const FEED_LABEL = {
-  login: "Login",
-  logout: "Logout",
-  register: "Registration",
-  create: "Created",
-  update: "Updated",
-  delete: "Deleted",
-  checkin: "Check-in",
-  checkout: "Check-out",
-  approve: "Approved",
-  reject: "Rejected",
-  ban: "Banned",
-  unban: "Unbanned",
-  assign: "Assigned",
-  invite: "Invitation",
-  other: "Activity",
+// Muted activity tones (soft mockup palette)
+const FEED_META = {
+  login: { label: "Login", tone: "sage", color: "#7ba899" },
+  logout: { label: "Logout", tone: "slate", color: "#9aa7b5" },
+  register: { label: "Registration", tone: "blue", color: "#6b90b8" },
+  create: { label: "Created", tone: "sage", color: "#7ba899" },
+  update: { label: "Updated", tone: "amber", color: "#c2a06d" },
+  delete: { label: "Deleted", tone: "rose", color: "#c08a87" },
+  checkin: { label: "Check-in", tone: "blue", color: "#6b90b8" },
+  checkout: { label: "Check-out", tone: "blue", color: "#6b90b8" },
+  approve: { label: "Approved", tone: "sage", color: "#7ba899" },
+  reject: { label: "Rejected", tone: "rose", color: "#c08a87" },
+  ban: { label: "Banned", tone: "rose", color: "#c08a87" },
+  unban: { label: "Unbanned", tone: "sage", color: "#7ba899" },
+  assign: { label: "Assigned", tone: "blue", color: "#6b90b8" },
+  invite: { label: "Invitation", tone: "amber", color: "#c2a06d" },
+  other: { label: "Activity", tone: "slate", color: "#9aa7b5" },
 };
 
 /* ------------------------------------------------------------------ */
@@ -195,26 +185,6 @@ const groupByDay = (list) => {
 /* Small pieces                                                         */
 /* ------------------------------------------------------------------ */
 
-function StatCard({ icon: Icon, label, value }) {
-  return (
-    <div className="flex items-center gap-3.5 rounded-2xl border border-[#1d2b45] bg-[#0a1220] p-4">
-      <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-[#38bdf8]/20 bg-[#38bdf8]/10">
-        <Icon className="h-5 w-5 text-[#38bdf8]" />
-      </div>
-
-      <div className="min-w-0">
-        <p className="truncate text-[11px] font-medium uppercase tracking-wider text-[#5f7191]">
-          {label}
-        </p>
-
-        <p className="mt-0.5 truncate text-lg font-semibold tabular-nums text-[#e8eef7]">
-          {value}
-        </p>
-      </div>
-    </div>
-  );
-}
-
 function Highlight({ text, term }) {
   const start = term ? text.toLowerCase().indexOf(term) : -1;
 
@@ -226,7 +196,7 @@ function Highlight({ text, term }) {
     <>
       {text.slice(0, start)}
 
-      <mark className="rounded bg-[#38bdf8]/25 px-0.5 text-sky-100">
+      <mark className="rounded-[3px] bg-accentsoft px-0.5 text-ink">
         {text.slice(start, end)}
       </mark>
 
@@ -237,84 +207,41 @@ function Highlight({ text, term }) {
 
 function FeedRow({ info, term }) {
   const type = getType(info.message);
-
-  const dotColor = FEED_DOT[type] || FEED_DOT.other;
-  const actionLabel = FEED_LABEL[type] || FEED_LABEL.other;
+  const meta = FEED_META[type] || FEED_META.other;
 
   return (
-    <li className="flex items-start gap-3 border-b border-[#1d2b45] px-5 py-3.5 last:border-b-0">
-      {/* Action-specific colored dot */}
-      <span
-        className={`mt-2 h-2 w-2 shrink-0 rounded-full ${dotColor}`}
-      />
-
-      <div className="min-w-0 flex-1">
-        <p className="text-sm leading-6 text-[#e8eef7]">
-          <Highlight
-            text={info.message || "Unknown activity"}
-            term={term}
+    <tr className="transition-colors hover:bg-card2/60">
+      <td className="fp-td">
+        <div className="flex items-start gap-2.5">
+          <span
+            aria-hidden="true"
+            className="mt-[6px] h-[7px] w-[7px] shrink-0 rounded-full"
+            style={{ background: meta.color }}
           />
-        </p>
+          <div className="min-w-0">
+            <p className="break-words text-[11.5px] leading-relaxed text-ink">
+              <Highlight text={info.message || "Unknown activity"} term={term} />
+            </p>
+            <span className="mt-1 inline-flex sm:hidden">
+              <Pill tone={meta.tone}>{meta.label}</Pill>
+            </span>
+          </div>
+        </div>
+      </td>
 
-        <p className="text-[11px] uppercase tracking-wider text-[#5f7191]">
-          {actionLabel}
-        </p>
-      </div>
+      <td className="fp-td hidden sm:table-cell">
+        <Pill tone={meta.tone}>{meta.label}</Pill>
+      </td>
 
-      <div className="shrink-0 pt-0.5 text-right">
-        <p className="text-xs tabular-nums text-[#93a4bd]">
+      <td className="fp-td whitespace-nowrap text-right">
+        <span className="block text-[11px] tabular-nums text-ink2">
           {formatTimeAgo(info.createdAt)}
-        </p>
-
-        <p className="mt-0.5 font-mono text-[11px] text-[#5f7191]">
+        </span>
+        <span className="mt-0.5 block text-[10px] tabular-nums text-ink3">
           {formatTime(info.createdAt)}
-        </p>
-      </div>
-    </li>
-  );
-}
-
-function DayHeader({ label, count }) {
-  return (
-    <div className="flex items-center justify-between border-b border-[#1d2b45] bg-[#0c1626] px-5 py-2.5">
-      <span className="text-[11px] font-medium uppercase tracking-wider text-[#93a4bd]">
-        {label}
-      </span>
-
-      <span className="text-[11px] text-[#5f7191]">
-        {count} {count === 1 ? "event" : "events"}
-      </span>
-    </div>
-  );
-}
-
-function EmptyState({ isFiltering, onClear }) {
-  return (
-    <div className="flex flex-col items-center px-6 py-16 text-center">
-      <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-2xl border border-[#1d2b45] bg-[#0f1a2e]">
-        <Activity className="h-5 w-5 text-[#5f7191]" />
-      </div>
-
-      <p className="text-sm font-medium text-[#e8eef7]">
-        {isFiltering ? "No activity found" : "No activity yet"}
-      </p>
-
-      <p className="mt-1.5 max-w-xs text-xs leading-relaxed text-[#93a4bd]">
-        {isFiltering
-          ? "Try a different search or time filter."
-          : "Activity will appear here as soon as an action is performed."}
-      </p>
-
-      {isFiltering && (
-        <button
-          type="button"
-          onClick={onClear}
-          className="mt-5 rounded-xl border border-[#1d2b45] bg-[#0f1a2e] px-4 py-2 text-xs font-medium text-[#e8eef7] transition hover:border-[#2a3b5a]"
-        >
-          Clear search and filters
-        </button>
-      )}
-    </div>
+        </span>
+      </td>
+    </tr>
   );
 }
 
@@ -323,7 +250,7 @@ function EmptyState({ isFiltering, onClear }) {
 /* ------------------------------------------------------------------ */
 
 const Home = () => {
-  const { adminInfos, refresh, isLoading } = useContext(context);
+  const { adminInfos, refresh, isLoading, user } = useContext(context);
 
   const [search, setSearch] = useState("");
   const [filter, setFilter] = useState("all");
@@ -349,10 +276,6 @@ const Home = () => {
 
   const countFor = (id) =>
     activities.filter((info) => matchesFilter(info.createdAt, id)).length;
-
-  const latest = [...activities].sort(
-    (a, b) => new Date(b.createdAt) - new Date(a.createdAt)
-  )[0];
 
   const isFiltering = text.length > 0 || filter !== "all";
 
@@ -383,188 +306,182 @@ const Home = () => {
   }
 
   return (
-    <div className="min-h-screen  text-[#e8eef7]">
-      <div className="mx-auto max-w-7xl px-4 py-6 sm:px-6 sm:py-8 lg:px-8 lg:py-10">
-        <DashboardCharts />
-
-        {/* Header */}
-        <header className="mb-8 flex flex-wrap items-start justify-between gap-4">
-          <div>
-            <p className="mb-2 inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.18em] text-[#38bdf8]">
-              <span className="h-px w-6 bg-[#38bdf8]" />
-              Activity log
-            </p>
-
-            <h1 className="text-2xl font-bold tracking-tight text-[#e8eef7] sm:text-3xl">
-              One timeline for everything
-            </h1>
-
-            <p className="mt-2 max-w-lg text-sm leading-relaxed text-[#93a4bd]">
-              Check-ins, tasks and account changes — with a time on every row.
-            </p>
-          </div>
-
+    <div className="min-h-full text-ink">
+      <div className="mx-auto flex max-w-[1400px] flex-col gap-4 p-4 sm:px-6 sm:py-[22px] lg:px-7">
+        {/* ================= GREETING HEAD ================= */}
+        <PageHead
+          title={`${greetingWord()}, ${displayName(user, "Admin")}`}
+          sub="User growth, platform activity and recent events at a glance."
+        >
           <button
             type="button"
             onClick={handleRefresh}
             disabled={refreshing}
-            className="flex h-11 items-center gap-2 rounded-xl border border-[#1d2b45] bg-[#0f1a2e] px-4 text-sm font-medium text-[#e8eef7] transition hover:border-[#2a3b5a] disabled:opacity-60"
+            className={btnPrimary}
           >
             <RefreshCw
-              className={`h-4 w-4 text-[#38bdf8] ${
-                refreshing ? "animate-spin" : ""
-              }`}
+              className={`h-3.5 w-3.5 ${refreshing ? "animate-spin" : ""}`}
+              strokeWidth={2}
             />
             Refresh
           </button>
-        </header>
+        </PageHead>
 
-        {/* Stats */}
-        <div className="mb-6 grid grid-cols-2 gap-3 lg:grid-cols-4">
-          <StatCard
-            icon={Activity}
-            label="Total events"
-            value={activities.length}
-          />
+        {/* ================= CHARTS ================= */}
+        <DashboardCharts />
 
-          <StatCard
-            icon={CalendarDays}
-            label="Today"
-            value={countFor("today")}
-          />
-
-          <StatCard
-            icon={CalendarRange}
-            label="Last 7 days"
-            value={countFor("week")}
-          />
-
-          <StatCard
-            icon={Zap}
-            label="Last activity"
-            value={latest ? formatTimeAgo(latest.createdAt) : "None"}
-          />
-        </div>
-
-        {/* Search + Filters */}
-        <div className="mb-5 flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
-          <div className="relative lg:w-80">
-            <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#5f7191]" />
-
-            <input
-              type="text"
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              placeholder="Search activity"
-              aria-label="Search activity"
-              className="h-11 w-full rounded-xl border border-[#1d2b45] bg-[#0a1220] py-2 pl-10 pr-10 text-sm text-[#e8eef7] placeholder:text-[#5f7191] outline-none transition focus:border-[#38bdf8]/50 focus:ring-2 focus:ring-[#38bdf8]/15"
-            />
-
-            {search && (
-              <button
-                type="button"
-                onClick={() => setSearch("")}
-                aria-label="Clear search"
-                className="absolute right-2.5 top-1/2 flex h-7 w-7 -translate-y-1/2 items-center justify-center rounded-lg text-[#5f7191] transition hover:bg-[#0f1a2e] hover:text-[#e8eef7]"
-              >
-                <X className="h-3.5 w-3.5" />
-              </button>
-            )}
-          </div>
-
-          <div className="flex items-center gap-2">
-            <div className="flex flex-1 overflow-x-auto rounded-xl border border-[#1d2b45] bg-[#0a1220] p-1">
-              {FILTERS.map(({ id, label }) => {
-                const active = filter === id;
-
-                return (
-                  <button
-                    key={id}
-                    type="button"
-                    onClick={() => setFilter(id)}
-                    className={`flex shrink-0 items-center gap-1.5 rounded-lg px-3 py-2 text-xs transition ${
-                      active
-                        ? "bg-[#38bdf8]/15 font-medium text-[#38bdf8]"
-                        : "text-[#93a4bd] hover:text-[#e8eef7]"
-                    }`}
-                  >
-                    {label}
-
-                    <span
-                      className={`tabular-nums ${
-                        active ? "text-[#38bdf8]/70" : "text-[#5f7191]"
-                      }`}
-                    >
-                      {countFor(id)}
-                    </span>
-                  </button>
-                );
-              })}
+        {/* ================= ACTIVITY LOG TABLE ================= */}
+        <Card className="overflow-hidden">
+          <div className="flex flex-col gap-3 px-[18px] pb-3 pt-4 xl:flex-row xl:items-start xl:justify-between">
+            <div className="min-w-0">
+              <h2 className="font-display text-[13.5px] font-semibold leading-snug text-ink">
+                Activity log
+              </h2>
+              <p className="mt-0.5 text-[11px] text-ink3">
+                Showing {visibleActivities.length} of {activities.length} event
+                {activities.length === 1 ? "" : "s"}
+              </p>
             </div>
 
-            <button
-              type="button"
-              onClick={() => setNewestFirst(!newestFirst)}
-              className="flex h-11 shrink-0 items-center gap-2 rounded-xl border border-[#1d2b45] bg-[#0a1220] px-3.5 text-xs font-medium text-[#e8eef7] transition hover:border-[#2a3b5a]"
-            >
-              <ArrowDownUp className="h-3.5 w-3.5 text-[#38bdf8]" />
-              {newestFirst ? "Newest" : "Oldest"}
-            </button>
-          </div>
-        </div>
+            <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center">
+              <div className="relative w-full sm:w-[220px]">
+                <Search
+                  className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-ink3"
+                  strokeWidth={1.7}
+                />
+                <input
+                  type="text"
+                  value={search}
+                  onChange={(e) => setSearch(e.target.value)}
+                  placeholder="Search activity"
+                  aria-label="Search activity"
+                  className={`${inputSoft} pl-8 pr-8`}
+                />
 
-        {/* Activity Feed */}
-        <div className="overflow-hidden rounded-2xl border border-[#1d2b45] bg-[#0a1220] shadow-[0_30px_80px_-40px_rgba(0,0,0,0.8)]">
-          <div className="flex items-center justify-between border-b border-[#1d2b45] px-5 py-3 text-sm">
-            <span className="flex items-center gap-2 font-medium text-[#e8eef7]">
-              <span className="relative flex h-2 w-2">
-                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-60" />
-                <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-400" />
-              </span>
+                {search && (
+                  <button
+                    type="button"
+                    onClick={() => setSearch("")}
+                    aria-label="Clear search"
+                    className={`absolute right-2 top-1/2 flex h-6 w-6 -translate-y-1/2 items-center justify-center rounded-md text-ink3 transition hover:bg-card2 hover:text-ink ${focusRing}`}
+                  >
+                    <X className="h-3.5 w-3.5" strokeWidth={1.8} />
+                  </button>
+                )}
+              </div>
 
-              Activity log
-            </span>
+              <div className="flex items-center gap-2">
+                <div
+                  role="tablist"
+                  aria-label="Filter activity by time"
+                  className="flex max-w-full gap-0.5 overflow-x-auto rounded-lg bg-[#eef1f5] p-0.5"
+                >
+                  {FILTERS.map(({ id, label }) => {
+                    const active = filter === id;
 
-            <span className="text-xs text-[#93a4bd]">
-              {visibleActivities.length} shown
-            </span>
+                    return (
+                      <button
+                        key={id}
+                        type="button"
+                        role="tab"
+                        aria-selected={active}
+                        onClick={() => setFilter(id)}
+                        className={`flex shrink-0 items-center gap-1 rounded-md px-2.5 py-1.5 text-[10.5px] transition ${focusRing} ${
+                          active
+                            ? "bg-card font-semibold text-ink2 shadow-[0_1px_2px_rgba(47,60,74,0.07)]"
+                            : "font-medium text-ink3 hover:text-ink2"
+                        }`}
+                      >
+                        {label}
+                        <span className="tabular-nums opacity-70">
+                          {countFor(id)}
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
+
+                <button
+                  type="button"
+                  onClick={() => setNewestFirst(!newestFirst)}
+                  className={`${btnGhost} h-8 shrink-0 gap-1.5 px-3 text-[10.5px]`}
+                >
+                  <ArrowDownUp className="h-3.5 w-3.5 text-ink3" strokeWidth={1.8} />
+                  {newestFirst ? "Newest" : "Oldest"}
+                </button>
+              </div>
+            </div>
           </div>
 
           {visibleActivities.length > 0 ? (
-            <div className="max-h-[calc(100vh-420px)] min-h-[280px] overflow-y-auto">
-              {groups.map((group) => (
-                <section key={group.label}>
-                  <DayHeader
-                    label={group.label}
-                    count={group.items.length}
-                  />
-
-                  <ul>
-                    {group.items.map((info, index) => (
-                      <FeedRow
-                        key={info._id || index}
-                        info={info}
-                        term={text}
-                      />
-                    ))}
-                  </ul>
-                </section>
-              ))}
+            <div className="max-h-[560px] overflow-auto [scrollbar-color:#c5ced8_transparent] [scrollbar-width:thin]">
+              <table className="fp-table min-w-[420px] sm:min-w-[560px]">
+                <thead className="sticky top-0 z-10">
+                  <tr>
+                    <th className="fp-th">Event</th>
+                    <th className="fp-th hidden sm:table-cell">Type</th>
+                    <th className="fp-th">Time</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {groups.map((group) => (
+                    <Fragment key={group.label}>
+                      <tr>
+                        <td
+                          colSpan={3}
+                          className="border-y border-linesoft bg-card2 px-[18px] py-1.5"
+                        >
+                          <div className="flex items-center justify-between gap-3">
+                            <span className="text-[9.5px] font-semibold uppercase tracking-[0.1em] text-ink3">
+                              {group.label}
+                            </span>
+                            <span className="text-[10px] text-ink3">
+                              {group.items.length}{" "}
+                              {group.items.length === 1 ? "event" : "events"}
+                            </span>
+                          </div>
+                        </td>
+                      </tr>
+                      {group.items.map((info, index) => (
+                        <FeedRow
+                          key={info._id || `${group.label}-${index}`}
+                          info={info}
+                          term={text}
+                        />
+                      ))}
+                    </Fragment>
+                  ))}
+                </tbody>
+              </table>
             </div>
           ) : (
-            <EmptyState
-              isFiltering={isFiltering}
-              onClear={clearAll}
-            />
-          )}
+            <div className="flex flex-col items-center px-6 py-14 text-center">
+              <div className="mb-3.5 flex h-11 w-11 items-center justify-center rounded-[11px] border border-line bg-card2">
+                <Activity className="h-[18px] w-[18px] text-ink3" strokeWidth={1.7} />
+              </div>
 
-          {visibleActivities.length > 0 && (
-            <div className="border-t border-[#1d2b45] px-5 py-2.5 text-center text-[11px] text-[#5f7191]">
-              Showing {visibleActivities.length} of {activities.length}{" "}
-              {activities.length === 1 ? "event" : "events"}
+              <p className="font-display text-[13px] font-semibold text-ink">
+                {isFiltering ? "No activity found" : "No activity yet"}
+              </p>
+
+              <p className="mt-1.5 max-w-xs text-[11.5px] leading-relaxed text-ink3">
+                {isFiltering
+                  ? "Try a different search or time filter."
+                  : "Activity will appear here as soon as an action is performed."}
+              </p>
+
+              {isFiltering && (
+                <button
+                  type="button"
+                  onClick={clearAll}
+                  className={`mt-4 ${btnGhost} h-8 px-3 text-[11px]`}
+                >
+                  Clear search and filters
+                </button>
+              )}
             </div>
           )}
-        </div>
+        </Card>
       </div>
     </div>
   );

@@ -51,18 +51,18 @@ function VerificationPage() {
   }
 
   return (
-    <div className="min-h-screen text-slate-200 p-4 sm:p-6 lg:p-8">
+    <div className="min-h-screen text-slate-800 p-4 sm:p-6 lg:p-8">
       {/* PAGE HEADER */}
       <div className="max-w-5xl mx-auto mb-8">
         <div className="flex items-center gap-3 mb-2">
-          <div className="w-10 h-10 rounded-xl bg-blue-500/10 border border-blue-500/20 flex items-center justify-center text-blue-400">
+          <div className="w-10 h-10 rounded-xl bg-blue-500/10 border border-blue-500/20 flex items-center justify-center text-blue-600">
             <ShieldCheck className="w-5 h-5" />
           </div>
           <div>
-            <h1 className="text-xl sm:text-2xl font-bold text-white tracking-tight">
+            <h1 className="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight">
               Work Verification Hub
             </h1>
-            <p className="text-xs text-slate-400 mt-0.5">
+            <p className="text-xs text-slate-500 mt-0.5">
               Review and audit field worker check-in and check-out submission
               proofs.
             </p>
@@ -86,14 +86,14 @@ function VerificationPage() {
             ))}
           </div>
         ) : (
-          <div className="w-full max-w-md mx-auto mt-12 bg-[#111827] border border-slate-800 rounded-2xl p-8 text-center shadow-xl">
-            <div className="w-12 h-12 rounded-2xl bg-slate-800/80 border border-slate-700 flex items-center justify-center mx-auto text-slate-500 mb-4">
+          <div className="w-full max-w-md mx-auto mt-12 bg-[#ffffff] border border-slate-200 rounded-2xl p-8 text-center shadow-xl">
+            <div className="w-12 h-12 rounded-2xl bg-slate-100 border border-slate-300 flex items-center justify-center mx-auto text-slate-500 mb-4">
               <Inbox className="w-6 h-6" />
             </div>
-            <h3 className="text-base font-semibold text-white mb-1">
+            <h3 className="text-base font-semibold text-slate-900 mb-1">
               No Verifications Available
             </h3>
-            <p className="text-xs text-slate-400 leading-relaxed">
+            <p className="text-xs text-slate-500 leading-relaxed">
               There are currently no active worker check-in or check-out records
               waiting for review.
             </p>

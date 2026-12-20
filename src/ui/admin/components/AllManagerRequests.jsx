@@ -16,7 +16,7 @@ import {
   AlertCircle,
   ChevronDown,
 } from "lucide-react";
-
+import { StatStrip, StatTile } from "../../DashboardKit.jsx";
 import { context } from "../../../context/context.jsx";
 import LoadingState from "../../LoadingState.jsx";
 import useAdmin from "../../../hooks/useAdmin.jsx";
@@ -24,20 +24,20 @@ import useAdmin from "../../../hooks/useAdmin.jsx";
 const STATUS = {
   pending: {
     label: "Pending",
-    badge: "border-amber-500/20 bg-amber-500/10 text-amber-400",
-    dot: "bg-amber-400",
+    badge: "border-amber-500/20 bg-amber-500/10 text-amber-600",
+    dot: "bg-amber-500",
     accent: "border-l-amber-500/60",
   },
   approved: {
     label: "Approved",
-    badge: "border-emerald-500/20 bg-emerald-500/10 text-emerald-400",
-    dot: "bg-emerald-400",
+    badge: "border-emerald-500/20 bg-emerald-500/10 text-emerald-600",
+    dot: "bg-emerald-500",
     accent: "border-l-emerald-500/60",
   },
   rejected: {
     label: "Rejected",
-    badge: "border-red-500/20 bg-red-500/10 text-red-400",
-    dot: "bg-red-400",
+    badge: "border-red-500/20 bg-red-500/10 text-red-600",
+    dot: "bg-red-500",
     accent: "border-l-red-500/60",
   },
 };
@@ -50,7 +50,7 @@ const FILTERS = [
 ];
 
 const inputClass =
-  "h-10 w-full rounded-lg border border-slate-800 bg-[#0b1220] pl-9 pr-9 text-sm text-white placeholder:text-slate-600 outline-none transition focus:border-sky-500 focus:ring-2 focus:ring-sky-500/20";
+  "h-10 w-full rounded-lg border border-slate-200 bg-[#ffffff] pl-9 pr-9 text-sm text-slate-900 placeholder:text-slate-500 outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20";
 
 const getStatus = (request) =>
   STATUS[request.status] ? request.status : "pending";
@@ -96,24 +96,24 @@ const formatTimeAgo = (date) => {
 
 /* -------------------- Stat Card -------------------- */
 
-function StatCard({ icon: Icon, label, value, tone }) {
-  return (
-    <div className="flex items-center gap-3 rounded-xl border border-slate-800 bg-[#111827] p-3.5">
-      <div
-        className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border ${tone}`}
-      >
-        <Icon className="h-5 w-5" />
-      </div>
+// function StatCard({ icon: Icon, label, value, tone }) {
+//   return (
+//     <div className="flex items-center gap-3 rounded-xl border border-slate-200 bg-[#ffffff] p-3.5">
+//       <div
+//         className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border ${tone}`}
+//       >
+//         <Icon className="h-5 w-5" />
+//       </div>
 
-      <div className="min-w-0">
-        <p className="truncate text-xs text-slate-500">{label}</p>
-        <p className="mt-0.5 text-lg font-semibold leading-none text-white">
-          {value}
-        </p>
-      </div>
-    </div>
-  );
-}
+//       <div className="min-w-0">
+//         <p className="truncate text-xs text-slate-500">{label}</p>
+//         <p className="mt-0.5 text-lg font-semibold leading-none text-slate-900">
+//           {value}
+//         </p>
+//       </div>
+//     </div>
+//   );
+// }
 
 /* -------------------- Status Badge -------------------- */
 
@@ -150,27 +150,27 @@ function RequestCard({
 
   return (
     <li
-      className={`rounded-xl border border-l-4 border-slate-800 bg-[#111827] p-4 transition-colors hover:border-slate-700 ${STATUS[status].accent}`}
+      className={`rounded-xl border border-l-4 border-slate-200 bg-[#ffffff] p-4 transition-colors hover:border-slate-300 ${STATUS[status].accent}`}
     >
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:gap-4">
         <div className="flex min-w-0 flex-1 items-center gap-3">
-          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-sky-500/15 text-xs font-semibold text-sky-300 ring-1 ring-sky-500/20">
+          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-blue-600/15 text-xs font-semibold text-blue-700 ring-1 ring-blue-500/20">
             {getInitials(request.name)}
           </div>
 
           <div className="min-w-0 flex-1">
             <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
-              <h2 className="truncate text-sm font-semibold text-white">
+              <h2 className="truncate text-sm font-semibold text-slate-900">
                 {request.name || "Unknown"}
               </h2>
 
               <StatusBadge status={status} />
             </div>
 
-            <div className="mt-1 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-slate-400">
+            <div className="mt-1 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-slate-500">
               <a
                 href={request.email ? `mailto:${request.email}` : undefined}
-                className="inline-flex min-w-0 max-w-full items-center gap-1.5 transition hover:text-white"
+                className="inline-flex min-w-0 max-w-full items-center gap-1.5 transition hover:text-slate-900"
               >
                 <Mail className="h-3.5 w-3.5 shrink-0 text-slate-500" />
                 <span className="truncate">
@@ -180,7 +180,7 @@ function RequestCard({
 
               <a
                 href={request.phone ? `tel:${request.phone}` : undefined}
-                className="inline-flex items-center gap-1.5 transition hover:text-white"
+                className="inline-flex items-center gap-1.5 transition hover:text-slate-900"
               >
                 <Phone className="h-3.5 w-3.5 shrink-0 text-slate-500" />
                 {request.phone || "No phone"}
@@ -205,7 +205,7 @@ function RequestCard({
               type="button"
               onClick={onReject}
               disabled={anyBusy}
-              className="flex h-9 flex-1 items-center justify-center gap-1.5 rounded-lg border border-red-500/30 px-3.5 text-xs font-medium text-red-400 transition hover:bg-red-500/10 disabled:cursor-not-allowed disabled:opacity-50 sm:flex-none"
+              className="flex h-9 flex-1 items-center justify-center gap-1.5 rounded-lg border border-red-500/30 px-3.5 text-xs font-medium text-red-600 transition hover:bg-red-500/10 disabled:cursor-not-allowed disabled:opacity-50 sm:flex-none"
             >
               {busyStatus === "rejected" ? (
                 <Loader2 className="h-3.5 w-3.5 animate-spin" />
@@ -240,16 +240,16 @@ function RequestCard({
           onClick={() => setExpanded((open) => !open)}
           disabled={!isLongMessage}
           aria-expanded={expanded}
-          className={`mt-3 flex w-full items-start gap-2 rounded-lg border border-slate-800 bg-[#0b1220] px-3 py-2 text-left ${
+          className={`mt-3 flex w-full items-start gap-2 rounded-lg border border-slate-200 bg-[#ffffff] px-3 py-2 text-left ${
             isLongMessage
-              ? "cursor-pointer transition hover:border-slate-700"
+              ? "cursor-pointer transition hover:border-slate-300"
               : "cursor-default"
           }`}
         >
           <MessageSquare className="mt-0.5 h-3.5 w-3.5 shrink-0 text-slate-500" />
 
           <p
-            className={`min-w-0 flex-1 text-[13px] leading-5 text-slate-300 ${
+            className={`min-w-0 flex-1 text-[13px] leading-5 text-slate-400 ${
               expanded ? "" : "truncate"
             }`}
           >
@@ -273,12 +273,12 @@ function RequestCard({
 
 function EmptyState({ isFiltering, onClear }) {
   return (
-    <div className="flex flex-col items-center rounded-xl border border-dashed border-slate-700 bg-[#111827]/60 px-6 py-16 text-center">
-      <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-xl border border-slate-700 bg-slate-800">
-        <Inbox className="h-5 w-5 text-slate-400" />
+    <div className="flex flex-col items-center rounded-xl border border-dashed border-slate-300 bg-[#ffffff] px-6 py-16 text-center">
+      <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-xl border border-slate-300 bg-slate-100">
+        <Inbox className="h-5 w-5 text-slate-500" />
       </div>
 
-      <p className="text-sm font-medium text-slate-200">
+      <p className="text-sm font-medium text-slate-800">
         {isFiltering ? "No requests found" : "No manager requests yet"}
       </p>
 
@@ -292,7 +292,7 @@ function EmptyState({ isFiltering, onClear }) {
         <button
           type="button"
           onClick={onClear}
-          className="mt-4 rounded-lg border border-slate-700 bg-slate-800 px-3 py-1.5 text-xs font-medium text-slate-300 transition hover:bg-slate-700"
+          className="mt-4 rounded-lg border border-slate-300 bg-slate-100 px-3 py-1.5 text-xs font-medium text-slate-400 transition hover:bg-slate-200"
         >
           Clear search and filter
         </button>
@@ -395,7 +395,7 @@ function AllManagerRequests() {
   }
 
   return (
-    <div className="min-h-screen bg-[#0b0f17] text-white">
+    <div className="min-h-screen text-slate-900">
       <div className="mx-auto max-w-4xl p-4 sm:p-6 lg:p-8">
         <header className="mb-6 flex flex-wrap items-end justify-between gap-3">
           <div>
@@ -403,51 +403,55 @@ function AllManagerRequests() {
               Manager requests
             </h1>
 
-            <p className="mt-1.5 text-sm text-slate-400">
+            <p className="mt-1.5 text-sm text-slate-500">
               People who asked for manager access. Review each request and decide.
             </p>
           </div>
 
-          <span className="inline-flex items-center gap-2 rounded-full border border-slate-800 bg-[#111827] px-3.5 py-1.5 text-sm text-slate-300">
+          <span className="inline-flex items-center gap-2 rounded-full border border-slate-200 bg-[#ffffff] px-3.5 py-1.5 text-sm text-slate-400">
             {counts.pending > 0 && (
-              <span className="h-2 w-2 animate-pulse rounded-full bg-amber-400" />
+              <span className="h-2 w-2 animate-pulse rounded-full bg-amber-500" />
             )}
-            <span className="font-semibold text-white">
+            <span className="font-semibold text-slate-900">
               {counts.pending}
             </span>
             pending
           </span>
         </header>
 
-        <div className="mb-6 grid grid-cols-2 gap-3 lg:grid-cols-4">
-          <StatCard
+        <StatStrip columns={4} className="mb-6">
+          <StatTile
             icon={Users}
             label="Total requests"
             value={counts.all}
-            tone="border-sky-500/10 bg-sky-500/5 text-sky-400"
+            hint="All submissions"
+            tone="blue"
           />
 
-          <StatCard
+          <StatTile
             icon={Clock}
             label="Pending"
             value={counts.pending}
-            tone="border-amber-500/10 bg-amber-500/5 text-amber-400"
+            hint="Awaiting decision"
+            tone="amber"
           />
 
-          <StatCard
+          <StatTile
             icon={CheckCircle2}
             label="Approved"
             value={counts.approved}
-            tone="border-emerald-500/10 bg-emerald-500/5 text-emerald-400"
+            hint="Access granted"
+            tone="sage"
           />
 
-          <StatCard
+          <StatTile
             icon={XCircle}
             label="Rejected"
             value={counts.rejected}
-            tone="border-red-500/10 bg-red-500/5 text-red-400"
+            hint="Declined requests"
+            tone="rose"
           />
-        </div>
+        </StatStrip>
 
         <div className="mb-4 flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
           <div className="relative lg:w-80">
@@ -467,14 +471,14 @@ function AllManagerRequests() {
                 type="button"
                 onClick={() => setSearch("")}
                 aria-label="Clear search"
-                className="absolute right-2 top-1/2 flex h-6 w-6 -translate-y-1/2 items-center justify-center rounded text-slate-500 transition hover:bg-slate-800 hover:text-white"
+                className="absolute right-2 top-1/2 flex h-6 w-6 -translate-y-1/2 items-center justify-center rounded text-slate-500 transition hover:bg-slate-100 hover:text-slate-900"
               >
                 <X className="h-3.5 w-3.5" />
               </button>
             )}
           </div>
 
-          <div className="flex overflow-x-auto rounded-lg border border-slate-800 bg-[#0f1624] p-1">
+          <div className="flex overflow-x-auto rounded-lg border border-slate-200 bg-[#ffffff] p-1">
             {FILTERS.map(({ id, label }) => {
               const active = filter === id;
 
@@ -485,14 +489,14 @@ function AllManagerRequests() {
                   onClick={() => setFilter(id)}
                   className={`flex shrink-0 items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-medium transition ${
                     active
-                      ? "bg-slate-800 text-white"
-                      : "text-slate-400 hover:text-slate-200"
+                      ? "bg-slate-100 text-slate-900"
+                      : "text-slate-500 hover:text-slate-800"
                   }`}
                 >
                   {label}
                   <span
                     className={
-                      active ? "text-slate-300" : "text-slate-500"
+                      active ? "text-slate-400" : "text-slate-500"
                     }
                   >
                     {counts[id]}
@@ -506,7 +510,7 @@ function AllManagerRequests() {
         {errorMessage && (
           <div
             role="alert"
-            className="mb-4 flex items-start gap-2 rounded-lg border border-red-500/20 bg-red-500/10 px-3 py-2.5 text-sm text-red-300"
+            className="mb-4 flex items-start gap-2 rounded-lg border border-red-500/20 bg-red-500/10 px-3 py-2.5 text-sm text-red-700"
           >
             <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
 
@@ -516,7 +520,7 @@ function AllManagerRequests() {
               type="button"
               onClick={() => setErrorMessage("")}
               aria-label="Dismiss"
-              className="rounded p-0.5 text-red-300 transition hover:bg-red-500/20"
+              className="rounded p-0.5 text-red-700 transition hover:bg-red-500/20"
             >
               <X className="h-4 w-4" />
             </button>

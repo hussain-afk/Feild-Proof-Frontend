@@ -21,8 +21,8 @@ export default defineConfig({
         short_name: "Proovix",
         description:
           "Proovix field work verification: GPS check-in, photo proof, task approval and team management.",
-        theme_color: "#0a1220",
-        background_color: "#0a1220",
+        theme_color: "#ffffff",
+        background_color: "#f6f8fb",
         display: "standalone",
         orientation: "any",
         start_url: "/",

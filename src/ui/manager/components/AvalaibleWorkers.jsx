@@ -8,12 +8,14 @@ import {
   Mail,
   Phone,
   Search,
+  Sparkles,
   UserPlus,
   Users,
   X,
 } from "lucide-react";
 import useInvitation from "../../../hooks/useInvitation";
 import LoadingState from "../../LoadingState.jsx";
+import { StatStrip, StatTile } from "../../DashboardKit.jsx";
 
 // "Ali Khan" -> "AK"
 const getInitials = (name) =>
@@ -47,11 +49,11 @@ const isNewWorker = (date) => {
 
 // Every worker gets a steady colour, picked from their id/name
 const AVATAR_COLORS = [
-  "bg-sky-500/15 text-sky-300",
-  "bg-emerald-500/15 text-emerald-300",
-  "bg-violet-500/15 text-violet-300",
-  "bg-amber-500/15 text-amber-300",
-  "bg-rose-500/15 text-rose-300",
+  "bg-blue-600/15 text-blue-700",
+  "bg-emerald-500/15 text-emerald-700",
+  "bg-violet-500/15 text-violet-700",
+  "bg-amber-500/15 text-amber-700",
+  "bg-rose-500/15 text-rose-700",
 ];
 
 const colorFor = (worker) => {
@@ -62,7 +64,7 @@ const colorFor = (worker) => {
 };
 
 const focusRing =
-  "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400/60 focus-visible:ring-offset-2 focus-visible:ring-offset-[#0b0f17]";
+  "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/60 focus-visible:ring-offset-2 focus-visible:ring-offset-[#f6f8fb]";
 
 function WorkerAvatar({ worker, size = "h-14 w-14" }) {
   return worker.avatar ? (
@@ -86,7 +88,7 @@ function InviteButton({ worker, onInvite, compact }) {
       type="button"
       onClick={() => onInvite(worker)}
       aria-label={`Invite ${worker.name || "worker"}`}
-      className={`inline-flex shrink-0 items-center justify-center gap-2 rounded-xl bg-sky-600 text-sm font-medium text-white transition hover:bg-sky-500 active:scale-[0.98] ${focusRing} ${
+      className={`inline-flex shrink-0 items-center justify-center gap-2 rounded-xl bg-blue-600 text-sm font-medium text-white transition hover:bg-blue-700 active:scale-[0.98] ${focusRing} ${
         compact ? "h-9 px-4" : "h-11 w-full px-4"
       }`}
     >
@@ -99,17 +101,17 @@ function InviteButton({ worker, onInvite, compact }) {
 function WorkerName({ worker }) {
   return (
     <div className="flex items-center gap-2">
-      <p className="truncate text-[15px] font-semibold text-white">
+      <p className="truncate text-[15px] font-semibold text-slate-900">
         {worker.name || "No name"}
       </p>
       {worker.isVerified && (
         <BadgeCheck
-          className="h-4 w-4 shrink-0 text-sky-400"
+          className="h-4 w-4 shrink-0 text-blue-600"
           aria-label="Verified"
         />
       )}
       {isNewWorker(worker.createdAt) && (
-        <span className="shrink-0 rounded-full bg-emerald-500/15 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-emerald-300">
+        <span className="shrink-0 rounded-full bg-emerald-500/15 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-emerald-700">
           New
         </span>
       )}
@@ -151,43 +153,46 @@ function AvalaibleWorkers() {
   const newCount = list.filter((w) => isNewWorker(w.createdAt)).length;
 
   return (
-    <div className="min-h-full p-4 text-slate-100 sm:p-6 lg:p-8">
+    <div className="min-h-full p-4 text-slate-900 sm:p-6 lg:p-8">
       <div className="mx-auto max-w-6xl">
         {/* ================= Header ================= */}
         <header className="flex flex-wrap items-end justify-between gap-4">
           <div>
-            <h1 className="text-2xl font-semibold tracking-tight text-white sm:text-3xl">
+            <h1 className="text-2xl font-semibold tracking-tight text-slate-900 sm:text-3xl">
               Available workers
             </h1>
-            <p className="mt-1.5 max-w-xl text-sm leading-6 text-slate-400">
+            <p className="mt-1.5 max-w-xl text-sm leading-6 text-slate-500">
               Workers with no manager yet. Send an invite to add them to your
               team.
             </p>
           </div>
 
-          <div className="flex gap-2">
-            <div className="rounded-2xl border border-slate-800 bg-[#111827] px-4 py-2.5">
-              <p className="text-[11px] text-slate-500">Available</p>
-              <p className="text-xl font-semibold leading-tight text-white">
-                {list.length}
-              </p>
-            </div>
-            <div className="rounded-2xl border border-emerald-500/15 bg-emerald-500/[0.06] px-4 py-2.5">
-              <p className="text-[11px] text-emerald-400/70">New this week</p>
-              <p className="text-xl font-semibold leading-tight text-emerald-300">
-                {newCount}
-              </p>
-            </div>
-          </div>
         </header>
+
+        <StatStrip columns={2} className="mt-6">
+          <StatTile
+            icon={Users}
+            tone="blue"
+            label="Available"
+            value={list.length}
+            hint="Workers without a team"
+          />
+          <StatTile
+            icon={Sparkles}
+            tone="sage"
+            label="New this week"
+            value={newCount}
+            hint="Joined in the last 7 days"
+          />
+        </StatStrip>
 
         {list.length === 0 ? (
           /* ================= Nobody available ================= */
-          <div className="mt-8 flex flex-col items-center rounded-3xl border border-dashed border-slate-700 bg-[#111827]/60 px-6 py-20 text-center">
-            <div className="mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-slate-800/70">
+          <div className="mt-8 flex flex-col items-center rounded-3xl border border-dashed border-slate-300 bg-[#ffffff] px-6 py-20 text-center">
+            <div className="mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-slate-100">
               <Users className="h-7 w-7 text-slate-500" />
             </div>
-            <p className="text-base font-medium text-slate-200">
+            <p className="text-base font-medium text-slate-800">
               No available workers
             </p>
             <p className="mt-1.5 max-w-sm text-sm leading-6 text-slate-500">
@@ -206,14 +211,14 @@ function AvalaibleWorkers() {
                   onChange={(e) => setSearch(e.target.value)}
                   placeholder="Search by name or email"
                   aria-label="Search available workers"
-                  className="h-11 w-full rounded-full border border-slate-800 bg-[#111827] pl-11 pr-10 text-sm text-white outline-none transition placeholder:text-slate-600 hover:border-slate-700 focus:border-sky-500 focus:ring-2 focus:ring-sky-500/20"
+                  className="h-11 w-full rounded-full border border-slate-200 bg-[#ffffff] pl-11 pr-10 text-sm text-slate-900 outline-none transition placeholder:text-slate-500 hover:border-slate-300 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20"
                 />
                 {search && (
                   <button
                     type="button"
                     onClick={() => setSearch("")}
                     aria-label="Clear search"
-                    className="absolute right-2.5 top-1/2 flex h-7 w-7 -translate-y-1/2 items-center justify-center rounded-full text-slate-500 transition hover:bg-slate-800 hover:text-white"
+                    className="absolute right-2.5 top-1/2 flex h-7 w-7 -translate-y-1/2 items-center justify-center rounded-full text-slate-500 transition hover:bg-slate-100 hover:text-slate-900"
                   >
                     <X className="h-4 w-4" />
                   </button>
@@ -224,7 +229,7 @@ function AvalaibleWorkers() {
                 <p className="text-xs text-slate-500">
                   Showing {visibleList.length} of {list.length}
                 </p>
-                <div className="flex rounded-full border border-slate-800 bg-[#111827] p-1">
+                <div className="flex rounded-full border border-slate-200 bg-[#ffffff] p-1">
                   {[
                     { key: "grid", icon: LayoutGrid, label: "Grid view" },
                     { key: "list", icon: List, label: "List view" },
@@ -237,8 +242,8 @@ function AvalaibleWorkers() {
                       aria-pressed={view === key}
                       className={`flex h-8 w-8 items-center justify-center rounded-full transition ${focusRing} ${
                         view === key
-                          ? "bg-sky-500/15 text-sky-300"
-                          : "text-slate-500 hover:text-white"
+                          ? "bg-blue-600/15 text-blue-700"
+                          : "text-slate-500 hover:text-slate-900"
                       }`}
                     >
                       <Icon className="h-4 w-4" />
@@ -250,15 +255,15 @@ function AvalaibleWorkers() {
 
             {visibleList.length === 0 ? (
               /* ================= Search found nothing ================= */
-              <div className="mt-6 flex flex-col items-center rounded-3xl border border-slate-800 bg-[#111827] px-6 py-14 text-center">
-                <Search className="mb-3 h-7 w-7 text-slate-600" />
-                <p className="text-sm font-medium text-slate-200">
+              <div className="mt-6 flex flex-col items-center rounded-3xl border border-slate-200 bg-[#ffffff] px-6 py-14 text-center">
+                <Search className="mb-3 h-7 w-7 text-slate-500" />
+                <p className="text-sm font-medium text-slate-800">
                   No workers match your search
                 </p>
                 <button
                   type="button"
                   onClick={() => setSearch("")}
-                  className="mt-3 text-sm font-medium text-sky-400 transition hover:text-sky-300"
+                  className="mt-3 text-sm font-medium text-blue-600 transition hover:text-blue-700"
                 >
                   Clear search
                 </button>
@@ -269,7 +274,7 @@ function AvalaibleWorkers() {
                 {visibleList.map((worker) => (
                   <li
                     key={worker._id}
-                    className="flex flex-col rounded-3xl border border-slate-800 bg-[#111827] p-5 transition hover:border-slate-700"
+                    className="flex flex-col rounded-3xl border border-slate-200 bg-[#ffffff] p-5 transition hover:border-slate-300"
                   >
                     <div className="flex items-center gap-4">
                       <WorkerAvatar worker={worker} />
@@ -287,13 +292,13 @@ function AvalaibleWorkers() {
                     {(worker.phone || worker.createdAt) && (
                       <div className="mt-4 flex flex-wrap gap-2">
                         {worker.phone && (
-                          <span className="inline-flex items-center gap-1.5 rounded-full bg-[#0b1220] px-3 py-1.5 text-xs text-slate-300">
+                          <span className="inline-flex items-center gap-1.5 rounded-full bg-[#ffffff] px-3 py-1.5 text-xs text-slate-400">
                             <Phone className="h-3.5 w-3.5 text-slate-500" />
                             {worker.phone}
                           </span>
                         )}
                         {worker.createdAt && (
-                          <span className="inline-flex items-center gap-1.5 rounded-full bg-[#0b1220] px-3 py-1.5 text-xs text-slate-300">
+                          <span className="inline-flex items-center gap-1.5 rounded-full bg-[#ffffff] px-3 py-1.5 text-xs text-slate-400">
                             <CalendarDays className="h-3.5 w-3.5 text-slate-500" />
                             {timeAgo(worker.createdAt)}
                           </span>
@@ -308,11 +313,11 @@ function AvalaibleWorkers() {
               </ul>
             ) : (
               /* ================= List view ================= */
-              <ul className="mt-5 divide-y divide-slate-800 overflow-hidden rounded-3xl border border-slate-800 bg-[#111827]">
+              <ul className="mt-5 divide-y divide-slate-200 overflow-hidden rounded-3xl border border-slate-200 bg-[#ffffff]">
                 {visibleList.map((worker) => (
                   <li
                     key={worker._id}
-                    className="flex flex-wrap items-center gap-x-4 gap-y-3 px-5 py-4 transition hover:bg-[#0e1526]"
+                    className="flex flex-wrap items-center gap-x-4 gap-y-3 px-5 py-4 transition hover:bg-[#ffffff]"
                   >
                     <WorkerAvatar worker={worker} size="h-11 w-11" />
 
@@ -323,7 +328,7 @@ function AvalaibleWorkers() {
                       </p>
                     </div>
 
-                    <div className="hidden min-w-[130px] text-xs text-slate-400 md:block">
+                    <div className="hidden min-w-[130px] text-xs text-slate-500 md:block">
                       {worker.phone || "No phone"}
                     </div>
                     <div className="hidden min-w-[110px] text-xs text-slate-500 md:block">

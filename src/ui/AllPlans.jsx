@@ -23,6 +23,7 @@ import {
 } from "lucide-react";
 import useSubscriptions from "../hooks/useSubscriptions";
 import { socket } from "../services/socket.js";
+import { StatStrip, StatTile } from "./DashboardKit.jsx";
 import {
   verifyPayment,
   getPaymentOptions,
@@ -116,7 +117,7 @@ const matchesFilter = (plan, filter) => {
 };
 
 const focusRing =
-  "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500/40 focus-visible:ring-offset-2 focus-visible:ring-offset-[#0b0f17]";
+  "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/40 focus-visible:ring-offset-2 focus-visible:ring-offset-[#f6f8fb]";
 
 const formatDate = (value) =>
   new Date(value).toLocaleDateString("en-PK", {
@@ -150,19 +151,19 @@ function PlanCard({
 
   return (
     <article
-      className={`flex h-full flex-col rounded-xl border bg-[#111827] ${
+      className={`flex h-full flex-col rounded-xl border bg-[#ffffff] ${
         isCurrent
           ? "border-emerald-500/40"
           : isBestValue
-            ? "border-sky-500/40"
-            : "border-slate-800"
+            ? "border-blue-500/40"
+            : "border-slate-200"
       }`}
     >
       <div className="flex flex-1 flex-col p-5 sm:p-6">
         {/* Heading */}
         <div className="flex items-start justify-between gap-3">
           <div className="min-w-0">
-            <h2 className="truncate text-lg font-semibold capitalize text-white">
+            <h2 className="truncate text-lg font-semibold capitalize text-slate-900">
               {plan.plan}
             </h2>
 
@@ -172,21 +173,21 @@ function PlanCard({
           </div>
 
           {isCurrent ? (
-            <span className="inline-flex shrink-0 items-center gap-1 rounded-md border border-emerald-500/25 bg-emerald-500/10 px-2 py-1 text-[11px] font-medium text-emerald-300">
+            <span className="inline-flex shrink-0 items-center gap-1 rounded-md border border-emerald-500/25 bg-emerald-500/10 px-2 py-1 text-[11px] font-medium text-emerald-700">
               <Check size={12} />
               Current
             </span>
           ) : isBestValue ? (
-            <span className="shrink-0 rounded-md border border-sky-500/25 bg-sky-500/10 px-2 py-1 text-[11px] font-medium text-sky-300">
+            <span className="shrink-0 rounded-md border border-blue-500/25 bg-blue-600/10 px-2 py-1 text-[11px] font-medium text-blue-700">
               Best value
             </span>
           ) : null}
         </div>
 
         {/* Price */}
-        <div className="mt-6 border-b border-slate-800 pb-5">
+        <div className="mt-6 border-b border-slate-200 pb-5">
           <div className="flex flex-wrap items-end gap-2">
-            <span className="text-3xl font-semibold tracking-tight text-white">
+            <span className="text-3xl font-semibold tracking-tight text-slate-900">
               {formatPrice(plan.price)}
             </span>
 
@@ -208,7 +209,7 @@ function PlanCard({
         <div className="mt-5">
           {isCurrent ? (
             <>
-              <div className="flex h-10 w-full items-center justify-center gap-2 rounded-lg border border-emerald-500/30 bg-emerald-500/10 text-sm font-medium text-emerald-300">
+              <div className="flex h-10 w-full items-center justify-center gap-2 rounded-lg border border-emerald-500/30 bg-emerald-500/10 text-sm font-medium text-emerald-700">
                 <CheckCircle2 size={16} />
                 Your active plan
               </div>
@@ -217,7 +218,7 @@ function PlanCard({
                 <button
                   type="button"
                   onClick={() => onCancel(plan)}
-                  className={`mt-2 h-9 w-full rounded-lg text-sm font-medium text-rose-400 hover:bg-rose-500/10 ${focusRing}`}
+                  className={`mt-2 h-9 w-full rounded-lg text-sm font-medium text-rose-600 hover:bg-rose-500/10 ${focusRing}`}
                 >
                   Cancel subscription
                 </button>
@@ -228,12 +229,12 @@ function PlanCard({
               type="button"
               disabled={!available}
               onClick={() => onChoose(plan)}
-              className={`flex h-10 w-full items-center justify-center rounded-lg text-sm font-semibold disabled:cursor-not-allowed disabled:border-slate-800 disabled:bg-slate-800/60 disabled:text-slate-500 ${focusRing} ${
+              className={`flex h-10 w-full items-center justify-center rounded-lg text-sm font-semibold disabled:cursor-not-allowed disabled:border-slate-200 disabled:bg-slate-100 disabled:text-slate-500 ${focusRing} ${
                 isBestValue
-                  ? "bg-sky-500 text-white hover:bg-sky-400"
+                  ? "bg-blue-600 text-white hover:bg-blue-700"
                   : free
-                    ? "border border-slate-700 bg-slate-800 text-slate-100 hover:bg-slate-700"
-                    : "border border-slate-700 bg-transparent text-slate-100 hover:bg-slate-800"
+                    ? "border border-slate-300 bg-slate-100 text-slate-900 hover:bg-slate-200"
+                    : "border border-slate-300 bg-transparent text-slate-900 hover:bg-slate-100"
               }`}
             >
               {available
@@ -243,7 +244,7 @@ function PlanCard({
                 : "Not available"}
             </button>
           ) : (
-            <div className="flex min-h-10 w-full items-center justify-center rounded-lg border border-dashed border-slate-800 bg-[#0b1220] px-3 text-center text-xs text-slate-500">
+            <div className="flex min-h-10 w-full items-center justify-center rounded-lg border border-dashed border-slate-200 bg-[#ffffff] px-3 text-center text-xs text-slate-500">
               Card payments are temporarily unavailable
               {manualEnabled ? " — use bank / JazzCash below" : ""}
             </div>
@@ -253,7 +254,7 @@ function PlanCard({
             <button
               type="button"
               onClick={() => onPayManual(plan)}
-              className={`mt-2 flex h-9 w-full items-center justify-center gap-2 rounded-lg border border-slate-700 text-sm font-medium text-slate-300 transition hover:border-amber-500/40 hover:bg-amber-500/10 hover:text-amber-200 ${focusRing}`}
+              className={`mt-2 flex h-9 w-full items-center justify-center gap-2 rounded-lg border border-slate-300 text-sm font-medium text-slate-400 transition hover:border-amber-500/40 hover:bg-amber-500/10 hover:text-amber-700 ${focusRing}`}
             >
               <Banknote size={15} />
               Pay via bank / JazzCash
@@ -262,33 +263,24 @@ function PlanCard({
         </div>
 
         {/* Limits */}
-        <dl className="mt-5 grid grid-cols-2 divide-x divide-slate-800 rounded-lg border border-slate-800">
-          <div className="p-3">
-            <dt className="flex items-center gap-1.5 text-[11px] font-medium uppercase tracking-wide text-slate-500">
-              <Users size={13} />
-              Workers
-            </dt>
-
-            <dd className="mt-1 text-xl font-semibold tabular-nums text-white">
-              {toNumber(plan.workerLimit)}
-            </dd>
-          </div>
-
-          <div className="p-3">
-            <dt className="flex items-center gap-1.5 text-[11px] font-medium uppercase tracking-wide text-slate-500">
-              <ClipboardList size={13} />
-              Tasks
-            </dt>
-
-            <dd className="mt-1 text-xl font-semibold tabular-nums text-white">
-              {toNumber(plan.taskLimit)}
-            </dd>
-          </div>
-        </dl>
+        <StatStrip columns={2} className="mt-5">
+          <StatTile
+            icon={Users}
+            tone="blue"
+            label="Workers"
+            value={toNumber(plan.workerLimit)}
+          />
+          <StatTile
+            icon={ClipboardList}
+            tone="slate"
+            label="Tasks"
+            value={toNumber(plan.taskLimit)}
+          />
+        </StatStrip>
 
         {/* Features */}
         {features.length > 0 && (
-          <div className="mt-5 flex-1 border-t border-slate-800 pt-4">
+          <div className="mt-5 flex-1 border-t border-slate-200 pt-4">
             <p className="text-[11px] font-medium uppercase tracking-wide text-slate-500">
               What&apos;s included
             </p>
@@ -297,11 +289,11 @@ function PlanCard({
               {visibleFeatures.map((feature, index) => (
                 <li
                   key={`${feature}-${index}`}
-                  className="flex items-start gap-2.5 text-sm text-slate-300"
+                  className="flex items-start gap-2.5 text-sm text-slate-400"
                 >
                   <Check
                     size={15}
-                    className="mt-0.5 shrink-0 text-sky-400"
+                    className="mt-0.5 shrink-0 text-blue-600"
                     strokeWidth={2.5}
                   />
 
@@ -314,7 +306,7 @@ function PlanCard({
               <button
                 type="button"
                 onClick={() => setShowAll((prev) => !prev)}
-                className={`mt-3 inline-flex items-center gap-1 text-xs font-medium text-sky-400 hover:text-sky-300 ${focusRing}`}
+                className={`mt-3 inline-flex items-center gap-1 text-xs font-medium text-blue-600 hover:text-blue-700 ${focusRing}`}
               >
                 {showAll
                   ? "Show less"
@@ -355,11 +347,11 @@ function ConfirmCancel({ plan, onClose, onConfirm }) {
         aria-modal="true"
         aria-labelledby="cancel-title"
         onClick={(e) => e.stopPropagation()}
-        className="w-full max-w-sm overflow-hidden rounded-xl border border-slate-800 bg-[#111827] shadow-xl"
+        className="w-full max-w-sm overflow-hidden rounded-xl border border-slate-200 bg-[#ffffff] shadow-xl"
       >
         <div className="p-6">
           <div className="flex items-start justify-between">
-            <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-rose-500/10 text-rose-400">
+            <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-rose-500/10 text-rose-600">
               <X size={18} />
             </div>
 
@@ -367,7 +359,7 @@ function ConfirmCancel({ plan, onClose, onConfirm }) {
               type="button"
               onClick={onClose}
               aria-label="Close dialog"
-              className={`rounded-md p-1.5 text-slate-500 hover:bg-slate-800 hover:text-white ${focusRing}`}
+              className={`rounded-md p-1.5 text-slate-500 hover:bg-slate-100 hover:text-slate-900 ${focusRing}`}
             >
               <X size={16} />
             </button>
@@ -375,22 +367,22 @@ function ConfirmCancel({ plan, onClose, onConfirm }) {
 
           <h2
             id="cancel-title"
-            className="mt-4 text-lg font-semibold capitalize text-white"
+            className="mt-4 text-lg font-semibold capitalize text-slate-900"
           >
             Cancel {plan.plan} plan?
           </h2>
 
-          <p className="mt-2 text-sm leading-6 text-slate-400">
+          <p className="mt-2 text-sm leading-6 text-slate-500">
             Your team will lose this plan&apos;s limits and benefits. You can
             subscribe again at any time.
           </p>
         </div>
 
-        <div className="flex flex-col-reverse gap-2 border-t border-slate-800 p-4 sm:flex-row sm:justify-end">
+        <div className="flex flex-col-reverse gap-2 border-t border-slate-200 p-4 sm:flex-row sm:justify-end">
           <button
             type="button"
             onClick={onClose}
-            className={`h-9 rounded-lg border border-slate-700 px-4 text-sm font-medium text-slate-300 hover:bg-slate-800 ${focusRing}`}
+            className={`h-9 rounded-lg border border-slate-300 px-4 text-sm font-medium text-slate-400 hover:bg-slate-100 ${focusRing}`}
           >
             Keep my plan
           </button>
@@ -531,18 +523,18 @@ function ManualPaymentModal({ plan, config, onClose, onSubmitted }) {
         aria-modal="true"
         aria-labelledby="manual-payment-title"
         onClick={(event) => event.stopPropagation()}
-        className="max-h-[92vh] w-full max-w-xl overflow-y-auto rounded-t-2xl border border-slate-800 bg-[#111827] shadow-2xl sm:rounded-2xl"
+        className="max-h-[92vh] w-full max-w-xl overflow-y-auto rounded-t-2xl border border-slate-200 bg-[#ffffff] shadow-2xl sm:rounded-2xl"
       >
-        <div className="flex items-start justify-between gap-3 border-b border-slate-800 p-5">
+        <div className="flex items-start justify-between gap-3 border-b border-slate-200 p-5">
           <div>
             <h2
               id="manual-payment-title"
-              className="text-lg font-semibold capitalize text-white"
+              className="text-lg font-semibold capitalize text-slate-900"
             >
               Pay for {plan.plan} — {formatPrice(plan.price)}
             </h2>
 
-            <p className="mt-1 text-xs text-slate-400">
+            <p className="mt-1 text-xs text-slate-500">
               Send the payment, then submit the transaction ID. An admin will
               verify it and activate your plan.
             </p>
@@ -553,7 +545,7 @@ function ManualPaymentModal({ plan, config, onClose, onSubmitted }) {
             onClick={onClose}
             disabled={submitting}
             aria-label="Close dialog"
-            className={`rounded-md p-1.5 text-slate-500 hover:bg-slate-800 hover:text-white disabled:opacity-50 ${focusRing}`}
+            className={`rounded-md p-1.5 text-slate-500 hover:bg-slate-100 hover:text-slate-900 disabled:opacity-50 ${focusRing}`}
           >
             <X size={16} />
           </button>
@@ -575,8 +567,8 @@ function ManualPaymentModal({ plan, config, onClose, onSubmitted }) {
                     key={method.id}
                     className={`flex cursor-pointer items-center gap-2 rounded-lg border p-3 text-sm transition ${
                       active
-                        ? "border-amber-500/50 bg-amber-500/10 text-amber-100"
-                        : "border-slate-800 bg-[#0b1220] text-slate-300 hover:border-slate-700"
+                        ? "border-amber-500/50 bg-amber-500/10 text-amber-800"
+                        : "border-slate-200 bg-[#ffffff] text-slate-400 hover:border-slate-300"
                     }`}
                   >
                     <input
@@ -597,7 +589,7 @@ function ManualPaymentModal({ plan, config, onClose, onSubmitted }) {
           </fieldset>
 
           {selected && (
-            <div className="rounded-xl border border-slate-800 bg-[#0b1220] p-4">
+            <div className="rounded-xl border border-slate-200 bg-[#ffffff] p-4">
               <p className="text-[11px] font-medium uppercase tracking-wide text-slate-500">
                 Send {formatPrice(plan.price)} to
               </p>
@@ -606,7 +598,7 @@ function ManualPaymentModal({ plan, config, onClose, onSubmitted }) {
                 {selected.accountTitle && (
                   <div className="flex items-center justify-between gap-3">
                     <dt className="text-slate-500">Account title</dt>
-                    <dd className="text-right font-medium text-white">
+                    <dd className="text-right font-medium text-slate-900">
                       {selected.accountTitle}
                     </dd>
                   </div>
@@ -619,13 +611,13 @@ function ManualPaymentModal({ plan, config, onClose, onSubmitted }) {
                         ? "Account number"
                         : "Number"}
                     </dt>
-                    <dd className="flex items-center gap-2 text-right font-mono font-medium text-white">
+                    <dd className="flex items-center gap-2 text-right font-mono font-medium text-slate-900">
                       {selected.accountNumber}
                       <button
                         type="button"
                         onClick={() => copyToClipboard(selected.accountNumber)}
                         aria-label="Copy account number"
-                        className={`rounded p-1 text-slate-400 hover:bg-slate-800 hover:text-white ${focusRing}`}
+                        className={`rounded p-1 text-slate-500 hover:bg-slate-100 hover:text-slate-900 ${focusRing}`}
                       >
                         <Copy size={13} />
                       </button>
@@ -636,13 +628,13 @@ function ManualPaymentModal({ plan, config, onClose, onSubmitted }) {
                 {selected.iban && (
                   <div className="flex items-center justify-between gap-3">
                     <dt className="text-slate-500">IBAN</dt>
-                    <dd className="flex items-center gap-2 break-all text-right font-mono text-xs font-medium text-white">
+                    <dd className="flex items-center gap-2 break-all text-right font-mono text-xs font-medium text-slate-900">
                       {selected.iban}
                       <button
                         type="button"
                         onClick={() => copyToClipboard(selected.iban)}
                         aria-label="Copy IBAN"
-                        className={`rounded p-1 text-slate-400 hover:bg-slate-800 hover:text-white ${focusRing}`}
+                        className={`rounded p-1 text-slate-500 hover:bg-slate-100 hover:text-slate-900 ${focusRing}`}
                       >
                         <Copy size={13} />
                       </button>
@@ -653,7 +645,7 @@ function ManualPaymentModal({ plan, config, onClose, onSubmitted }) {
                 {selected.bankName && (
                   <div className="flex items-center justify-between gap-3">
                     <dt className="text-slate-500">Bank</dt>
-                    <dd className="text-right font-medium text-white">
+                    <dd className="text-right font-medium text-slate-900">
                       {selected.bankName}
                     </dd>
                   </div>
@@ -661,7 +653,7 @@ function ManualPaymentModal({ plan, config, onClose, onSubmitted }) {
               </dl>
 
               {config?.note && (
-                <p className="mt-3 border-t border-slate-800 pt-3 text-xs leading-relaxed text-slate-400">
+                <p className="mt-3 border-t border-slate-200 pt-3 text-xs leading-relaxed text-slate-500">
                   {config.note}
                 </p>
               )}
@@ -674,7 +666,7 @@ function ManualPaymentModal({ plan, config, onClose, onSubmitted }) {
               className="text-[11px] font-medium uppercase tracking-wide text-slate-500"
             >
               Transaction ID / reference{" "}
-              <span className="text-rose-400">*</span>
+              <span className="text-rose-600">*</span>
             </label>
 
             <input
@@ -685,7 +677,7 @@ function ManualPaymentModal({ plan, config, onClose, onSubmitted }) {
               maxLength={120}
               required
               placeholder="e.g. 1234567890123 (JazzCash TID or bank ref)"
-              className={`mt-2 h-10 w-full rounded-lg border border-slate-800 bg-[#0b1220] px-3 text-sm text-white placeholder:text-slate-600 outline-none transition focus:border-amber-500/60 focus:ring-2 focus:ring-amber-500/20 ${focusRing}`}
+              className={`mt-2 h-10 w-full rounded-lg border border-slate-200 bg-[#ffffff] px-3 text-sm text-slate-900 placeholder:text-slate-500 outline-none transition focus:border-amber-500/60 focus:ring-2 focus:ring-amber-500/20 ${focusRing}`}
             />
           </div>
 
@@ -695,7 +687,7 @@ function ManualPaymentModal({ plan, config, onClose, onSubmitted }) {
             </p>
 
             <label
-              className={`mt-2 flex cursor-pointer items-center justify-center gap-2 rounded-lg border border-dashed border-slate-700 bg-[#0b1220] px-4 py-5 text-sm text-slate-400 transition hover:border-amber-500/40 hover:text-amber-200 ${focusRing}`}
+              className={`mt-2 flex cursor-pointer items-center justify-center gap-2 rounded-lg border border-dashed border-slate-300 bg-[#ffffff] px-4 py-5 text-sm text-slate-500 transition hover:border-amber-500/40 hover:text-amber-700 ${focusRing}`}
             >
               <Upload size={16} />
               {file ? file.name : "Upload receipt (max 10 MB)"}
@@ -712,7 +704,7 @@ function ManualPaymentModal({ plan, config, onClose, onSubmitted }) {
               <img
                 src={preview}
                 alt="Receipt preview"
-                className="mt-3 max-h-40 w-auto rounded-lg border border-slate-800 object-contain"
+                className="mt-3 max-h-40 w-auto rounded-lg border border-slate-200 object-contain"
               />
             )}
           </div>
@@ -732,26 +724,26 @@ function ManualPaymentModal({ plan, config, onClose, onSubmitted }) {
               rows={2}
               maxLength={500}
               placeholder="e.g. Sent from my Easypaisa wallet"
-              className={`mt-2 w-full resize-none rounded-lg border border-slate-800 bg-[#0b1220] p-3 text-sm text-white placeholder:text-slate-600 outline-none transition focus:border-amber-500/60 focus:ring-2 focus:ring-amber-500/20 ${focusRing}`}
+              className={`mt-2 w-full resize-none rounded-lg border border-slate-200 bg-[#ffffff] p-3 text-sm text-slate-900 placeholder:text-slate-500 outline-none transition focus:border-amber-500/60 focus:ring-2 focus:ring-amber-500/20 ${focusRing}`}
             />
           </div>
 
           {error && (
             <div
               role="alert"
-              className="flex items-start gap-2 rounded-lg border border-rose-500/30 bg-rose-500/10 p-3 text-sm text-rose-200"
+              className="flex items-start gap-2 rounded-lg border border-rose-500/30 bg-rose-500/10 p-3 text-sm text-rose-700"
             >
               <AlertCircle size={16} className="mt-0.5 shrink-0" />
               <span>{error}</span>
             </div>
           )}
 
-          <div className="flex flex-col-reverse gap-2 border-t border-slate-800 pt-4 sm:flex-row sm:justify-end">
+          <div className="flex flex-col-reverse gap-2 border-t border-slate-200 pt-4 sm:flex-row sm:justify-end">
             <button
               type="button"
               onClick={onClose}
               disabled={submitting}
-              className={`h-10 rounded-lg border border-slate-700 px-4 text-sm font-medium text-slate-300 hover:bg-slate-800 disabled:opacity-50 ${focusRing}`}
+              className={`h-10 rounded-lg border border-slate-300 px-4 text-sm font-medium text-slate-400 hover:bg-slate-100 disabled:opacity-50 ${focusRing}`}
             >
               Cancel
             </button>
@@ -759,7 +751,7 @@ function ManualPaymentModal({ plan, config, onClose, onSubmitted }) {
             <button
               type="submit"
               disabled={submitting || methods.length === 0}
-              className={`inline-flex h-10 items-center justify-center gap-2 rounded-lg bg-amber-500 px-5 text-sm font-semibold text-slate-950 transition hover:bg-amber-400 disabled:cursor-not-allowed disabled:opacity-60 ${focusRing}`}
+              className={`inline-flex h-10 items-center justify-center gap-2 rounded-lg bg-amber-500 px-5 text-sm font-semibold text-slate-950 transition hover:bg-amber-500 disabled:cursor-not-allowed disabled:opacity-60 ${focusRing}`}
             >
               {submitting ? (
                 <Loader2 size={16} className="animate-spin" />
@@ -954,16 +946,16 @@ function AllPlans() {
     normalize(mySubscription.plan) !== "none";
 
   return (
-    <div className="min-h-full bg-[#0b0f17] text-slate-100">
+    <div className="min-h-full bg-[#f6f8fb] text-slate-900">
       <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6 lg:px-8">
         {/* Header */}
         <header className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
           <div>
-            <h1 className="text-2xl font-semibold tracking-tight text-white">
+            <h1 className="text-2xl font-semibold tracking-tight text-slate-900">
               Plans &amp; billing
             </h1>
 
-            <p className="mt-1 text-sm text-slate-400">
+            <p className="mt-1 text-sm text-slate-500">
               Choose the plan that fits your team. All prices are in PKR.
             </p>
           </div>
@@ -971,7 +963,7 @@ function AllPlans() {
           <div
             role="tablist"
             aria-label="Filter plans"
-            className="inline-flex w-full rounded-lg border border-slate-800 bg-[#111827] p-1 sm:w-auto"
+            className="inline-flex w-full rounded-lg border border-slate-200 bg-[#ffffff] p-1 sm:w-auto"
           >
             {FILTERS.map(({ key, label }) => (
               <button
@@ -982,8 +974,8 @@ function AllPlans() {
                 onClick={() => setFilter(key)}
                 className={`flex-1 rounded-md px-4 py-2 text-xs font-medium sm:flex-none sm:text-sm ${focusRing} ${
                   filter === key
-                    ? "bg-slate-700 text-white"
-                    : "text-slate-400 hover:text-white"
+                    ? "bg-slate-200 text-slate-900"
+                    : "text-slate-500 hover:text-slate-900"
                 }`}
               >
                 {label}
@@ -994,19 +986,19 @@ function AllPlans() {
 
         {/* Active subscription */}
         {activeSubscription && (
-          <div className="mt-6 rounded-xl border border-slate-800 bg-[#111827] p-4 sm:p-5">
+          <div className="mt-6 rounded-xl border border-slate-200 bg-[#ffffff] p-4 sm:p-5">
             <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
               <div className="flex items-center gap-3">
-                <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-emerald-500/10 text-emerald-400">
+                <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-emerald-500/10 text-emerald-600">
                   <CheckCircle2 size={18} />
                 </div>
 
                 <div>
                   <p className="text-xs text-slate-500">Current subscription</p>
 
-                  <p className="mt-0.5 text-sm font-medium capitalize text-white">
+                  <p className="mt-0.5 text-sm font-medium capitalize text-slate-900">
                     {mySubscription.plan} plan
-                    <span className="ml-2 text-xs font-normal text-emerald-400">
+                    <span className="ml-2 text-xs font-normal text-emerald-600">
                       Active
                     </span>
                   </p>
@@ -1014,7 +1006,7 @@ function AllPlans() {
               </div>
 
               {mySubscription.endsAt && (
-                <div className="flex items-center gap-2 text-xs text-slate-400">
+                <div className="flex items-center gap-2 text-xs text-slate-500">
                   <CalendarDays size={14} />
                   <span>
                     Ends {formatDate(mySubscription.endsAt)}
@@ -1029,16 +1021,16 @@ function AllPlans() {
         {pendingManual && (
           <div className="mt-4 flex flex-col gap-3 rounded-xl border border-amber-500/30 bg-amber-500/[0.07] p-4 sm:flex-row sm:items-center sm:justify-between">
             <div className="flex items-start gap-3">
-              <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-amber-500/15 text-amber-300">
+              <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-amber-500/15 text-amber-700">
                 <Banknote size={18} />
               </div>
 
               <div>
-                <p className="text-sm font-medium text-amber-100">
+                <p className="text-sm font-medium text-amber-800">
                   Manual payment under review
                 </p>
 
-                <p className="mt-0.5 text-xs text-amber-200/70">
+                <p className="mt-0.5 text-xs text-amber-700/70">
                   {formatPrice((pendingManual.amount || 0) / 100)} for{" "}
                   <span className="capitalize">
                     {pendingManual.plan || "your"} plan
@@ -1050,8 +1042,8 @@ function AllPlans() {
               </div>
             </div>
 
-            <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-amber-500/30 bg-amber-500/10 px-3 py-1 text-[11px] font-medium text-amber-200">
-              <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-amber-400" />
+            <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-amber-500/30 bg-amber-500/10 px-3 py-1 text-[11px] font-medium text-amber-700">
+              <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-amber-500" />
               Awaiting admin review
             </span>
           </div>
@@ -1059,7 +1051,7 @@ function AllPlans() {
 
         {/* Section heading */}
         <div className="mt-10 flex items-center justify-between">
-          <h2 className="text-sm font-medium text-slate-300">
+          <h2 className="text-sm font-medium text-slate-400">
             Available plans
           </h2>
 
@@ -1071,12 +1063,12 @@ function AllPlans() {
 
         {/* Plans */}
         {visiblePlans.length === 0 ? (
-          <div className="mt-4 flex flex-col items-center rounded-xl border border-dashed border-slate-800 bg-[#111827]/50 px-6 py-14 text-center">
-            <div className="flex h-12 w-12 items-center justify-center rounded-lg border border-slate-800 bg-[#0b1220] text-slate-500">
+          <div className="mt-4 flex flex-col items-center rounded-xl border border-dashed border-slate-200 bg-[#ffffff] px-6 py-14 text-center">
+            <div className="flex h-12 w-12 items-center justify-center rounded-lg border border-slate-200 bg-[#ffffff] text-slate-500">
               <PackageOpen size={22} />
             </div>
 
-            <h3 className="mt-4 text-sm font-semibold text-white">
+            <h3 className="mt-4 text-sm font-semibold text-slate-900">
               No plans in this filter
             </h3>
 
@@ -1088,7 +1080,7 @@ function AllPlans() {
               <button
                 type="button"
                 onClick={() => setFilter("all")}
-                className={`mt-4 rounded-lg bg-sky-500 px-4 py-2 text-sm font-semibold text-white hover:bg-sky-400 ${focusRing}`}
+                className={`mt-4 rounded-lg bg-blue-600 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-700 ${focusRing}`}
               >
                 Show all plans
               </button>
@@ -1117,7 +1109,7 @@ function AllPlans() {
         )}
 
         {/* Footer */}
-        <div className="mt-10 border-t border-slate-800 pt-5">
+        <div className="mt-10 border-t border-slate-200 pt-5">
           <div className="flex flex-col items-center justify-between gap-2 text-center sm:flex-row sm:text-left">
             <div className="flex items-center gap-2 text-xs text-slate-500">
               <Shield size={14} className="text-slate-500" />
@@ -1130,7 +1122,7 @@ function AllPlans() {
                   : "Payments are temporarily unavailable"}
             </div>
 
-            <span className="text-xs text-slate-600">
+            <span className="text-xs text-slate-500">
               Prices in PKR · Free plan cannot be cancelled
             </span>
           </div>

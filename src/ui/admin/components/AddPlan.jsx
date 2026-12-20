@@ -15,6 +15,7 @@ import {
   Sparkles,
 } from "lucide-react";
 import toast from "react-hot-toast";
+import { StatStrip, StatTile } from "../../DashboardKit.jsx";
 
 const PLAN_OPTIONS = ["free", "trial", "basic", "enterprise", "pro"];
 const STATUS_OPTIONS = ["active", "inactive", "expired"];
@@ -31,19 +32,19 @@ const FEATURE_SUGGESTIONS = [
 
 const STATUS_STYLE = {
   active: {
-    dot: "bg-emerald-400",
-    on: "border-emerald-500/40 bg-emerald-500/10 text-emerald-300",
-    badge: "border-emerald-500/25 bg-emerald-500/10 text-emerald-300",
+    dot: "bg-emerald-500",
+    on: "border-emerald-500/40 bg-emerald-500/10 text-emerald-700",
+    badge: "border-emerald-500/25 bg-emerald-500/10 text-emerald-700",
   },
   inactive: {
-    dot: "bg-slate-400",
-    on: "border-slate-500/50 bg-slate-500/10 text-slate-200",
-    badge: "border-slate-600/40 bg-slate-700/30 text-slate-300",
+    dot: "bg-slate-300",
+    on: "border-slate-400/50 bg-slate-200 text-slate-800",
+    badge: "border-slate-300 bg-slate-200 text-slate-400",
   },
   expired: {
-    dot: "bg-red-400",
-    on: "border-red-500/40 bg-red-500/10 text-red-300",
-    badge: "border-red-500/25 bg-red-500/10 text-red-300",
+    dot: "bg-red-500",
+    on: "border-red-500/40 bg-red-500/10 text-red-700",
+    badge: "border-red-500/25 bg-red-500/10 text-red-700",
   },
 };
 
@@ -86,8 +87,8 @@ const NUMBER_FIELDS = [
 ];
 
 const inputClass =
-  "h-11 w-full rounded-xl border bg-[#0b1220] pl-10 pr-3 text-sm text-slate-100 placeholder:text-slate-600 outline-none transition focus:ring-2";
-const okInput = "border-slate-800 focus:border-sky-500 focus:ring-sky-500/20";
+  "h-11 w-full rounded-xl border bg-[#ffffff] pl-10 pr-3 text-sm text-slate-900 placeholder:text-slate-500 outline-none transition focus:ring-2";
+const okInput = "border-slate-200 focus:border-blue-500 focus:ring-blue-500/20";
 const badInput = "border-red-500/50 focus:border-red-500 focus:ring-red-500/20";
 
 const splitFeatures = (text) =>
@@ -110,10 +111,10 @@ function Field({ id, label, icon: Icon, error, children, hint }) {
     <div>
       <label
         htmlFor={id}
-        className="mb-1.5 block text-xs font-medium text-slate-400"
+        className="mb-1.5 block text-xs font-medium text-slate-500"
       >
         {label}
-        <span aria-hidden="true" className="ml-0.5 text-red-400">
+        <span aria-hidden="true" className="ml-0.5 text-red-600">
           *
         </span>
       </label>
@@ -122,12 +123,12 @@ function Field({ id, label, icon: Icon, error, children, hint }) {
         {children}
       </div>
       {hint && !error && (
-        <p className="mt-1.5 text-[11px] text-slate-600">{hint}</p>
+        <p className="mt-1.5 text-[11px] text-slate-500">{hint}</p>
       )}
       {error && (
         <p
           role="alert"
-          className="mt-1.5 flex items-center gap-1.5 text-[11px] text-red-400"
+          className="mt-1.5 flex items-center gap-1.5 text-[11px] text-red-600"
         >
           <AlertCircle className="h-3 w-3 shrink-0" />
           {error}
@@ -143,10 +144,10 @@ function PlanPreview({ data, features }) {
   const status = STATUS_STYLE[data.status];
 
   return (
-    <div className="overflow-hidden rounded-2xl border border-slate-800 bg-[#111827]">
-      <div className="border-b border-slate-800 bg-[#0e1522] px-5 py-3">
+    <div className="overflow-hidden rounded-2xl border border-slate-200 bg-[#ffffff]">
+      <div className="border-b border-slate-200 bg-[#ffffff] px-5 py-3">
         <div className="flex items-center justify-between gap-3">
-          <span className="inline-flex items-center gap-1.5 rounded-full border border-sky-500/20 bg-sky-500/10 px-2.5 py-0.5 text-xs font-semibold capitalize text-sky-300">
+          <span className="inline-flex items-center gap-1.5 rounded-full border border-blue-500/20 bg-blue-600/10 px-2.5 py-0.5 text-xs font-semibold capitalize text-blue-700">
             <Package className="h-3 w-3" />
             {data.plan}
           </span>
@@ -161,7 +162,7 @@ function PlanPreview({ data, features }) {
 
       <div className="p-5">
         <p className="flex items-baseline gap-1.5">
-          <span className="text-4xl font-bold tracking-tight text-white">
+          <span className="text-4xl font-bold tracking-tight text-slate-900">
             {isFree ? "Free" : `${CURRENCY_SYMBOL}${price.toLocaleString()}`}
           </span>
           <span className="text-sm text-slate-500">
@@ -170,38 +171,32 @@ function PlanPreview({ data, features }) {
         </p>
 
         {isFree && (
-          <p className="mt-2 text-xs text-emerald-400/90">
+          <p className="mt-2 text-xs text-emerald-600/90">
             Lifetime access · no expiry
           </p>
         )}
 
-        <div className="mt-5 grid grid-cols-2 gap-3">
-          <div className="rounded-xl border border-slate-800 bg-[#0b1220] p-3">
-            <p className="flex items-center gap-1.5 text-[11px] text-slate-500">
-              <Users className="h-3 w-3" />
-              Workers
-            </p>
-            <p className="mt-1 text-lg font-semibold text-white">
-              {data.workerLimit === "" ? "-" : Number(data.workerLimit)}
-            </p>
-          </div>
-          <div className="rounded-xl border border-slate-800 bg-[#0b1220] p-3">
-            <p className="flex items-center gap-1.5 text-[11px] text-slate-500">
-              <ClipboardList className="h-3 w-3" />
-              Tasks
-            </p>
-            <p className="mt-1 text-lg font-semibold text-white">
-              {data.taskLimit === "" ? "-" : Number(data.taskLimit)}
-            </p>
-          </div>
-        </div>
+        <StatStrip columns={2} className="mt-5">
+          <StatTile
+            icon={Users}
+            tone="blue"
+            label="Workers"
+            value={data.workerLimit === "" ? "-" : Number(data.workerLimit)}
+          />
+          <StatTile
+            icon={ClipboardList}
+            tone="slate"
+            label="Tasks"
+            value={data.taskLimit === "" ? "-" : Number(data.taskLimit)}
+          />
+        </StatStrip>
 
         <div className="mt-5">
-          <p className="mb-2.5 text-xs font-medium text-slate-400">
+          <p className="mb-2.5 text-xs font-medium text-slate-500">
             What is included
           </p>
           {features.length === 0 ? (
-            <p className="text-xs text-slate-600">
+            <p className="text-xs text-slate-500">
               The features you add will show here.
             </p>
           ) : (
@@ -209,9 +204,9 @@ function PlanPreview({ data, features }) {
               {features.map((feature) => (
                 <li
                   key={feature}
-                  className="flex items-start gap-2.5 text-sm text-slate-300"
+                  className="flex items-start gap-2.5 text-sm text-slate-400"
                 >
-                  <span className="mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-sky-500/15 text-sky-400">
+                  <span className="mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-blue-600/15 text-blue-600">
                     <Check className="h-3 w-3" strokeWidth={3} />
                   </span>
                   {feature}
@@ -322,17 +317,17 @@ function AddPlan() {
   };
 
   return (
-    <div className="min-h-full text-slate-100">
+    <div className="min-h-full text-slate-900">
       <div className="mx-auto max-w-5xl p-4 sm:p-6 lg:p-8">
         <header className="mb-6 flex items-start gap-3.5">
-          <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-sky-500/20 bg-sky-500/10">
-            <Package className="h-5 w-5 text-sky-400" />
+          <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-blue-500/20 bg-blue-600/10">
+            <Package className="h-5 w-5 text-blue-600" />
           </div>
           <div>
-            <h1 className="text-2xl font-semibold tracking-tight text-white sm:text-3xl">
+            <h1 className="text-2xl font-semibold tracking-tight text-slate-900 sm:text-3xl">
               Add plan
             </h1>
-            <p className="mt-1.5 text-sm text-slate-400">
+            <p className="mt-1.5 text-sm text-slate-500">
               Create a catalog plan. Free plans get lifetime access.
             </p>
           </div>
@@ -342,10 +337,10 @@ function AddPlan() {
           <form
             onSubmit={addPlan}
             noValidate
-            className="rounded-2xl border border-slate-800 bg-[#111827] p-5 sm:p-6"
+            className="rounded-2xl border border-slate-200 bg-[#ffffff] p-5 sm:p-6"
           >
             <fieldset>
-              <legend className="text-sm font-semibold text-white">
+              <legend className="text-sm font-semibold text-slate-900">
                 Plan type
               </legend>
               <p className="mt-0.5 text-xs text-slate-500">
@@ -368,8 +363,8 @@ function AddPlan() {
                       onClick={() => setField("plan", option)}
                       className={`flex h-10 items-center justify-center rounded-lg border text-sm font-medium capitalize transition ${
                         selected
-                          ? "border-sky-500/50 bg-sky-500/10 text-sky-300"
-                          : "border-slate-800 bg-[#0b1220] text-slate-400 hover:border-slate-700 hover:text-slate-200"
+                          ? "border-blue-500/50 bg-blue-600/10 text-blue-700"
+                          : "border-slate-200 bg-[#ffffff] text-slate-500 hover:border-slate-300 hover:text-slate-800"
                       }`}
                     >
                       {option}
@@ -379,8 +374,8 @@ function AddPlan() {
               </div>
             </fieldset>
 
-            <div className="mt-7 border-t border-slate-800 pt-6">
-              <h2 className="text-sm font-semibold text-white">
+            <div className="mt-7 border-t border-slate-200 pt-6">
+              <h2 className="text-sm font-semibold text-slate-900">
                 Price and limits
               </h2>
               <p className="mt-0.5 text-xs text-slate-500">
@@ -432,12 +427,12 @@ function AddPlan() {
               </div>
             </div>
 
-            <div className="mt-7 border-t border-slate-800 pt-6">
+            <div className="mt-7 border-t border-slate-200 pt-6">
               <div className="flex items-center justify-between gap-3">
                 <div>
                   <label
                     htmlFor="features"
-                    className="text-sm font-semibold text-white"
+                    className="text-sm font-semibold text-slate-900"
                   >
                     Features
                   </label>
@@ -445,7 +440,7 @@ function AddPlan() {
                     Separate each feature with a comma.
                   </p>
                 </div>
-                <span className="shrink-0 rounded-full border border-slate-800 bg-[#0b1220] px-2.5 py-0.5 text-xs text-slate-400">
+                <span className="shrink-0 rounded-full border border-slate-200 bg-[#ffffff] px-2.5 py-0.5 text-xs text-slate-500">
                   {features.length}{" "}
                   {features.length === 1 ? "feature" : "features"}
                 </span>
@@ -460,12 +455,12 @@ function AddPlan() {
                   value={planData.features}
                   onChange={onChange}
                   placeholder="Comma separated, e.g. GPS check-in, Photo proof"
-                  className="w-full resize-none rounded-xl border border-slate-800 bg-[#0b1220] py-2.5 pl-10 pr-3 text-sm text-slate-100 placeholder:text-slate-600 outline-none transition focus:border-sky-500 focus:ring-2 focus:ring-sky-500/20"
+                  className="w-full resize-none rounded-xl border border-slate-200 bg-[#ffffff] py-2.5 pl-10 pr-3 text-sm text-slate-900 placeholder:text-slate-500 outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20"
                 />
               </div>
 
               <div className="mt-3 flex flex-wrap items-center gap-2">
-                <span className="flex items-center gap-1 text-[11px] text-slate-600">
+                <span className="flex items-center gap-1 text-[11px] text-slate-500">
                   <Sparkles className="h-3 w-3" />
                   Quick add:
                 </span>
@@ -479,7 +474,7 @@ function AddPlan() {
                       type="button"
                       onClick={() => addFeature(feature)}
                       disabled={added}
-                      className="inline-flex items-center gap-1 rounded-full border border-slate-700 bg-slate-800/60 px-2.5 py-1 text-xs text-slate-300 transition hover:border-sky-500/40 hover:text-sky-300 disabled:cursor-default disabled:border-sky-500/20 disabled:bg-sky-500/10 disabled:text-sky-300"
+                      className="inline-flex items-center gap-1 rounded-full border border-slate-300 bg-slate-100 px-2.5 py-1 text-xs text-slate-400 transition hover:border-blue-500/40 hover:text-blue-700 disabled:cursor-default disabled:border-blue-500/20 disabled:bg-blue-600/10 disabled:text-blue-700"
                     >
                       {added ? (
                         <Check className="h-3 w-3" />
@@ -493,8 +488,8 @@ function AddPlan() {
               </div>
             </div>
 
-            <div className="mt-7 border-t border-slate-800 pt-6">
-              <h2 className="text-sm font-semibold text-white">Status</h2>
+            <div className="mt-7 border-t border-slate-200 pt-6">
+              <h2 className="text-sm font-semibold text-slate-900">Status</h2>
               <p className="mt-0.5 text-xs text-slate-500">
                 Is the plan available right now?
               </p>
@@ -516,7 +511,7 @@ function AddPlan() {
                       className={`flex h-10 items-center justify-center gap-2 rounded-lg border text-sm font-medium capitalize transition ${
                         selected
                           ? STATUS_STYLE[option].on
-                          : "border-slate-800 bg-[#0b1220] text-slate-400 hover:border-slate-700 hover:text-slate-200"
+                          : "border-slate-200 bg-[#ffffff] text-slate-500 hover:border-slate-300 hover:text-slate-800"
                       }`}
                     >
                       <span
@@ -532,19 +527,19 @@ function AddPlan() {
             {submitError && (
               <div
                 role="alert"
-                className="mt-6 flex items-start gap-2 rounded-lg border border-red-500/20 bg-red-500/10 px-3 py-2.5 text-sm text-red-300"
+                className="mt-6 flex items-start gap-2 rounded-lg border border-red-500/20 bg-red-500/10 px-3 py-2.5 text-sm text-red-700"
               >
                 <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
                 <span>{submitError}</span>
               </div>
             )}
 
-            <div className="mt-6 flex flex-col-reverse gap-2 border-t border-slate-800 pt-4 sm:flex-row sm:justify-end">
+            <div className="mt-6 flex flex-col-reverse gap-2 border-t border-slate-200 pt-4 sm:flex-row sm:justify-end">
               <button
                 type="button"
                 disabled={busy || isUntouched}
                 onClick={reset}
-                className="flex h-11 items-center justify-center gap-2 rounded-xl border border-slate-700 bg-slate-800 px-4 text-sm font-medium text-slate-300 transition hover:bg-slate-700 disabled:cursor-not-allowed disabled:opacity-50"
+                className="flex h-11 items-center justify-center gap-2 rounded-xl border border-slate-300 bg-slate-100 px-4 text-sm font-medium text-slate-400 transition hover:bg-slate-200 disabled:cursor-not-allowed disabled:opacity-50"
               >
                 <RotateCcw className="h-4 w-4" />
                 Reset
@@ -552,7 +547,7 @@ function AddPlan() {
               <button
                 type="submit"
                 disabled={busy}
-                className="flex h-11 min-w-36 items-center justify-center gap-2 rounded-xl bg-sky-600 px-5 text-sm font-medium text-white transition hover:bg-sky-500 disabled:cursor-not-allowed disabled:opacity-60"
+                className="flex h-11 min-w-36 items-center justify-center gap-2 rounded-xl bg-blue-600 px-5 text-sm font-medium text-white transition hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-60"
               >
                 {busy ? (
                   <>
@@ -571,8 +566,8 @@ function AddPlan() {
 
           <aside className="lg:sticky lg:top-6">
             <div className="mb-3 flex items-center gap-2">
-              <span className="h-2 w-2 rounded-full bg-emerald-400 motion-safe:animate-pulse" />
-              <h2 className="text-sm font-semibold text-white">Live preview</h2>
+              <span className="h-2 w-2 rounded-full bg-emerald-500 motion-safe:animate-pulse" />
+              <h2 className="text-sm font-semibold text-slate-900">Live preview</h2>
             </div>
             <PlanPreview data={planData} features={features} />
             <p className="mt-3 text-xs text-slate-500">

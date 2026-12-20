@@ -53,10 +53,10 @@ const PAYMENT_KEYS = [
 ];
 
 const inputClass =
-  "w-full h-12 rounded-xl bg-[#0b1220] border border-slate-800/90 text-sm text-slate-100 placeholder:text-slate-600 outline-none transition-all duration-200 hover:border-slate-700 focus:border-sky-500 focus:ring-4 focus:ring-sky-500/10";
+  "w-full h-12 rounded-xl bg-[#ffffff] border border-slate-200 text-sm text-slate-900 placeholder:text-slate-500 outline-none transition-all duration-200 hover:border-slate-300 focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10";
 
 const focusRing =
-  "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400/60 focus-visible:ring-offset-2 focus-visible:ring-offset-[#111827]";
+  "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/60 focus-visible:ring-offset-2 focus-visible:ring-offset-[#ffffff]";
 
 /* ------------------------------------------------------------------ */
 /* Helpers                                                             */
@@ -158,11 +158,11 @@ function getPasswordStrength(password) {
   if (/[^A-Za-z0-9]/.test(password)) score++;
 
   const levels = [
-    { label: "Too weak", color: "bg-rose-400", text: "text-rose-400", width: "w-1/4" },
-    { label: "Weak", color: "bg-rose-400", text: "text-rose-400", width: "w-1/4" },
-    { label: "Fair", color: "bg-amber-400", text: "text-amber-400", width: "w-2/4" },
-    { label: "Good", color: "bg-sky-400", text: "text-sky-400", width: "w-3/4" },
-    { label: "Strong", color: "bg-emerald-400", text: "text-emerald-400", width: "w-full" },
+    { label: "Too weak", color: "bg-rose-500", text: "text-rose-600", width: "w-1/4" },
+    { label: "Weak", color: "bg-rose-500", text: "text-rose-600", width: "w-1/4" },
+    { label: "Fair", color: "bg-amber-500", text: "text-amber-600", width: "w-2/4" },
+    { label: "Good", color: "bg-blue-600", text: "text-blue-600", width: "w-3/4" },
+    { label: "Strong", color: "bg-emerald-500", text: "text-emerald-600", width: "w-full" },
   ];
 
   return {
@@ -178,18 +178,18 @@ function getPasswordStrength(password) {
 function SectionHeading({ icon: Icon, title, subtitle, badge }) {
   return (
     <div className="mb-6 flex items-start gap-3.5">
-      <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-sky-500/15 bg-sky-500/10">
-        <Icon className="h-5 w-5 text-sky-400" />
+      <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-blue-500/15 bg-blue-600/10">
+        <Icon className="h-5 w-5 text-blue-600" />
       </div>
 
       <div className="min-w-0 flex-1">
         <div className="flex flex-wrap items-center gap-2">
-          <h3 className="text-base font-semibold tracking-tight text-white">
+          <h3 className="text-base font-semibold tracking-tight text-slate-900">
             {title}
           </h3>
 
           {badge && (
-            <span className="rounded-full border border-sky-500/20 bg-sky-500/10 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-sky-400">
+            <span className="rounded-full border border-blue-500/20 bg-blue-600/10 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-blue-600">
               {badge}
             </span>
           )}
@@ -205,7 +205,7 @@ function SectionHeading({ icon: Icon, title, subtitle, badge }) {
 
 function FormSection({ icon: Icon, title, subtitle, badge, children }) {
   return (
-    <section className="border-b border-slate-800/80 p-5 sm:p-7">
+    <section className="border-b border-slate-200 p-5 sm:p-7">
       <SectionHeading
         icon={Icon}
         title={title}
@@ -231,11 +231,11 @@ function Field({
     <div className="min-w-0">
       <label
         htmlFor={id}
-        className="mb-2 block text-xs font-semibold text-slate-300"
+        className="mb-2 block text-xs font-semibold text-slate-400"
       >
         {label}
 
-        {required && <span className="ml-1 text-rose-400">*</span>}
+        {required && <span className="ml-1 text-rose-600">*</span>}
       </label>
 
       {hint && <p className="mb-2 text-xs text-slate-500">{hint}</p>}
@@ -259,8 +259,8 @@ function Field({
 function SummaryRow({ icon: Icon, label, value, extra }) {
   return (
     <div className="flex items-start gap-3">
-      <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-slate-800 bg-[#0b1220]">
-        <Icon className="h-4 w-4 text-slate-400" />
+      <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-slate-200 bg-[#ffffff]">
+        <Icon className="h-4 w-4 text-slate-500" />
       </div>
 
       <div className="min-w-0 flex-1 pt-0.5">
@@ -268,7 +268,7 @@ function SummaryRow({ icon: Icon, label, value, extra }) {
           {label}
         </dt>
 
-        <dd className="mt-1 break-words text-sm font-medium text-slate-200">
+        <dd className="mt-1 break-words text-sm font-medium text-slate-800">
           {value}
         </dd>
 
@@ -289,8 +289,8 @@ function FormMessage({ message }) {
       role={success ? "status" : "alert"}
       className={`mb-4 flex items-start gap-3 rounded-xl border p-3 text-sm ${
         success
-          ? "border-emerald-500/20 bg-emerald-500/[0.07] text-emerald-300"
-          : "border-rose-500/20 bg-rose-500/[0.07] text-rose-300"
+          ? "border-emerald-500/20 bg-emerald-500/[0.07] text-emerald-700"
+          : "border-rose-500/20 bg-rose-500/[0.07] text-rose-700"
       }`}
     >
       <Icon className="mt-0.5 h-4 w-4 shrink-0" />
@@ -308,8 +308,8 @@ function SubscriptionCard({ subscription }) {
   const sub = getSubscriptionView(subscription);
 
   return (
-    <div className="relative mt-6 overflow-hidden rounded-2xl border border-slate-800 bg-[#0b1220]">
-      <div className="pointer-events-none absolute -right-12 -top-12 h-36 w-36 rounded-full bg-sky-500/[0.07] blur-3xl" />
+    <div className="relative mt-6 overflow-hidden rounded-2xl border border-slate-200 bg-[#ffffff]">
+      <div className="pointer-events-none absolute -right-12 -top-12 h-36 w-36 rounded-full bg-blue-600/[0.07] blur-3xl" />
 
       <div className="relative p-4">
         <div className="mb-4 flex items-center justify-between">
@@ -322,12 +322,12 @@ function SubscriptionCard({ subscription }) {
 
         <div className="flex items-center justify-between gap-3">
           <div className="flex min-w-0 items-center gap-3">
-            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-amber-400/15 bg-amber-400/10">
-              <Crown className="h-5 w-5 text-amber-400" />
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-amber-400/15 bg-amber-500/10">
+              <Crown className="h-5 w-5 text-amber-600" />
             </div>
 
             <div className="min-w-0">
-              <p className="truncate text-base font-semibold text-white">
+              <p className="truncate text-base font-semibold text-slate-900">
                 {sub.planLabel}
               </p>
 
@@ -338,15 +338,15 @@ function SubscriptionCard({ subscription }) {
           <span
             className={`shrink-0 rounded-full border px-2.5 py-1 text-[10px] font-semibold ${
               sub.active
-                ? "border-emerald-500/20 bg-emerald-500/10 text-emerald-400"
-                : "border-rose-500/20 bg-rose-500/10 text-rose-400"
+                ? "border-emerald-500/20 bg-emerald-500/10 text-emerald-600"
+                : "border-rose-500/20 bg-rose-500/10 text-rose-600"
             }`}
           >
             {sub.statusLabel}
           </span>
         </div>
 
-        <div className="my-4 h-px bg-slate-800" />
+        <div className="my-4 h-px bg-slate-100" />
 
         <div className="space-y-3">
           <div className="flex items-center justify-between text-xs">
@@ -355,7 +355,7 @@ function SubscriptionCard({ subscription }) {
               Worker limit
             </span>
 
-            <span className="font-medium text-slate-300">
+            <span className="font-medium text-slate-400">
               {sub.limit > 0 ? `${sub.limit} workers` : "Not set"}
             </span>
           </div>
@@ -366,7 +366,7 @@ function SubscriptionCard({ subscription }) {
               Validity
             </span>
 
-            <span className="font-medium text-slate-300">
+            <span className="font-medium text-slate-400">
               {sub.endsLabel || "Not available"}
             </span>
           </div>
@@ -374,7 +374,7 @@ function SubscriptionCard({ subscription }) {
 
         <Link
           to="/manager/plans"
-          className={`mt-5 flex h-10 w-full items-center justify-center gap-2 rounded-xl border border-sky-500/20 bg-sky-500/10 text-xs font-semibold text-sky-400 transition hover:border-sky-400/40 hover:bg-sky-500/15 ${focusRing}`}
+          className={`mt-5 flex h-10 w-full items-center justify-center gap-2 rounded-xl border border-blue-500/20 bg-blue-600/10 text-xs font-semibold text-blue-600 transition hover:border-blue-500/40 hover:bg-blue-700/15 ${focusRing}`}
         >
           Manage subscription
           <ArrowUpRight className="h-3.5 w-3.5" />
@@ -661,10 +661,10 @@ const ProfilePage = () => {
   }
 
   return (
-    <div className="min-h-screen bg-[#080d17] text-slate-100">
+    <div className="min-h-screen  text-slate-900">
       {/* Background decoration */}
       <div className="pointer-events-none fixed inset-0 overflow-hidden">
-        <div className="absolute -left-40 top-0 h-96 w-96 rounded-full bg-sky-500/[0.035] blur-[120px]" />
+        <div className="absolute -left-40 top-0 h-96 w-96 rounded-full bg-blue-600/[0.035] blur-[120px]" />
         <div className="absolute -right-40 top-80 h-96 w-96 rounded-full bg-indigo-500/[0.035] blur-[120px]" />
       </div>
 
@@ -672,28 +672,28 @@ const ProfilePage = () => {
         {/* Page heading */}
         <header className="mb-8 flex flex-col justify-between gap-5 sm:flex-row sm:items-end">
           <div>
-            <div className="mb-3 inline-flex items-center gap-2 rounded-full border border-sky-500/15 bg-sky-500/[0.07] px-3 py-1.5">
-              <Settings className="h-3.5 w-3.5 text-sky-400" />
+            <div className="mb-3 inline-flex items-center gap-2 rounded-full border border-blue-500/15 bg-blue-600/[0.07] px-3 py-1.5">
+              <Settings className="h-3.5 w-3.5 text-blue-600" />
 
-              <span className="text-[10px] font-semibold uppercase tracking-[0.16em] text-sky-400">
+              <span className="text-[10px] font-semibold uppercase tracking-[0.16em] text-blue-600">
                 Account management
               </span>
             </div>
 
-            <h1 className="text-2xl font-bold tracking-tight text-white sm:text-3xl">
+            <h1 className="text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">
               Account settings
             </h1>
 
-            <p className="mt-2 max-w-xl text-sm leading-relaxed text-slate-400">
+            <p className="mt-2 max-w-xl text-sm leading-relaxed text-slate-500">
               Manage your personal information, update your profile and keep
               your account secure.
             </p>
           </div>
 
-          <div className="flex items-center gap-2 self-start rounded-xl border border-slate-800 bg-[#111827]/80 px-3.5 py-2.5 sm:self-auto">
-            <ShieldCheck className="h-4 w-4 text-emerald-400" />
+          <div className="flex items-center gap-2 self-start rounded-xl border border-slate-200 bg-[#ffffff] px-3.5 py-2.5 sm:self-auto">
+            <ShieldCheck className="h-4 w-4 text-emerald-600" />
 
-            <span className="text-xs font-medium text-slate-300">
+            <span className="text-xs font-medium text-slate-400">
               Account settings
             </span>
           </div>
@@ -705,19 +705,19 @@ const ProfilePage = () => {
           {/* -------------------------------------------------------- */}
 
           <aside className="space-y-5 lg:sticky lg:top-6">
-            <div className="overflow-hidden rounded-2xl border border-slate-800/90 bg-[#111827] shadow-[0_20px_60px_-35px_rgba(0,0,0,0.8)]">
+            <div className="overflow-hidden rounded-2xl border border-slate-200 bg-[#ffffff] shadow-[0_20px_60px_-35px_rgba(0,0,0,0.8)]">
               {/* Profile banner */}
-              <div className="relative h-32 overflow-hidden bg-gradient-to-br from-sky-600/30 via-blue-900/20 to-indigo-900/30">
+              <div className="relative h-32 overflow-hidden bg-gradient-to-br from-blue-600/30 via-blue-900/20 to-indigo-900/30">
                 <div className="absolute inset-0 bg-[radial-gradient(circle_at_80%_20%,rgba(56,189,248,0.18),transparent_45%)]" />
 
-                <div className="absolute -right-8 -top-14 h-48 w-48 rounded-full border border-white/[0.06]" />
+                <div className="absolute -right-8 -top-14 h-48 w-48 rounded-full border border-slate-200" />
 
-                <div className="absolute -right-2 -top-8 h-36 w-36 rounded-full border border-white/[0.06]" />
+                <div className="absolute -right-2 -top-8 h-36 w-36 rounded-full border border-slate-200" />
 
                 <div className="absolute bottom-4 left-5 flex items-center gap-2">
-                  <Sparkles className="h-3.5 w-3.5 text-sky-300" />
+                  <Sparkles className="h-3.5 w-3.5 text-blue-700" />
 
-                  <span className="text-[10px] font-semibold uppercase tracking-[0.18em] text-sky-200/80">
+                  <span className="text-[10px] font-semibold uppercase tracking-[0.18em] text-blue-700/80">
                     Your workspace identity
                   </span>
                 </div>
@@ -727,7 +727,7 @@ const ProfilePage = () => {
                 {/* Avatar */}
                 <div className="-mt-12 flex items-end justify-between">
                   <div className="relative">
-                    <div className="flex h-24 w-24 items-center justify-center overflow-hidden rounded-2xl border-[4px] border-[#111827] bg-slate-800 shadow-xl">
+                    <div className="flex h-24 w-24 items-center justify-center overflow-hidden rounded-2xl border-[4px] border-[#ffffff] bg-slate-100 shadow-xl">
                       {avatarPreview ? (
                         <img
                           src={avatarPreview}
@@ -742,7 +742,7 @@ const ProfilePage = () => {
                     <label
                       htmlFor="avatar-input"
                       title="Change profile photo"
-                      className="absolute -bottom-2 -right-2 flex h-9 w-9 cursor-pointer items-center justify-center rounded-xl border-[3px] border-[#111827] bg-sky-600 text-white shadow-lg transition hover:bg-sky-500"
+                      className="absolute -bottom-2 -right-2 flex h-9 w-9 cursor-pointer items-center justify-center rounded-xl border-[3px] border-[#ffffff] bg-blue-600 text-white shadow-lg transition hover:bg-blue-700"
                     >
                       <Camera className="h-4 w-4" />
 
@@ -760,9 +760,9 @@ const ProfilePage = () => {
 
                   {user.isVerified && (
                     <div className="mb-1 inline-flex items-center gap-1.5 rounded-full border border-emerald-500/20 bg-emerald-500/[0.08] px-2.5 py-1">
-                      <BadgeCheck className="h-3.5 w-3.5 text-emerald-400" />
+                      <BadgeCheck className="h-3.5 w-3.5 text-emerald-600" />
 
-                      <span className="text-[10px] font-semibold text-emerald-400">
+                      <span className="text-[10px] font-semibold text-emerald-600">
                         Verified
                       </span>
                     </div>
@@ -771,7 +771,7 @@ const ProfilePage = () => {
 
                 {/* Name and role */}
                 <div className="mt-4">
-                  <h2 className="break-words text-xl font-bold tracking-tight text-white">
+                  <h2 className="break-words text-xl font-bold tracking-tight text-slate-900">
                     {form.name || "Your profile"}
                   </h2>
 
@@ -780,13 +780,13 @@ const ProfilePage = () => {
                   </p>
 
                   <div className="mt-3 flex flex-wrap items-center gap-2">
-                    <span className="inline-flex items-center gap-1.5 rounded-lg border border-sky-500/20 bg-sky-500/10 px-2.5 py-1.5 text-xs font-semibold text-sky-400">
+                    <span className="inline-flex items-center gap-1.5 rounded-lg border border-blue-500/20 bg-blue-600/10 px-2.5 py-1.5 text-xs font-semibold text-blue-600">
                       <Briefcase className="h-3.5 w-3.5" />
                       {roleLabel}
                     </span>
 
                     {memberSince && (
-                      <span className="inline-flex items-center gap-1.5 rounded-lg border border-slate-700/80 bg-slate-800/50 px-2.5 py-1.5 text-xs text-slate-400">
+                      <span className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-slate-100 px-2.5 py-1.5 text-xs text-slate-500">
                         <CalendarDays className="h-3.5 w-3.5" />
                         {memberSince}
                       </span>
@@ -794,10 +794,10 @@ const ProfilePage = () => {
                   </div>
 
                   {avatar && (
-                    <div className="mt-4 flex items-center gap-2 rounded-xl border border-sky-500/20 bg-sky-500/[0.07] p-3">
-                      <ImagePlus className="h-4 w-4 shrink-0 text-sky-400" />
+                    <div className="mt-4 flex items-center gap-2 rounded-xl border border-blue-500/20 bg-blue-600/[0.07] p-3">
+                      <ImagePlus className="h-4 w-4 shrink-0 text-blue-600" />
 
-                      <p className="text-xs leading-relaxed text-sky-300">
+                      <p className="text-xs leading-relaxed text-blue-700">
                         New photo selected. Save changes to apply it.
                       </p>
                     </div>
@@ -805,13 +805,13 @@ const ProfilePage = () => {
                 </div>
 
                 {/* Account information */}
-                <div className="mt-6 border-t border-slate-800 pt-5">
+                <div className="mt-6 border-t border-slate-200 pt-5">
                   <div className="mb-4 flex items-center justify-between">
                     <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-slate-500">
                       Account information
                     </p>
 
-                    <Fingerprint className="h-4 w-4 text-slate-600" />
+                    <Fingerprint className="h-4 w-4 text-slate-500" />
                   </div>
 
                   <dl className="space-y-4">
@@ -821,11 +821,11 @@ const ProfilePage = () => {
                       value={form.email || "Not added"}
                       extra={
                         !user?.email ? null : form.email !== user.email ? (
-                          <span className="mt-1 block text-xs text-amber-400">
+                          <span className="mt-1 block text-xs text-amber-600">
                             Save changes to update your email.
                           </span>
                         ) : user.isVerified ? (
-                          <span className="mt-1 inline-flex items-center gap-1 text-xs font-medium text-emerald-400">
+                          <span className="mt-1 inline-flex items-center gap-1 text-xs font-medium text-emerald-600">
                             <CheckCircle2 className="h-3 w-3" />
                             Email verified
                           </span>
@@ -833,7 +833,7 @@ const ProfilePage = () => {
                           <button
                             type="button"
                             onClick={() => setVerifyOpen(true)}
-                            className="mt-1 inline-flex items-center gap-1 text-xs font-semibold text-amber-400 transition hover:text-amber-300"
+                            className="mt-1 inline-flex items-center gap-1 text-xs font-semibold text-amber-600 transition hover:text-amber-700"
                           >
                             <AlertCircle className="h-3.5 w-3.5" />
                             Verify your email
@@ -866,17 +866,17 @@ const ProfilePage = () => {
                 )}
 
                 {/* User ID */}
-                <div className="mt-6 border-t border-slate-800 pt-5">
+                <div className="mt-6 border-t border-slate-200 pt-5">
                   <div className="mb-2 flex items-center justify-between">
                     <p className="text-[10px] font-semibold uppercase tracking-[0.15em] text-slate-500">
                       Unique account ID
                     </p>
 
-                    <Fingerprint className="h-4 w-4 text-slate-600" />
+                    <Fingerprint className="h-4 w-4 text-slate-500" />
                   </div>
 
-                  <div className="flex items-center gap-2 rounded-xl border border-slate-800 bg-[#0b1220] p-2">
-                    <p className="min-w-0 flex-1 truncate px-1 font-mono text-[11px] text-slate-400">
+                  <div className="flex items-center gap-2 rounded-xl border border-slate-200 bg-[#ffffff] p-2">
+                    <p className="min-w-0 flex-1 truncate px-1 font-mono text-[11px] text-slate-500">
                       {userId || "N/A"}
                     </p>
 
@@ -885,10 +885,10 @@ const ProfilePage = () => {
                       onClick={handleCopyId}
                       aria-label="Copy user ID"
                       title="Copy user ID"
-                      className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-slate-700 bg-slate-800 text-slate-300 transition hover:border-sky-500/30 hover:bg-sky-500/10 hover:text-sky-400"
+                      className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-slate-300 bg-slate-100 text-slate-400 transition hover:border-blue-500/30 hover:bg-blue-700/10 hover:text-blue-600"
                     >
                       {copied ? (
-                        <Check className="h-4 w-4 text-emerald-400" />
+                        <Check className="h-4 w-4 text-emerald-600" />
                       ) : (
                         <Copy className="h-4 w-4" />
                       )}
@@ -896,7 +896,7 @@ const ProfilePage = () => {
                   </div>
 
                   {copied && (
-                    <p className="mt-2 text-right text-[10px] font-medium text-emerald-400">
+                    <p className="mt-2 text-right text-[10px] font-medium text-emerald-600">
                       ID copied successfully
                     </p>
                   )}
@@ -905,14 +905,14 @@ const ProfilePage = () => {
             </div>
 
             {/* Security information card */}
-            <div className="rounded-2xl border border-slate-800/90 bg-[#111827] p-4">
+            <div className="rounded-2xl border border-slate-200 bg-[#ffffff] p-4">
               <div className="flex items-start gap-3">
                 <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-emerald-500/15 bg-emerald-500/10">
-                  <ShieldCheck className="h-5 w-5 text-emerald-400" />
+                  <ShieldCheck className="h-5 w-5 text-emerald-600" />
                 </div>
 
                 <div>
-                  <p className="text-sm font-semibold text-slate-200">
+                  <p className="text-sm font-semibold text-slate-800">
                     Keep your account secure
                   </p>
 
@@ -931,17 +931,17 @@ const ProfilePage = () => {
 
           <form
             onSubmit={handleSubmit}
-            className="min-w-0 overflow-hidden rounded-2xl border border-slate-800/90 bg-[#111827] shadow-[0_20px_60px_-35px_rgba(0,0,0,0.8)]"
+            className="min-w-0 overflow-hidden rounded-2xl border border-slate-200 bg-[#ffffff] shadow-[0_20px_60px_-35px_rgba(0,0,0,0.8)]"
           >
             {/* Form top header */}
-            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-800/80 px-5 py-5 sm:px-7">
+            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 px-5 py-5 sm:px-7">
               <div>
                 <div className="flex items-center gap-2">
-                  <h2 className="text-base font-semibold text-white">
+                  <h2 className="text-base font-semibold text-slate-900">
                     Profile information
                   </h2>
 
-                  <span className="rounded-md border border-slate-700 bg-slate-800/60 px-2 py-0.5 text-[9px] font-semibold uppercase tracking-wider text-slate-400">
+                  <span className="rounded-md border border-slate-300 bg-slate-100 px-2 py-0.5 text-[9px] font-semibold uppercase tracking-wider text-slate-500">
                     Settings
                   </span>
                 </div>
@@ -951,10 +951,10 @@ const ProfilePage = () => {
                 </p>
               </div>
 
-              <div className="flex items-center gap-2 rounded-lg border border-slate-800 bg-[#0b1220] px-3 py-2">
+              <div className="flex items-center gap-2 rounded-lg border border-slate-200 bg-[#ffffff] px-3 py-2">
                 <Clock3 className="h-3.5 w-3.5 text-slate-500" />
 
-                <span className="text-[10px] font-medium text-slate-400">
+                <span className="text-[10px] font-medium text-slate-500">
                   Changes are not automatic
                 </span>
               </div>
@@ -1099,8 +1099,8 @@ const ProfilePage = () => {
                 />
               </div>
 
-              <div className="mt-4 rounded-xl border border-sky-500/20 bg-sky-500/[0.06] p-4">
-                <p className="text-xs leading-relaxed text-sky-300">
+              <div className="mt-4 rounded-xl border border-blue-500/20 bg-blue-600/[0.06] p-4">
+                <p className="text-xs leading-relaxed text-blue-700">
                   Managers can use these details to send salary, wages or
                   task-based payments. Add a full bank account, a wallet
                   number, or both.
@@ -1135,7 +1135,7 @@ const ProfilePage = () => {
                       aria-label={
                         showPassword ? "Hide password" : "Show password"
                       }
-                      className="absolute right-2 top-1/2 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-lg text-slate-500 transition hover:bg-slate-800 hover:text-slate-200"
+                      className="absolute right-2 top-1/2 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-lg text-slate-500 transition hover:bg-slate-100 hover:text-slate-800"
                     >
                       {showPassword ? (
                         <EyeOff className="h-4 w-4" />
@@ -1154,9 +1154,9 @@ const ProfilePage = () => {
                 )}
 
                 {strength && (
-                  <div className="mt-4 rounded-xl border border-slate-800 bg-[#0b1220] p-3.5">
+                  <div className="mt-4 rounded-xl border border-slate-200 bg-[#ffffff] p-3.5">
                     <div className="mb-2.5 flex items-center justify-between">
-                      <span className="text-xs font-medium text-slate-400">
+                      <span className="text-xs font-medium text-slate-500">
                         Password strength
                       </span>
 
@@ -1174,7 +1174,7 @@ const ProfilePage = () => {
                           className={`h-1.5 flex-1 rounded-full transition-colors duration-300 ${
                             i <= strength.score
                               ? strength.color
-                              : "bg-slate-800"
+                              : "bg-slate-100"
                           }`}
                         />
                       ))}
@@ -1198,7 +1198,7 @@ const ProfilePage = () => {
                 subtitle="You are currently part of a manager's team."
               >
                 <div className="flex flex-col gap-4 rounded-xl border border-rose-500/20 bg-rose-500/[0.05] p-4 sm:flex-row sm:items-center sm:justify-between">
-                  <p className="text-xs leading-relaxed text-slate-400">
+                  <p className="text-xs leading-relaxed text-slate-500">
                     Leaving removes you from this team. You can join a team
                     again from your invites.
                   </p>
@@ -1207,7 +1207,7 @@ const ProfilePage = () => {
                     type="button"
                     onClick={handleLeaveTeamClick}
                     disabled={isLeaving}
-                    className="flex h-11 shrink-0 items-center justify-center gap-2 rounded-xl border border-rose-500/30 bg-rose-500/10 px-4 text-xs font-semibold text-rose-300 transition hover:bg-rose-500/20 focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-400 disabled:cursor-not-allowed disabled:opacity-50"
+                    className="flex h-11 shrink-0 items-center justify-center gap-2 rounded-xl border border-rose-500/30 bg-rose-500/10 px-4 text-xs font-semibold text-rose-700 transition hover:bg-rose-500/20 focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-400 disabled:cursor-not-allowed disabled:opacity-50"
                   >
                     {isLeaving ? (
                       <Loader2 className="h-4 w-4 animate-spin" />
@@ -1221,23 +1221,23 @@ const ProfilePage = () => {
             )}
 
             {/* Save changes bar */}
-            <div className="sticky bottom-0 z-10 border-t border-slate-800 bg-[#111827]/95 p-4 backdrop-blur-xl sm:p-6">
+            <div className="sticky bottom-0 z-10 border-t border-slate-200 bg-[#ffffff] p-4 backdrop-blur-xl sm:p-6">
               <FormMessage message={message} />
 
               <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
                 <div className="flex items-center gap-2.5">
                   <span
                     className={`relative flex h-2.5 w-2.5 shrink-0 rounded-full ${
-                      isDirty ? "bg-amber-400" : "bg-emerald-400"
+                      isDirty ? "bg-amber-500" : "bg-emerald-500"
                     }`}
                   >
                     {isDirty && (
-                      <span className="absolute inset-0 animate-ping rounded-full bg-amber-400 opacity-40" />
+                      <span className="absolute inset-0 animate-ping rounded-full bg-amber-500 opacity-40" />
                     )}
                   </span>
 
                   <div>
-                    <p className="text-xs font-semibold text-slate-300">
+                    <p className="text-xs font-semibold text-slate-400">
                       {isDirty ? "Unsaved changes" : "Everything is up to date"}
                     </p>
 
@@ -1254,7 +1254,7 @@ const ProfilePage = () => {
                     type="button"
                     onClick={handleDiscard}
                     disabled={!isDirty || isSubmitting}
-                    className={`flex h-11 flex-1 items-center justify-center gap-2 rounded-xl border border-slate-700 bg-slate-800/70 px-4 text-xs font-semibold text-slate-300 transition hover:border-slate-600 hover:bg-slate-700 disabled:cursor-not-allowed disabled:opacity-40 sm:flex-none ${focusRing}`}
+                    className={`flex h-11 flex-1 items-center justify-center gap-2 rounded-xl border border-slate-300 bg-slate-100 px-4 text-xs font-semibold text-slate-400 transition hover:border-slate-300 hover:bg-slate-200 disabled:cursor-not-allowed disabled:opacity-40 sm:flex-none ${focusRing}`}
                   >
                     <RotateCcw className="h-3.5 w-3.5" />
                     Discard
@@ -1263,7 +1263,7 @@ const ProfilePage = () => {
                   <button
                     type="submit"
                     disabled={!isDirty || isSubmitting}
-                    className={`flex h-11 flex-1 items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-sky-600 to-blue-600 px-5 text-xs font-semibold text-white shadow-lg shadow-sky-950/30 transition hover:from-sky-500 hover:to-blue-500 disabled:cursor-not-allowed disabled:opacity-40 disabled:shadow-none sm:flex-none ${focusRing}`}
+                    className={`flex h-11 flex-1 items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-blue-600 to-blue-600 px-5 text-xs font-semibold text-white shadow-lg shadow-blue-600/30 transition hover:from-blue-600 hover:to-blue-500 disabled:cursor-not-allowed disabled:opacity-40 disabled:shadow-none sm:flex-none ${focusRing}`}
                   >
                     {isSubmitting ? (
                       <>

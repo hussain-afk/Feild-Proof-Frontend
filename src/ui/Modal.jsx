@@ -1,22 +1,26 @@
-
-import { useEffect } from "react";
-import { X, Command } from "lucide-react";
+﻿import { useEffect, useRef } from "react";
+import { X } from "lucide-react";
 
 const Modal = ({
   isOpen,
   onClose,
   title,
   subtitle,
+  icon: Icon,
+  footer,
   children,
-  maxWidth = "max-w-3xl",
+  maxWidth = "max-w-2xl",
 }) => {
+  const onCloseRef = useRef(onClose);
+  onCloseRef.current = onClose;
+
   useEffect(() => {
     if (!isOpen) return;
 
     const previousOverflow = document.body.style.overflow;
 
     const handleKeyDown = (e) => {
-      if (e.key === "Escape") onClose();
+      if (e.key === "Escape") onCloseRef.current?.();
     };
 
     document.body.style.overflow = "hidden";
@@ -26,144 +30,121 @@ const Modal = ({
       document.body.style.overflow = previousOverflow;
       window.removeEventListener("keydown", handleKeyDown);
     };
-  }, [isOpen, onClose]);
+  }, [isOpen]);
 
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 z-[9999] flex items-center justify-center overflow-y-auto p-3 sm:p-6">
-
+    <div className="fixed inset-0 z-[9999] flex items-end justify-center p-0 sm:items-center sm:p-6">
       {/* BACKDROP */}
       <div
-        className="modal-backdrop absolute inset-0 bg-[#030712]/95"
+        className="px-modal-backdrop fixed inset-0 bg-[#1f2a36]/40 backdrop-blur-[2px]"
         onClick={onClose}
         aria-hidden="true"
       />
 
-      {/* MODAL CONTAINER */}
+      {/* MODAL PANEL */}
       <div
         role="dialog"
         aria-modal="true"
-        aria-labelledby={title ? "modal-title" : undefined}
-        className={`modal-panel relative flex max-h-[90dvh] w-full ${maxWidth} flex-col overflow-hidden rounded-2xl border border-white/[0.06] bg-[#080e19] shadow-2xl shadow-black/50`}
+        aria-labelledby={title ? "px-modal-title" : undefined}
+        className={`px-modal-panel relative flex max-h-[92dvh] w-full ${maxWidth} flex-col overflow-hidden rounded-t-2xl bg-card shadow-[0_24px_60px_-18px_rgba(47,60,74,0.28)] ring-1 ring-line sm:max-h-[88dvh] sm:rounded-2xl`}
       >
-
-        {/* TOP ACCENT */}
-        <div className="absolute left-0 right-0 top-0 z-20 h-[2px] bg-gradient-to-r from-transparent via-cyan-400/70 to-transparent" />
-
         {/* HEADER */}
-        <header className="relative z-10 flex shrink-0 items-center justify-between gap-4 border-b border-white/[0.06] bg-[#0b1220]/95 px-5 py-4 sm:px-8 sm:py-5">
+        <header className="flex shrink-0 items-start justify-between gap-4 border-b border-linesoft bg-card px-5 py-4 sm:px-6 sm:py-5">
+          <div className="flex min-w-0 items-start gap-3.5">
+            {Icon && (
+              <div className="mt-0.5 hidden h-9 w-9 shrink-0 items-center justify-center rounded-[9px] bg-accentsoft text-[#4a78a6] ring-1 ring-line sm:flex">
+                <Icon size={18} strokeWidth={2} />
+              </div>
+            )}
 
-          <div className="flex min-w-0 items-center gap-3 sm:gap-4">
-
-            {/* ICON */}
-            <div className="hidden h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-cyan-400/15 bg-cyan-400/[0.08] text-cyan-300 sm:flex">
-              <Command size={19} />
-            </div>
-
-            {/* TITLE */}
             <div className="min-w-0">
               {title && (
                 <h2
-                  id="modal-title"
-                  className="truncate text-base font-semibold tracking-tight text-white sm:text-lg"
+                  id="px-modal-title"
+                  className="truncate font-display text-[16px] font-semibold tracking-tight text-ink sm:text-[17px]"
                 >
                   {title}
                 </h2>
               )}
-
               {subtitle && (
-                <p className="mt-1 line-clamp-2 text-xs leading-relaxed text-slate-400 sm:text-sm">
+                <p className="mt-0.5 line-clamp-2 text-xs leading-relaxed text-ink3 sm:text-[13px]">
                   {subtitle}
                 </p>
               )}
             </div>
           </div>
 
-          {/* CLOSE BUTTON */}
-          <button
-            type="button"
-            onClick={onClose}
-            aria-label="Close modal"
-            className="group flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-white/[0.08] bg-white/[0.04] text-slate-400 transition-all duration-200 hover:border-rose-500/30 hover:bg-rose-500/10 hover:text-rose-400 active:scale-95"
-          >
-            <X
-              size={19}
-              className="transition-transform duration-200 group-hover:rotate-90"
-            />
-          </button>
+          <div className="flex shrink-0 items-center gap-2">
+            <kbd className="hidden rounded border border-line bg-card2 px-1.5 py-0.5 font-sans text-[10px] font-medium text-ink3 sm:inline-block">
+              ESC
+            </kbd>
+            <button
+              type="button"
+              onClick={onClose}
+              aria-label="Close modal"
+              className="flex h-8 w-8 items-center justify-center rounded-lg text-ink3 transition-colors hover:bg-card2 hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/40 active:scale-95"
+            >
+              <X size={18} strokeWidth={2} />
+            </button>
+          </div>
         </header>
 
-        {/* MODAL BODY */}
-        <main className="custom-scrollbar relative min-h-0 flex-1 overflow-y-auto bg-[#080e19]">
+        {/* SCROLLABLE BODY */}
+        <div className="px-scrollbar min-h-0 flex-1 overflow-y-auto px-5 py-5 sm:px-6 sm:py-6">
+          {children}
+        </div>
 
-          {/* SUBTLE BACKGROUND GLOW */}
-          <div className="pointer-events-none absolute left-1/2 top-0 h-64 w-[70%] -translate-x-1/2 rounded-full bg-cyan-500/[0.025] blur-3xl" />
-
-          {/* CONTENT */}
-          <div className="relative min-h-0 px-4 py-5 sm:px-8 sm:py-7 lg:px-10 lg:py-8">
-            {children}
-          </div>
-        </main>
-
-        {/* BOTTOM ACCENT */}
-        <div className="h-px shrink-0 bg-gradient-to-r from-transparent via-slate-700/40 to-transparent" />
+        {/* OPTIONAL STICKY FOOTER */}
+        {footer && (
+          <footer className="flex shrink-0 items-center justify-end gap-2.5 border-t border-linesoft bg-card2/70 px-5 py-3.5 sm:px-6">
+            {footer}
+          </footer>
+        )}
       </div>
 
       <style>{`
-        @keyframes modalBackdropIn {
-          from {
-            opacity: 0;
-          }
-          to {
-            opacity: 1;
-          }
+        @keyframes pxBackdropIn {
+          from { opacity: 0; }
+          to { opacity: 1; }
         }
-
-        @keyframes modalPanelIn {
+        @keyframes pxPanelIn {
           from {
             opacity: 0;
-            transform: translateY(14px) scale(0.99);
+            transform: translateY(10px) scale(0.985);
           }
           to {
             opacity: 1;
             transform: translateY(0) scale(1);
           }
         }
-
-        .modal-backdrop {
-          animation: modalBackdropIn 0.2s ease-out both;
+        .px-modal-backdrop {
+          animation: pxBackdropIn 0.18s ease-out both;
         }
-
-        .modal-panel {
-          animation: modalPanelIn 0.24s cubic-bezier(0.2, 0.7, 0.3, 1) both;
+        .px-modal-panel {
+          animation: pxPanelIn 0.22s cubic-bezier(0.16, 1, 0.3, 1) both;
         }
-
-        .custom-scrollbar {
+        .px-scrollbar {
           scrollbar-width: thin;
-          scrollbar-color: #263449 transparent;
+          scrollbar-color: #c5ced8 transparent;
         }
-
-        .custom-scrollbar::-webkit-scrollbar {
-          width: 6px;
+        .px-scrollbar::-webkit-scrollbar {
+          width: 5px;
         }
-
-        .custom-scrollbar::-webkit-scrollbar-track {
+        .px-scrollbar::-webkit-scrollbar-track {
           background: transparent;
         }
-
-        .custom-scrollbar::-webkit-scrollbar-thumb {
-          background: #263449;
-          border-radius: 20px;
+        .px-scrollbar::-webkit-scrollbar-thumb {
+          background: #c5ced8;
+          border-radius: 9999px;
         }
-
-        .custom-scrollbar::-webkit-scrollbar-thumb:hover {
-          background: #3b506b;
+        .px-scrollbar::-webkit-scrollbar-thumb:hover {
+          background: #a9b6c4;
         }
-
         @media (prefers-reduced-motion: reduce) {
-          .modal-backdrop,
-          .modal-panel {
+          .px-modal-backdrop,
+          .px-modal-panel {
             animation: none;
           }
         }
