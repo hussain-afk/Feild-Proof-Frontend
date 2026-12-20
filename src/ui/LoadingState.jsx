@@ -1,10 +1,77 @@
-import logo from "/favicon.png";
+import { useId } from "react";
+
+/* ---------- Animation timeline (one loop = 5 floors built) ---------- */
+const T = 16; // seconds per loop
+const C = 0.17; // fraction of loop per floor
+const TX = 110; // tower centre x
+const PX = 205; // pickup (material pile) x
+const HUP = 48; // hook height when raised
+const GROUND = 208;
+const FH = 26; // floor height
+const FLOORS = 5;
+const SPLINE = "0.45 0 0.55 1";
+
+const pts = [];
+for (let k = 0; k < FLOORS; k++) {
+  const hy = GROUND - FH * k - 32; // hook y so load bottom sits on floor k
+  [
+    [0, TX, HUP, 0, 1],
+    [0.12, PX, HUP, 0, 1],
+    [0.3, PX, GROUND - 32, 0, 1],
+    [0.32, PX, GROUND - 32, 1, 0],
+    [0.48, PX, HUP, 1, 0],
+    [0.66, TX, HUP, 1, 0],
+    [0.86, TX, hy, 1, 0],
+    [0.88, TX, hy, 0, 0],
+  ].forEach(([f, x, y, att, pile]) => pts.push({ t: (k + f) * C, x, y, att, pile }));
+}
+[FLOORS * C, 0.97, 1].forEach((t) =>
+  pts.push({ t, x: TX, y: HUP, att: 0, pile: 1 })
+);
+
+const KT = pts.map((p) => p.t.toFixed(4)).join(";");
+const SP = Array(pts.length - 1).fill(SPLINE).join(";");
+
+const zigH = (x0, x1, yT, yB, n) =>
+  Array.from({ length: n + 1 }, (_, i) => `${x0 + ((x1 - x0) * i) / n},${i % 2 ? yT : yB}`).join(" ");
+const zigV = (n) =>
+  Array.from({ length: n + 1 }, (_, i) => `${i % 2 ? 256 : 268},${GROUND - (178 * i) / n}`).join(" ");
+
+const prefersReducedMotion = () =>
+  typeof window !== "undefined" &&
+  !!window.matchMedia &&
+  window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+// SMIL helper: renders nothing when the user prefers reduced motion
+const A = ({ name, values, kt = KT, discrete = false, transform = false }) => {
+  if (prefersReducedMotion()) return null;
+  const Tag = transform ? "animateTransform" : "animate";
+  const n = kt.split(";").length;
+  return (
+    <Tag
+      attributeName={name}
+      {...(transform ? { type: "translate" } : {})}
+      values={values.join(";")}
+      keyTimes={kt}
+      calcMode={discrete ? "discrete" : "spline"}
+      {...(discrete ? {} : { keySplines: Array(n - 1).fill(SPLINE).join(";") })}
+      dur={`${T}s`}
+      repeatCount="indefinite"
+    />
+  );
+};
 
 function LoadingState({
   message = "Loading Proovix",
   subtext = "Preparing your workspace...",
   fullScreen = true,
 }) {
+  const uid = useId().replace(/:/g, "");
+  const slab = `px-slab-${uid}`;
+  const reduce = prefersReducedMotion();
+
+  const floorKT = (k) => `0;${((k + 0.88) * C).toFixed(4)};0.97;1`;
+
   return (
     <div
       role="status"
@@ -16,58 +83,159 @@ function LoadingState({
           : "min-h-[60vh] rounded-2xl bg-transparent"
       }`}
     >
-      <style>{`
-        @keyframes px-spin {
-          0% { transform: rotate(0deg); }
-          100% { transform: rotate(360deg); }
-        }
-        @keyframes px-breathe {
-          0%, 100% { transform: scale(1); opacity: 1; }
-          50% { transform: scale(0.96); opacity: 0.88; }
-        }
-        .px-ring {
-          animation: px-spin 1.1s cubic-bezier(0.55, 0.15, 0.45, 0.85) infinite;
-        }
-        .px-logo {
-          animation: px-breathe 2.4s ease-in-out infinite;
-        }
-        @media (prefers-reduced-motion: reduce) {
-          .px-ring, .px-logo { animation: none !important; }
-        }
-      `}</style>
-
-      {/* Subtle ambient backdrop glow (fullScreen only) */}
       {fullScreen && (
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(14,165,233,0.07)_0%,transparent_65%)]"
-        />
+        <>
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 opacity-60 [background-image:linear-gradient(rgba(148,163,184,0.12)_1px,transparent_1px),linear-gradient(90deg,rgba(148,163,184,0.12)_1px,transparent_1px)] [background-size:36px_36px] [mask-image:radial-gradient(circle_at_center,black,transparent_70%)]"
+          />
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(245,158,11,0.08)_0%,transparent_60%)]"
+          />
+        </>
       )}
 
-      {/* Loader Core */}
-      <div className="relative flex h-20 w-20 items-center justify-center">
-        {/* Outer subtle halo */}
-        <div className="absolute -inset-2 rounded-full bg-sky-500/5 blur-md" />
+      <svg
+        viewBox="0 0 360 234"
+        className="relative w-[24rem] max-w-[92vw]"
+        aria-hidden="true"
+      >
+        <defs>
+          {/* one building module: slab + lit windows */}
+          <g id={slab}>
+            <rect width="72" height="26" rx="1.5" fill="#3b4a63" />
+            <rect width="72" height="3" fill="#2a3750" />
+            {[8, 24, 40, 56].map((x) => (
+              <rect key={x} x={x} y="9" width="10" height="10" rx="1" fill="#fde68a" opacity="0.92" />
+            ))}
+          </g>
+        </defs>
 
-        {/* Base Track */}
-        <div className="absolute inset-0 rounded-full border-[3px] border-slate-200/80" />
+        {/* clouds */}
+        {[
+          { y: 26, d: 42, s: 1 },
+          { y: 58, d: 60, s: 0.7 },
+        ].map((c, i) => (
+          <g key={i} fill="#e2e8f0" transform={`translate(${i ? 200 : 20} ${c.y}) scale(${c.s})`}>
+            <ellipse cx="0" cy="0" rx="22" ry="7" />
+            <ellipse cx="12" cy="-6" rx="14" ry="8" />
+            {!reduce && (
+              <animateTransform
+                attributeName="transform"
+                type="translate"
+                values={`-70 ${c.y};430 ${c.y}`}
+                dur={`${c.d}s`}
+                repeatCount="indefinite"
+              />
+            )}
+          </g>
+        ))}
 
-        {/* Smooth Gradient-Feel Spinning Arc */}
-        <div className="px-ring absolute inset-0 rounded-full border-[3px] border-transparent border-t-blue-600 border-r-sky-400/50" />
+        {/* far skyline */}
+        <g fill="#e2e8f0">
+          <rect x="4" y="176" width="20" height="32" />
+          <rect x="26" y="156" width="24" height="52" />
+          <rect x="300" y="170" width="22" height="38" />
+          <rect x="324" y="150" width="28" height="58" />
+        </g>
 
-        {/* Crisp White Inner Logo Container */}
-        <div className="px-logo relative flex h-14 w-14 items-center justify-center rounded-full bg-white shadow-[0_4px_20px_-2px_rgba(15,23,42,0.08)] ring-1 ring-slate-900/5">
-          <img
-            src={logo}
-            alt=""
-            draggable={false}
-            className="h-8 w-8 object-contain"
+        {/* ground */}
+        <rect x="0" y={GROUND} width="360" height="5" fill="#cbd5e1" />
+
+        {/* tower blueprint outline */}
+        <rect
+          x={TX - 36}
+          y={GROUND - FH * FLOORS}
+          width="72"
+          height={FH * FLOORS}
+          fill="none"
+          stroke="#94a3b8"
+          strokeWidth="1"
+          strokeDasharray="4 4"
+          opacity="0.7"
+        />
+
+        {/* built floors */}
+        {Array.from({ length: FLOORS }, (_, k) => (
+          <g key={k} opacity={reduce ? 1 : 0}>
+            <use href={`#${slab}`} x={TX - 36} y={GROUND - FH * (k + 1)} />
+            <A name="opacity" values={[0, 1, 1, 0]} kt={floorKT(k)} discrete />
+          </g>
+        ))}
+
+        {/* finishing flag */}
+        <g opacity={reduce ? 1 : 0}>
+          <line x1={TX} y1={GROUND - FH * FLOORS} x2={TX} y2={GROUND - FH * FLOORS - 20} stroke="#334155" strokeWidth="1.5" />
+          <polygon
+            points={`${TX},${GROUND - FH * FLOORS - 20} ${TX + 15},${GROUND - FH * FLOORS - 15} ${TX},${GROUND - FH * FLOORS - 10}`}
+            fill="#22c55e"
           />
-        </div>
-      </div>
+          <A name="opacity" values={[0, 1, 1, 0]} kt={`0;${(FLOORS * C).toFixed(4)};0.97;1`} discrete />
+        </g>
 
-      {/* Typography */}
-      <div className="mt-6 flex flex-col items-center">
+        {/* material pile */}
+        <g stroke="#f59e0b" strokeWidth="1.5">
+          <use href={`#${slab}`} x={PX - 36} y={GROUND - FH} />
+          <A name="opacity" values={pts.map((p) => p.pile)} discrete />
+        </g>
+
+        {/* ---- tower crane ---- */}
+        <g>
+          <rect x="248" y={GROUND - 3} width="28" height="4" fill="#334155" />
+          <polyline points={zigV(10)} fill="none" stroke="#f59e0b" strokeWidth="1.6" />
+          <line x1="256" y1="30" x2="256" y2={GROUND} stroke="#f59e0b" strokeWidth="2.4" />
+          <line x1="268" y1="30" x2="268" y2={GROUND} stroke="#f59e0b" strokeWidth="2.4" />
+          {/* jib + counter-jib */}
+          <polyline points={zigH(64, 330, 28, 38, 24)} fill="none" stroke="#f59e0b" strokeWidth="1.5" />
+          <line x1="64" y1="38" x2="330" y2="38" stroke="#f59e0b" strokeWidth="2.4" />
+          <line x1="64" y1="28" x2="330" y2="28" stroke="#f59e0b" strokeWidth="2.4" />
+          <rect x="306" y="38" width="18" height="16" rx="2" fill="#334155" />
+          <rect x="272" y="30" width="14" height="10" rx="1.5" fill="#0f172a" />
+          <rect x="275" y="32" width="8" height="4" rx="1" fill="#7dd3fc" />
+          {/* apex + pendants */}
+          <polygon points="256,28 268,28 262,10" fill="#f59e0b" />
+          <line x1="262" y1="10" x2="68" y2="28" stroke="#64748b" strokeWidth="0.8" />
+          <line x1="262" y1="10" x2="320" y2="28" stroke="#64748b" strokeWidth="0.8" />
+          <circle cx="262" cy="8" r="2.2" fill="#ef4444">
+            {!reduce && (
+              <animate attributeName="opacity" values="1;0.15;1" dur="1.2s" repeatCount="indefinite" />
+            )}
+          </circle>
+
+          {/* trolley + cable */}
+          <g transform={`translate(${TX} 0)`}>
+            <A name="transform" values={pts.map((p) => `${p.x} 0`)} transform />
+            <rect x="-7" y="38" width="14" height="6" rx="1.5" fill="#0f172a" />
+            <line x1="0" y1="44" x2="0" y2={HUP} stroke="#0f172a" strokeWidth="1.2">
+              <A name="y2" values={pts.map((p) => p.y)} />
+            </line>
+          </g>
+
+          {/* hook + load */}
+          <g transform={`translate(${TX} ${HUP})`}>
+            <A name="transform" values={pts.map((p) => `${p.x} ${p.y}`)} transform />
+            <path d="M-3 0h6v4a3 3 0 0 1-6 0z" fill="#0f172a" />
+            <g opacity="0">
+              <line x1="0" y1="4" x2="-36" y2="6" stroke="#0f172a" strokeWidth="0.9" />
+              <line x1="0" y1="4" x2="36" y2="6" stroke="#0f172a" strokeWidth="0.9" />
+              <g stroke="#f59e0b" strokeWidth="1.5">
+                <use href={`#${slab}`} x="-36" y="6" />
+              </g>
+              <A name="opacity" values={pts.map((p) => p.att)} discrete />
+            </g>
+          </g>
+        </g>
+
+        {/* floor progress segments */}
+        {Array.from({ length: FLOORS }, (_, k) => (
+          <rect key={k} x={122 + k * 24} y="224" width="20" height="4" rx="2" fill={reduce ? "#f59e0b" : "#cbd5e1"}>
+            <A name="fill" values={["#cbd5e1", "#f59e0b", "#f59e0b", "#cbd5e1"]} kt={floorKT(k)} discrete />
+          </rect>
+        ))}
+      </svg>
+
+      <div className="relative mt-5 flex flex-col items-center">
         <h2 className="text-[15px] font-semibold tracking-tight text-slate-900">
           {message}
         </h2>

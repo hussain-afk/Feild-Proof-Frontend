@@ -20,7 +20,7 @@ import {
 import useAuth from "../../../hooks/useAuth";
 import { context } from "../../../context/context.jsx";
 import { NavLink } from "react-router-dom";
-import { canUseChatPlan } from "../../../utils/PlanAccess.jsx";
+import { canUseChatPlan, canUseReports } from "../../../utils/PlanAccess.jsx";
 import { initialsOf, focusRing } from "../../DashboardKit.jsx";
 
 function UserAvatar({ user, className = "" }) {
@@ -49,6 +49,7 @@ function ManagerSidebar() {
 
   const { user, mySubscription, myWorkers } = useContext(context);
   const chatOpen = canUseChatPlan(mySubscription);
+  const reportsOpen = canUseReports(mySubscription);
   const { logout } = useAuth();
 
   const onLogout = async () => {
@@ -95,6 +96,8 @@ function ManagerSidebar() {
           id: "reports",
           label: "Reports",
           path: "/manager/reports",
+          locked: !reportsOpen,
+          badge: reportsOpen ? null : "Pro",
           icon: FileText,
           end: false,
         },
