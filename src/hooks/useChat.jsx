@@ -1,5 +1,6 @@
-import { useCallback, useEffect, useRef, useState } from "react";
-import { deleteMessage, getMessages, sendMessage } from "../api/chat.api.js";
+import { useCallback, useContext, useEffect, useRef, useState } from "react";
+import { deleteMessage, getMessages, markChatRead, sendMessage } from "../api/chat.api.js";
+import { context } from "../context/context.jsx";
 import { socket } from "../services/socket.js";
 import toast from "react-hot-toast";
 
@@ -10,6 +11,7 @@ const getId = (value) => {
 };
 
 const useChat = (otherUserId) => {
+  const { refreshChatUnread } = useContext(context) || {};
   const [messages, setMessages] = useState([]);
   const [loading, setLoading] = useState(false);
   const [sending, setSending] = useState(false);
@@ -36,6 +38,8 @@ const useChat = (otherUserId) => {
       const data = await getMessages(otherId);
       if (token.aborted) return;
       setMessages(Array.isArray(data) ? data : []);
+      // getMessages unread messages ko read mark karta hai - sidebar badge refresh karo
+      refreshChatUnread?.();
     } catch (error) {
       if (token.aborted) return;
       const status = error?.response?.status || error?.status;
@@ -52,7 +56,7 @@ const useChat = (otherUserId) => {
     } finally {
       if (!token.aborted) setLoading(false);
     }
-  }, [otherId]);
+  }, [otherId, refreshChatUnread]);
 
   useEffect(() => {
     const initialLoad = setTimeout(() => {
@@ -80,6 +84,14 @@ const useChat = (otherUserId) => {
         if (prev.some((m) => getId(m._id) === getId(msg._id))) return prev;
         return [...prev, msg];
       });
+
+      // Chat khuli hui hai aur doosri taraf se naya message aaya:
+      // usse read mark karo taake sidebar ka unread badge na barhe
+      if (s === otherId) {
+        markChatRead(otherId)
+          .then(() => refreshChatUnread?.())
+          .catch(() => {});
+      }
     };
 
     // Doosri taraf ya khud koi message delete kare to list se hata do
@@ -96,7 +108,7 @@ const useChat = (otherUserId) => {
       socket.off("chat:message", onMessage);
       socket.off("chat:message_deleted", onMessageDeleted);
     };
-  }, [otherId]);
+  }, [otherId, refreshChatUnread]);
 
   const handleSendMessage = async (text, file = null) => {
     const clean = String(text || "").trim();

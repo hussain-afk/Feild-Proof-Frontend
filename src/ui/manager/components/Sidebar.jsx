@@ -47,10 +47,30 @@ function ManagerSidebar() {
   const [isCollapsed, setIsCollapsed] = useState(false);
   const [isMobileOpen, setIsMobileOpen] = useState(false);
 
-  const { user, mySubscription, myWorkers } = useContext(context);
+  const {
+    user,
+    mySubscription,
+    myWorkers,
+    verificationStatus,
+    myApprovedTasks,
+    managerInvitations,
+    chatUnread,
+  } = useContext(context);
   const chatOpen = canUseChatPlan(mySubscription);
   const reportsOpen = canUseReports(mySubscription);
   const { logout } = useAuth();
+
+  // Sidebar badges (sirf real pending/unread numbers)
+  const counts = {
+    verification: (verificationStatus || []).filter(
+      (v) => !v.isVerified && v.checkOut?.time && v.checkOut?.photoUrl
+    ).length,
+    reviewed: (myApprovedTasks || []).filter(
+      (item) => item?.payslip && item.payslip.status === "unpaid"
+    ).length,
+    "pending-invites": (managerInvitations || []).length,
+    chat: chatOpen ? Number(chatUnread?.total) || 0 : 0,
+  };
 
   const onLogout = async () => {
     try {
@@ -331,7 +351,7 @@ function ManagerSidebar() {
                         title={showLabels ? undefined : item.label}
                         aria-label={item.label}
                         className={({ isActive }) =>
-                          `group flex min-h-[36px] items-center gap-2.5 rounded-[9px] text-[12.5px] transition-colors ${focusRing} ${
+                          `group relative flex min-h-[36px] items-center gap-2.5 rounded-[9px] text-[12.5px] transition-colors ${focusRing} ${
                             showLabels ? "px-2.5 py-2" : "justify-center px-0 py-2"
                           } ${
                             isActive
@@ -351,9 +371,22 @@ function ManagerSidebar() {
                               strokeWidth={isActive ? 2 : 1.7}
                             />
                             {showLabels && (
-                              <span className="min-w-0 flex-1 leading-[1.3]">
-                                {item.label}
-                              </span>
+                              <>
+                                <span className="min-w-0 flex-1 leading-[1.3]">
+                                  {item.label}
+                                </span>
+                                {counts[item.id] > 0 && (
+                                  <span className="shrink-0 rounded-full bg-accentsoft px-1.5 py-px text-[10px] font-semibold tabular-nums text-[#39648f]">
+                                    {counts[item.id] > 99 ? "99+" : counts[item.id]}
+                                  </span>
+                                )}
+                              </>
+                            )}
+                            {!showLabels && counts[item.id] > 0 && (
+                              <span
+                                aria-hidden="true"
+                                className="absolute right-1.5 top-1.5 h-1.5 w-1.5 rounded-full bg-accent"
+                              />
                             )}
                           </>
                         )}

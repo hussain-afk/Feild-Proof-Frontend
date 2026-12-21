@@ -19,6 +19,26 @@ export const getMessages = async (otherUserId) => {
   }
 };
 
+export const getUnreadCounts = async () => {
+  try {
+    const response = await api.get("/unread-count");
+    return response.data;
+  } catch (error) {
+    console.error("Error fetching unread counts:", error);
+    throw error;
+  }
+};
+
+export const markChatRead = async (otherUserId) => {
+  try {
+    const response = await api.put(`/read/${otherUserId}`);
+    return response.data;
+  } catch (error) {
+    console.error("Error marking chat read:", error);
+    throw error;
+  }
+};
+
 export const deleteMessage = async (messageId) => {
   try {
     const response = await api.delete(`/${messageId}`);

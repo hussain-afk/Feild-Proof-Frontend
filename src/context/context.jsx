@@ -23,7 +23,9 @@ import {
   getAdminInfos,
   getManagerRequests,
   getAllPlans,
+  getManualPayments,
 } from "../api/admin.api.js";
+import { getUnreadCounts } from "../api/chat.api.js";
 
 import {
   getWorkerInvitations,
@@ -69,7 +71,9 @@ const ContextProvider = ({ children }) => {
   const [allTasks, setAllTasks] = useState([]);
   const [myTasks, setMyTasks] = useState([]);
   const [adminInfos, setAdminInfos] = useState(null);
+  const [adminPaymentCounts, setAdminPaymentCounts] = useState({});
   const [notifications, setNotifications] = useState([]);
+  const [chatUnread, setChatUnread] = useState({ total: 0, byUser: {} });
   const [verificationStatus, setVerificationStatus] = useState([]);
   const [managerRequests, setManagerRequests] = useState([]);
   const [myWorkers, setMyWorkers] = useState([]);
@@ -184,6 +188,18 @@ const ContextProvider = ({ children }) => {
     }
   }, []);
 
+  const refreshChatUnread = useCallback(async () => {
+    try {
+      const data = await getUnreadCounts();
+      setChatUnread({
+        total: Number(data?.total) || 0,
+        byUser: data?.byUser || {},
+      });
+    } catch {
+      // silent - badge purani value hi dikhata rahega
+    }
+  }, []);
+
   const fetchRoleData = useCallback(
     async (userRole, options = {}) => {
       if (!userRole) return;
@@ -207,6 +223,7 @@ const ContextProvider = ({ children }) => {
             getMySubscription(),
             getAllPlans(),
             getNotifications(),
+            getUnreadCounts(),
           ]);
 
           setAllTasks(ok(res[0]) || []);
@@ -224,6 +241,14 @@ const ContextProvider = ({ children }) => {
           setAllPlans(ok(res[6]) || []);
           setNotifications(ok(res[7]) || []);
 
+          const unread = ok(res[8]);
+          if (unread) {
+            setChatUnread({
+              total: Number(unread.total) || 0,
+              byUser: unread.byUser || {},
+            });
+          }
+
           await fetchReviewedTasks();
         }
 
@@ -232,11 +257,20 @@ const ContextProvider = ({ children }) => {
             getMyTasks(),
             getNotifications(),
             getWorkerInvitations(),
+            getUnreadCounts(),
           ]);
 
           setMyTasks(ok(res[0]) || []);
           setNotifications(ok(res[1]) || []);
           setMyInvitations(ok(res[2]) || []);
+
+          const unread = ok(res[3]);
+          if (unread) {
+            setChatUnread({
+              total: Number(unread.total) || 0,
+              byUser: unread.byUser || {},
+            });
+          }
 
           await fetchReviewedTasks();
         }
@@ -246,11 +280,13 @@ const ContextProvider = ({ children }) => {
             getAdminInfos(),
             getAllUsers(),
             getManagerRequests(),
+            getManualPayments({ limit: 1 }),
           ]);
 
           setAdminInfos(ok(res[0]) || []);
           setAllUsers(ok(res[1]) || []);
           setManagerRequests(pendingOnly(ok(res[2])));
+          setAdminPaymentCounts(ok(res[3])?.counts || {});
         }
 
         lastFetch.current = Date.now();
@@ -416,7 +452,9 @@ const ContextProvider = ({ children }) => {
       setAllTasks([]);
       setMyTasks([]);
       setAdminInfos([]);
+      setAdminPaymentCounts({});
       setNotifications([]);
+      setChatUnread({ total: 0, byUser: {} });
       setVerificationStatus([]);
       setManagerRequests([]);
       setMyWorkers([]);
@@ -650,16 +688,25 @@ const ContextProvider = ({ children }) => {
 
     const reloadAdmin = debounced(async () => {
       try {
-        const [infos, requests] = await Promise.all([
+        const [infos, requests, payments] = await Promise.all([
           getAdminInfos(),
           getManagerRequests(),
+          getManualPayments({ limit: 1 }).catch(() => null),
         ]);
 
         setAdminInfos(infos || []);
         setManagerRequests(pendingOnly(requests));
+
+        if (payments?.counts) {
+          setAdminPaymentCounts(payments.counts);
+        }
       } catch {
         // silent
       }
+    });
+
+    const reloadChatUnread = debounced(() => {
+      refreshChatUnread();
     });
 
     const handleSubscriptionUpdate = (data) => {
@@ -706,9 +753,16 @@ const ContextProvider = ({ children }) => {
       socket.on("invite_updated", reloadWorkerInvites);
     }
 
+    if (role === "manager" || role === "worker") {
+      socket.on("chat:message", reloadChatUnread);
+      socket.on("chat:message_deleted", reloadChatUnread);
+      socket.on("chat:read", reloadChatUnread);
+    }
+
     if (role === "admin") {
       socket.on("admin_info_updated", reloadAdmin);
       socket.on("manager_requests_updated", reloadAdmin);
+      socket.on("manual_payments_updated", reloadAdmin);
     }
 
     return () => {
@@ -722,6 +776,7 @@ const ContextProvider = ({ children }) => {
       reloadAdmin.cancel();
       reloadReviewedTasks.cancel();
       reloadPlans.cancel();
+      reloadChatUnread.cancel();
 
       socket.off("new_task_assigned", onNewTask);
       socket.off("new_notification", onNotification);
@@ -739,11 +794,15 @@ const ContextProvider = ({ children }) => {
       socket.off("invite_received", reloadWorkerInvites);
       socket.off("admin_info_updated", reloadAdmin);
       socket.off("manager_requests_updated", reloadAdmin);
+      socket.off("manual_payments_updated", reloadAdmin);
+      socket.off("chat:message", reloadChatUnread);
+      socket.off("chat:message_deleted", reloadChatUnread);
+      socket.off("chat:read", reloadChatUnread);
       socket.off("subscription", handleSubscriptionUpdate);
       socket.off("plans_updated", reloadPlans);
       socket.off("reviewed_tasks_updated", reloadReviewedTasks);
     };
-  }, [userId, role, playNotificationSound, fetchReviewedTasks]);
+  }, [userId, role, playNotificationSound, fetchReviewedTasks, refreshChatUnread]);
 
   // Verification modal band karna — is tab ke liye yaad rakho
   const dismissVerifyModal = useCallback(() => {
@@ -789,6 +848,9 @@ const ContextProvider = ({ children }) => {
           notifications,
           setNotifications,
 
+          chatUnread,
+          refreshChatUnread,
+
           verificationStatus,
           setVerificationStatus,
 
@@ -800,6 +862,9 @@ const ContextProvider = ({ children }) => {
 
           adminInfos,
           setAdminInfos,
+
+          adminPaymentCounts,
+          setAdminPaymentCounts,
 
           managerRequests,
           setManagerRequests,
