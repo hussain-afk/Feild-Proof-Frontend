@@ -1,4 +1,8 @@
-import { useId } from "react";
+import { useEffect, useId, useState } from "react";
+
+const BADGE_URL = "https://alumni.saylaniit.com/launchpad/proovix";
+const BADGE_IMG = "https://alumni.saylaniit.com/launchpad/proovix/badge.png";
+const EXPECTED_WAIT = 40; // seconds, typical cold start
 
 /* ---------- Animation timeline (one loop = 5 floors built) ---------- */
 const T = 16; // seconds per loop
@@ -65,10 +69,27 @@ function LoadingState({
   message = "Loading Proovix",
   subtext = "Preparing your workspace...",
   fullScreen = true,
+  showColdStartNote = fullScreen,
+  showBadge = fullScreen,
 }) {
   const uid = useId().replace(/:/g, "");
   const slab = `px-slab-${uid}`;
   const reduce = prefersReducedMotion();
+
+  // Seconds elapsed, used to explain a slow first load (free-tier cold start)
+  const [elapsed, setElapsed] = useState(0);
+  useEffect(() => {
+    const id = setInterval(() => setElapsed((e) => e + 1), 1000);
+    return () => clearInterval(id);
+  }, []);
+  const progress = Math.min(92, (elapsed / EXPECTED_WAIT) * 92);
+  const step =
+    elapsed < 5
+      ? "Connecting to the server…"
+      : elapsed < 30
+      ? "Waking up the server…"
+      : "Still working — thanks for your patience.";
+  const showNote = showColdStartNote && elapsed >= 4;
 
   const floorKT = (k) => `0;${((k + 0.88) * C).toFixed(4)};0.97;1`;
 
@@ -98,7 +119,7 @@ function LoadingState({
 
       <svg
         viewBox="0 0 360 234"
-        className="relative w-[24rem] max-w-[92vw]"
+        className="relative w-[24rem] max-h-[34vh] max-w-[92vw]"
         aria-hidden="true"
       >
         <defs>
@@ -235,16 +256,54 @@ function LoadingState({
         ))}
       </svg>
 
-      <div className="relative mt-5 flex flex-col items-center">
-        <h2 className="text-[15px] font-semibold tracking-tight text-slate-900">
+      <div className="relative mt-6 flex flex-col items-center">
+        <h2 className="text-base font-semibold tracking-tight text-slate-900">
           {message}
         </h2>
         {subtext && (
-          <p className="mt-1 text-xs font-normal tracking-wide text-slate-500">
-            {subtext}
-          </p>
+          <p className="mt-1 text-sm font-normal text-slate-500">{subtext}</p>
         )}
       </div>
+
+      {showColdStartNote && (
+        <div
+          className={`relative mt-6 w-full max-w-sm transition-opacity duration-700 ${
+            showNote ? "opacity-100" : "opacity-0"
+          }`}
+        >
+          <div
+            aria-hidden="true"
+            className="h-1 w-full overflow-hidden rounded-full bg-slate-200"
+          >
+            <div
+              className="h-full rounded-full bg-gradient-to-r from-amber-400 to-amber-500 transition-[width] duration-1000 ease-linear"
+              style={{ width: `${progress}%` }}
+            />
+          </div>
+          <p className="mt-3 text-xs font-medium text-slate-700">{step}</p>
+          <p className="mt-1 text-xs leading-5 text-slate-500">
+            The first visit can take 30–40 seconds because our server runs on a
+            free hosting tier and sleeps when idle. After that, it&apos;s fast.
+          </p>
+        </div>
+      )}
+
+      {showBadge && (
+        <a
+          href={BADGE_URL}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="relative mt-8 inline-block opacity-90 transition-opacity hover:opacity-100"
+        >
+          <img
+            src={BADGE_IMG}
+            alt="Live on Alumni Link Launchpad by Saylani IT"
+            width={332}
+            height={76}
+            className="h-auto w-full max-w-[220px]"
+          />
+        </a>
+      )}
 
       <span className="sr-only">
         {message}. {subtext}

@@ -1523,6 +1523,23 @@ function Footer() {
           <p className="mt-4 max-w-xs text-sm leading-6 text-slate-500">
             Proof that your field team was where they said they were, with the time and the photo to show for it.
           </p>
+
+          {/* Saylani IT Alumni Link Launchpad badge */}
+          <a
+            href="https://alumni.saylaniit.com/launchpad/proovix"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="mt-5 inline-block transition-opacity hover:opacity-90"
+          >
+            <img
+              src="https://alumni.saylaniit.com/launchpad/proovix/badge.png"
+              alt="Live on Alumni Link Launchpad by Saylani IT"
+              width={332}
+              height={76}
+              loading="lazy"
+              className="h-auto w-full max-w-[260px]"
+            />
+          </a>
         </div>
 
         <FooterColumn
