@@ -6,31 +6,32 @@
   --font-display: "Plus Jakarta Sans", "Inter", ui-sans-serif, system-ui, -apple-system,
     "Segoe UI", sans-serif;
 
-  /* Proovix soft institutional palette (approved mockup) */
-  --color-canvas: #edf1f5;
-  --color-panel: #f0f3f7;
-  --color-topbar: #eef2f6;
-  --color-card: #f9fafb;
-  --color-card2: #f4f6f9;
-  --color-line: #dde3ea;
-  --color-linesoft: #e7ecf1;
-  --color-ink: #2e3b49;
-  --color-ink2: #58687a;
-  --color-ink3: #8794a4;
-  --color-accent: #4d7aa8;
-  --color-accentdeep: #416c97;
-  --color-accentsoft: #e2ebf4;
-  --color-sage: #5e9a88;
-  --color-sagebg: #e7f0ec;
-  --color-amber: #b98b4d;
-  --color-amberbg: #f4eee2;
-  --color-rose: #b96f6c;
-  --color-rosebg: #f6eae9;
-  --color-slatebg: #e9edf2;
-  --color-btn: #507eab;
-  --color-btnborder: #48739e;
-  --color-chip: #d9e4ee;
-  --color-chiptext: #3f668c;
+  /* Proovix soft institutional palette — source of truth: src/config/theme.js
+     (values wahan se aati hain; yahan sirf Tailwind token mapping hai) */
+  --color-canvas: var(--pv-core-canvas);
+  --color-panel: var(--pv-core-panel);
+  --color-topbar: var(--pv-core-topbar);
+  --color-card: var(--pv-core-card);
+  --color-card2: var(--pv-core-card2);
+  --color-line: var(--pv-core-line);
+  --color-linesoft: var(--pv-core-linesoft);
+  --color-ink: var(--pv-core-ink);
+  --color-ink2: var(--pv-core-ink2);
+  --color-ink3: var(--pv-core-ink3);
+  --color-accent: var(--pv-core-accent);
+  --color-accentdeep: var(--pv-core-accentdeep);
+  --color-accentsoft: var(--pv-core-accentsoft);
+  --color-sage: var(--pv-core-sage);
+  --color-sagebg: var(--pv-core-sagebg);
+  --color-amber: var(--pv-core-amber);
+  --color-amberbg: var(--pv-core-amberbg);
+  --color-rose: var(--pv-core-rose);
+  --color-rosebg: var(--pv-core-rosebg);
+  --color-slatebg: var(--pv-core-slatebg);
+  --color-btn: var(--pv-core-btn);
+  --color-btnborder: var(--pv-core-btnborder);
+  --color-chip: var(--pv-core-chip);
+  --color-chiptext: var(--pv-core-chiptext);
 }
 
 /* Chrome, Safari, Opera, Edge ke liye scrollbar hide */
@@ -55,8 +56,8 @@ html,
 body,
 #root {
   min-height: 100%;
-  background-color: #edf1f5;
-  color: #2e3b49;
+  background-color: var(--color-canvas);
+  color: var(--color-ink);
 }
 
 body {
@@ -69,12 +70,12 @@ body {
 }
 
 ::selection {
-  background: rgba(77, 122, 168, 0.22);
-  color: #2e3b49;
+  background: var(--pv-dashboard-selection);
+  color: var(--color-ink);
 }
 
 :where(button, a, input, select, textarea):focus-visible {
-  outline-color: #4d7aa8;
+  outline-color: var(--color-accent);
 }
 
 /* ------------------------------------------------------------------ */
@@ -169,9 +170,9 @@ body {
 
 /* Soft graph-paper panel (mockup map box style) */
 .fp-soft-grid {
-  background-color: #f3f6f9;
-  background-image: linear-gradient(#e9eef3 1px, transparent 1px),
-    linear-gradient(90deg, #e9eef3 1px, transparent 1px);
+  background-color: var(--pv-dashboard-soft-grid-bg);
+  background-image: linear-gradient(var(--pv-dashboard-soft-grid-line) 1px, transparent 1px),
+    linear-gradient(90deg, var(--pv-dashboard-soft-grid-line) 1px, transparent 1px);
   background-size: 26px 26px;
 }
 
@@ -188,9 +189,9 @@ body {
   font-weight: 600;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: #96a2af;
+  color: var(--pv-dashboard-table-header-text);
   white-space: nowrap;
-  background: #f4f6f9;
+  background: var(--color-card2);
   border-top: 1px solid var(--color-linesoft);
   border-bottom: 1px solid var(--color-linesoft);
 }

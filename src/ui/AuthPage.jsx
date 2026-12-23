@@ -1,7 +1,7 @@
 ﻿import { useState, useContext } from "react";
 import useAuth from "../hooks/useAuth";
 import { context } from "../context/context.jsx";
-import proovixLogo from "../assets/proovix-logo-light.png";
+import ProovixLogo from "./ProovixLogo.jsx";
 
 import {
   Mail,
@@ -104,8 +104,7 @@ const inputClass =
 
 function Logo({ compact = false }) {
   return (
-    <img
-      src={proovixLogo}
+    <ProovixLogo
       alt="Proovix"
       className={`w-auto object-contain ${compact ? "h-9" : "h-10"}`}
     />
@@ -317,7 +316,7 @@ function AuthPage() {
   }
 
   return (
-    <div className="relative flex min-h-screen w-full items-center justify-center overflow-x-hidden bg-[#f6f8fb] px-4 py-6 text-slate-900">
+    <div className="relative flex min-h-screen w-full items-center justify-center overflow-x-hidden bg-[var(--pv-marketing-page)] px-4 py-6 text-slate-900">
       {/* Background glow */}
       <div aria-hidden="true" className="pointer-events-none fixed inset-0 overflow-hidden">
         <div className="absolute -left-40 -top-40 h-80 w-80 rounded-full bg-blue-600/[0.08] blur-[100px]" />

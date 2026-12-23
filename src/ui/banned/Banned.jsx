@@ -15,7 +15,7 @@ const Banned = ({
   return (
     <div
       role="alert"
-      className="fixed inset-0 z-[2000] flex min-h-screen w-full flex-col items-center justify-center overflow-y-auto bg-[#f6f8fb] px-4 py-10 text-slate-900"
+      className="fixed inset-0 z-[2000] flex min-h-screen w-full flex-col items-center justify-center overflow-y-auto bg-[var(--pv-marketing-page)] px-4 py-10 text-slate-900"
     >
       <div
         aria-hidden="true"
@@ -44,7 +44,7 @@ const Banned = ({
         </p>
 
         {/* Notice */}
-        <div className="mt-8 rounded-2xl border border-slate-200 bg-[#ffffff] p-4 text-left">
+        <div className="mt-8 rounded-2xl border border-slate-200 bg-[var(--color-white)] p-4 text-left">
           <div className="flex gap-3">
             <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-amber-500/10">
               <ShieldAlert className="h-4 w-4 text-amber-600" />

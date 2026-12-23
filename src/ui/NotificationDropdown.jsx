@@ -65,7 +65,7 @@ function NotificationItem({ notification, onDelete }) {
             onClick={(event) => onDelete(event, id)}
             title="Delete notification"
             aria-label="Delete notification"
-            className={`-mr-1 -mt-1 flex h-7 w-7 shrink-0 items-center justify-center rounded-lg text-ink3 transition hover:bg-rosebg hover:text-[#a05d5a] sm:opacity-0 sm:group-hover:opacity-100 sm:focus-visible:opacity-100 ${focusRing}`}
+            className={`-mr-1 -mt-1 flex h-7 w-7 shrink-0 items-center justify-center rounded-lg text-ink3 transition hover:bg-rosebg hover:text-[var(--pv-dashboard-rose-text)] sm:opacity-0 sm:group-hover:opacity-100 sm:focus-visible:opacity-100 ${focusRing}`}
           >
             <Trash2 className="h-3.5 w-3.5" strokeWidth={1.7} />
           </button>
@@ -93,7 +93,7 @@ function NotificationItem({ notification, onDelete }) {
 
 function GroupLabel({ children }) {
   return (
-    <li className="bg-card2/60 px-4 pb-1.5 pt-2.5 text-[9.5px] font-semibold uppercase tracking-[0.11em] text-[#98a4b1]">
+    <li className="bg-card2/60 px-4 pb-1.5 pt-2.5 text-[9.5px] font-semibold uppercase tracking-[0.11em] text-[var(--pv-dashboard-section-label)]">
       {children}
     </li>
   );
@@ -213,7 +213,7 @@ function NotificationDropdown() {
           className={`relative flex h-[34px] w-[34px] items-center justify-center rounded-[9px] border transition-colors ${focusRing} ${
             notifOpen
               ? "border-line bg-card2 text-ink"
-              : "border-line bg-card text-[#687889] hover:bg-card2 hover:text-ink"
+              : "border-line bg-card text-[var(--pv-dashboard-notification-muted)] hover:bg-card2 hover:text-ink"
           }`}
         >
           <Bell className="h-[15px] w-[15px]" strokeWidth={1.7} />
@@ -221,7 +221,7 @@ function NotificationDropdown() {
           {unreadCount > 0 && (
             <span
               aria-hidden="true"
-              className="absolute right-[7px] top-[7px] flex h-[15px] min-w-[15px] -translate-y-1/3 translate-x-1/3 items-center justify-center rounded-full border-[1.5px] border-topbar bg-accent px-1 text-[9px] font-semibold leading-none text-[#f3f7fb]"
+              className="absolute right-[7px] top-[7px] flex h-[15px] min-w-[15px] -translate-y-1/3 translate-x-1/3 items-center justify-center rounded-full border-[1.5px] border-topbar bg-accent px-1 text-[9px] font-semibold leading-none text-[var(--pv-dashboard-button-text)]"
             >
               {unreadCount > 9 ? "9+" : unreadCount}
             </span>
@@ -235,7 +235,7 @@ function NotificationDropdown() {
             role="dialog"
             aria-label="Notifications"
             style={{ "--fp-top": `${panelTop}px` }}
-            className="fp-notification-panel fixed inset-x-3 top-[var(--fp-top)] z-[100] overflow-hidden rounded-[14px] border border-line bg-card shadow-[0_18px_44px_-16px_rgba(47,60,74,0.28)] sm:absolute sm:inset-x-auto sm:right-0 sm:top-full sm:mt-2.5 sm:w-[360px]"
+            className="fp-notification-panel fixed inset-x-3 top-[var(--fp-top)] z-[100] overflow-hidden rounded-[14px] border border-line bg-card shadow-[0_18px_44px_-16px_var(--pv-shadow-deep)] sm:absolute sm:inset-x-auto sm:right-0 sm:top-full sm:mt-2.5 sm:w-[360px]"
           >
             {/* Header */}
             <div className="flex items-center justify-between gap-3 border-b border-linesoft px-4 py-3">
@@ -264,9 +264,9 @@ function NotificationDropdown() {
             </div>
 
             {/* List */}
-            <div className="max-h-[min(26rem,65vh)] overflow-y-auto [scrollbar-color:#c5ced8_transparent] [scrollbar-width:thin]">
+            <div className="max-h-[min(26rem,65vh)] overflow-y-auto [scrollbar-color:var(--pv-dashboard-scrollbar)_transparent] [scrollbar-width:thin]">
               {list.length > 0 ? (
-                <ul className="divide-y divide-[#e7ecf1]">
+                <ul className="divide-y divide-[var(--color-linesoft)]">
                   {unreadList.length > 0 && (
                     <>
                       {readList.length > 0 && <GroupLabel>New</GroupLabel>}

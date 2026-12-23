@@ -12,7 +12,7 @@ import {
   RadioTower,
 } from "lucide-react";
 import usePageMeta from "../hooks/usePageMeta.jsx";
-import proovixLogo from "../assets/proovix-logo-light.png";
+import ProovixLogo from "./ProovixLogo.jsx";
 
 const tips = [
   {
@@ -151,7 +151,7 @@ function OfflinePage({
       role="alertdialog"
       aria-modal="true"
       aria-labelledby="fp-offline-title"
-      className="fixed inset-0 z-[3000] overflow-x-hidden overflow-y-auto bg-[#f6f8fb] text-slate-900"
+      className="fixed inset-0 z-[3000] overflow-x-hidden overflow-y-auto bg-[var(--pv-marketing-page)] text-slate-900"
     >
       {/* Background lighting */}
       <div
@@ -167,11 +167,7 @@ function OfflinePage({
         {/* Header */}
         <header className="fp-header flex min-h-[76px] items-center justify-between border-b border-slate-200">
           <div className="flex items-center gap-3">
-            <img
-              src={proovixLogo}
-              alt="Proovix"
-              className="h-10 w-auto sm:h-11"
-            />
+            <ProovixLogo alt="Proovix" className="h-10 w-auto sm:h-11" />
           </div>
 
           <div className="flex items-center gap-2 rounded-full border border-red-400/15 bg-red-500/[0.06] px-3 py-2">
@@ -231,7 +227,7 @@ function OfflinePage({
               <button
                 type="button"
                 onClick={() => window.location.reload()}
-                className="inline-flex min-h-[52px] items-center justify-center gap-2 rounded-xl border border-slate-300 bg-[#ffffff] px-6 text-sm font-medium text-slate-600 transition hover:border-slate-300 hover:bg-slate-100 hover:text-slate-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
+                className="inline-flex min-h-[52px] items-center justify-center gap-2 rounded-xl border border-slate-300 bg-[var(--color-white)] px-6 text-sm font-medium text-slate-600 transition hover:border-slate-300 hover:bg-slate-100 hover:text-slate-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
               >
                 <RefreshCw size={15} />
                 Reload page
@@ -241,7 +237,7 @@ function OfflinePage({
             {/* Connection details */}
             <div className="mt-8 flex flex-wrap gap-x-7 gap-y-4 border-t border-slate-200 pt-6">
               <div className="flex items-center gap-3">
-                <div className="flex h-10 w-10 items-center justify-center rounded-xl border border-slate-300 bg-[#ffffff] text-slate-500">
+                <div className="flex h-10 w-10 items-center justify-center rounded-xl border border-slate-300 bg-[var(--color-white)] text-slate-500">
                   <Clock3 size={18} />
                 </div>
                 <div>
@@ -253,7 +249,7 @@ function OfflinePage({
               </div>
 
               <div className="flex items-center gap-3">
-                <div className="flex h-10 w-10 items-center justify-center rounded-xl border border-slate-300 bg-[#ffffff] text-blue-600">
+                <div className="flex h-10 w-10 items-center justify-center rounded-xl border border-slate-300 bg-[var(--color-white)] text-blue-600">
                   <RadioTower size={18} />
                 </div>
                 <div>
@@ -277,17 +273,17 @@ function OfflinePage({
             <div className="absolute h-[180px] w-[180px] rounded-full bg-blue-500/[0.12] blur-[70px] sm:h-[260px] sm:w-[260px]" />
 
             {/* Decorative network nodes */}
-            <span className="absolute left-[13%] top-[24%] h-2 w-2 rounded-full bg-blue-600/70 shadow-[0_0_18px_rgba(56,189,248,0.5)]" />
+            <span className="absolute left-[13%] top-[24%] h-2 w-2 rounded-full bg-blue-600/70 shadow-[0_0_18px_var(--pv-effects-sky50)]" />
             <span className="absolute right-[14%] top-[20%] h-1.5 w-1.5 rounded-full bg-blue-300/70" />
             <span className="absolute bottom-[25%] left-[20%] h-1.5 w-1.5 rounded-full bg-indigo-300/70" />
 
             {/* Main icon composition */}
             <div className="fp-float relative z-10 flex h-48 w-48 items-center justify-center sm:h-64 sm:w-64">
-              <div className="absolute inset-0 rounded-[3rem] border border-blue-500/15 bg-gradient-to-br from-blue-600/[0.08] via-blue-500/[0.03] to-indigo-500/[0.09] shadow-[0_0_90px_rgba(37,99,235,0.08)]" />
+              <div className="absolute inset-0 rounded-[3rem] border border-blue-500/15 bg-gradient-to-br from-blue-600/[0.08] via-blue-500/[0.03] to-indigo-500/[0.09] shadow-[0_0_90px_var(--pv-marketing-accent-glow)]" />
 
-              <div className="absolute inset-5 rounded-[2.4rem] border border-slate-300 bg-[#ffffff]" />
+              <div className="absolute inset-5 rounded-[2.4rem] border border-slate-300 bg-[var(--color-white)]" />
 
-              <div className="relative flex h-28 w-28 items-center justify-center rounded-[2rem] border border-blue-500/20 bg-gradient-to-br from-blue-600/15 to-blue-600/10 text-blue-700 shadow-[0_0_55px_rgba(56,189,248,0.12)] sm:h-36 sm:w-36">
+              <div className="relative flex h-28 w-28 items-center justify-center rounded-[2rem] border border-blue-500/20 bg-gradient-to-br from-blue-600/15 to-blue-600/10 text-blue-700 shadow-[0_0_55px_var(--pv-effects-sky12)] sm:h-36 sm:w-36">
                 <WifiOff
                   size={66}
                   strokeWidth={1.2}
@@ -295,17 +291,17 @@ function OfflinePage({
                 />
               </div>
 
-              <div className="absolute -right-2 top-7 flex h-12 w-12 items-center justify-center rounded-2xl border border-red-400/20 bg-[#fff1f2] text-red-600 shadow-lg shadow-slate-900/10 sm:-right-3 sm:top-10 sm:h-14 sm:w-14">
+              <div className="absolute -right-2 top-7 flex h-12 w-12 items-center justify-center rounded-2xl border border-red-400/20 bg-[var(--pv-dashboard-error-soft)] text-red-600 shadow-lg shadow-slate-900/10 sm:-right-3 sm:top-10 sm:h-14 sm:w-14">
                 <span className="text-2xl font-light">×</span>
               </div>
 
-              <div className="absolute -bottom-3 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full border border-slate-300 bg-[#ffffff] px-4 py-2 text-[11px] font-medium text-slate-500 shadow-xl">
+              <div className="absolute -bottom-3 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full border border-slate-300 bg-[var(--color-white)] px-4 py-2 text-[11px] font-medium text-slate-500 shadow-xl">
                 Connection unavailable
               </div>
             </div>
 
             {/* Floating status card */}
-            <div className="absolute right-0 top-[13%] hidden rounded-2xl border border-slate-300 bg-[#ffffff] p-3 shadow-2xl backdrop-blur sm:block">
+            <div className="absolute right-0 top-[13%] hidden rounded-2xl border border-slate-300 bg-[var(--color-white)] p-3 shadow-2xl backdrop-blur sm:block">
               <div className="flex items-center gap-3">
                 <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-red-500/10 text-red-600">
                   <WifiOff size={17} />
@@ -317,7 +313,7 @@ function OfflinePage({
               </div>
             </div>
 
-            <div className="absolute bottom-[15%] left-0 hidden rounded-2xl border border-slate-300 bg-[#ffffff] p-3 shadow-2xl backdrop-blur sm:block">
+            <div className="absolute bottom-[15%] left-0 hidden rounded-2xl border border-slate-300 bg-[var(--color-white)] p-3 shadow-2xl backdrop-blur sm:block">
               <div className="flex items-center gap-2.5">
                 <ShieldCheck size={18} className="text-blue-600" />
                 <div>
@@ -356,7 +352,7 @@ function OfflinePage({
               return (
                 <article
                   key={title}
-                  className="fp-tip group flex items-start gap-4 rounded-2xl border border-slate-200 bg-[#ffffff] p-4 transition duration-200 hover:-translate-y-0.5 hover:border-blue-500/25 hover:bg-[#ffffff] sm:p-5"
+                  className="fp-tip group flex items-start gap-4 rounded-2xl border border-slate-200 bg-[var(--color-white)] p-4 transition duration-200 hover:-translate-y-0.5 hover:border-blue-500/25 hover:bg-[var(--color-white)] sm:p-5"
                 >
                   <div className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border ${iconColors[color]}`}>
                     <Icon size={20} />

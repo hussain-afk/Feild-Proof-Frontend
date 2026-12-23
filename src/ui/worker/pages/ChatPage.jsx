@@ -50,7 +50,7 @@ function WorkerChatPage() {
         </p>
         <Link
           to="/worker/my-invites"
-          className="mt-6 inline-flex h-11 items-center gap-2 rounded-full bg-blue-600 px-6 text-sm font-medium text-white transition hover:bg-blue-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/60 focus-visible:ring-offset-2 focus-visible:ring-offset-[#f6f8fb]"
+          className="mt-6 inline-flex h-11 items-center gap-2 rounded-full bg-blue-600 px-6 text-sm font-medium text-white transition hover:bg-blue-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/60 focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--pv-marketing-page)]"
         >
           View my invites
           <ArrowRight className="h-4 w-4" />

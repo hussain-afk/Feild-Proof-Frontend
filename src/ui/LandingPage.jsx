@@ -1,8 +1,9 @@
 ﻿import { useEffect, useRef, useState } from "react";
-import proovixlogo from "../assets/proovix-logo-light.png";
+import ProovixLogo from "./ProovixLogo.jsx";
 import { Link } from "react-router-dom";
 import gsap from "gsap";
 import usePageMeta from "../hooks/usePageMeta.jsx";
+import { theme } from "../config/theme.js";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import {
   ShieldCheck,
@@ -37,9 +38,7 @@ import {
  * Setup:   npm i gsap
  * Route:   <Route path="/" element={<LandingPage />} />
  *
- * Palette: page #f6f8fb, surface #ffffff, line #e2e8f0,
- *          ink #0f172a, muted #64748b,
- *          accent #2563eb, hi-vis #f59e0b
+ * Palette: saare colors src/config/theme.js me hain (marketing group).
  * Type:    Plus Jakarta Sans (headings), Inter (body)
  */
 
@@ -445,7 +444,7 @@ export default function LandingPage() {
   return (
     <div
       ref={rootRef}
-      className="min-h-screen bg-[#f6f8fb] text-slate-900 antialiased selection:bg-blue-600/15"
+      className="min-h-screen bg-[var(--pv-marketing-page)] text-slate-900 antialiased selection:bg-blue-600/15"
       style={{
         fontFamily: "'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif",
       }}
@@ -502,7 +501,7 @@ function SectionHeading({ eyebrow, title, text, className = "" }) {
 function Logo() {
   return (
     <a href="#top" className="flex items-center gap-2.5" aria-label="Proovix home">
-      <img src={proovixlogo} alt="Proovix Logo" className="h-11 w-auto shrink-0 sm:h-12" decoding="async" />
+      <ProovixLogo alt="Proovix Logo" className="h-11 w-auto shrink-0 sm:h-12" decoding="async" />
     </a>
   );
 }
@@ -742,10 +741,10 @@ function HeroVisual() {
       <div
         role="img"
         aria-label="Animation: a worker walks toward a work site. When they are inside the radius, a check-in stamp appears and the manager approves it."
-        className="hero-visual relative h-[380px] overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-[0_30px_80px_-40px_rgba(15,23,42,0.25)] sm:h-[460px]"
+        className="hero-visual relative h-[380px] overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-[0_30px_80px_-40px_var(--pv-marketing-shadow-ink-lg)] sm:h-[460px]"
         style={{
           backgroundImage:
-            "linear-gradient(rgba(147,164,189,0.07) 1px, transparent 1px), linear-gradient(90deg, rgba(147,164,189,0.07) 1px, transparent 1px)",
+            "linear-gradient(var(--pv-marketing-hero-grid-line) 1px, transparent 1px), linear-gradient(90deg, var(--pv-marketing-hero-grid-line) 1px, transparent 1px)",
           backgroundSize: "32px 32px",
         }}
       >
@@ -768,12 +767,12 @@ function HeroVisual() {
 
           <span className="col-start-1 row-start-1 h-48 w-48 rounded-full border-2 border-dashed border-blue-500/70 bg-blue-600/[0.06] sm:h-60 sm:w-60" />
 
-          <span className="relative z-10 col-start-1 row-start-1 flex h-12 w-12 items-center justify-center rounded-full bg-blue-600 text-white shadow-[0_10px_30px_-8px_rgba(37,99,235,0.55)]">
+          <span className="relative z-10 col-start-1 row-start-1 flex h-12 w-12 items-center justify-center rounded-full bg-blue-600 text-white shadow-[0_10px_30px_-8px_var(--pv-marketing-accent-shadow-md)]">
             <MapPin className="h-6 w-6" strokeWidth={2.4} />
           </span>
         </div>
 
-        <span className="worker-dot absolute left-1/2 top-[calc(50%+16px)] -ml-2 -mt-2 h-4 w-4 rounded-full border-2 border-white bg-emerald-500 shadow-[0_0_0_6px_rgba(52,211,153,0.2)]" />
+        <span className="worker-dot absolute left-1/2 top-[calc(50%+16px)] -ml-2 -mt-2 h-4 w-4 rounded-full border-2 border-white bg-emerald-500 shadow-[0_0_0_6px_var(--pv-marketing-emerald-ring)]" />
 
         <div className="photo-card absolute left-4 top-16 z-10 flex items-center gap-3 rounded-xl border border-slate-200 bg-white/95 p-2.5 pr-4 backdrop-blur">
           <span className="flex h-10 w-10 items-center justify-center rounded-lg bg-blue-600/10 text-blue-600">
@@ -802,7 +801,7 @@ function HeroVisual() {
           </div>
         </div>
 
-        <div className="stamp absolute bottom-16 right-5 flex h-24 w-24 -rotate-[10deg] flex-col items-center justify-center rounded-full border-[3px] border-amber-500 bg-amber-500/10 text-center text-amber-600 shadow-[0_16px_36px_-18px_rgba(217,119,6,0.45)] sm:bottom-20 sm:right-8 sm:h-28 sm:w-28">
+        <div className="stamp absolute bottom-16 right-5 flex h-24 w-24 -rotate-[10deg] flex-col items-center justify-center rounded-full border-[3px] border-amber-500 bg-amber-500/10 text-center text-amber-600 shadow-[0_16px_36px_-18px_var(--pv-marketing-amber-shadow)] sm:bottom-20 sm:right-8 sm:h-28 sm:w-28">
           <span className="font-display text-xs font-semibold">Checked in</span>
           <span className="font-display text-xl font-bold leading-tight">08:42</span>
         </div>
@@ -890,7 +889,7 @@ function Contrast() {
             </ul>
           </div>
 
-          <div className="reveal rounded-2xl border border-blue-500/30 bg-gradient-to-br from-white to-blue-50/60 p-6 shadow-[0_24px_60px_-40px_rgba(37,99,235,0.35)] sm:p-8">
+          <div className="reveal rounded-2xl border border-blue-500/30 bg-gradient-to-br from-white to-blue-50/60 p-6 shadow-[0_24px_60px_-40px_var(--pv-marketing-accent-border)] sm:p-8">
             <p className="font-display text-lg font-semibold text-blue-600">With Proovix</p>
             <ul className="mt-5 space-y-4">
               {CONTRAST.with.map((item) => (
@@ -919,7 +918,7 @@ function RadiusGraphic() {
     <div aria-hidden="true" className="relative hidden h-36 w-36 shrink-0 place-items-center sm:grid">
       <span className="absolute h-36 w-36 rounded-full border border-blue-500/20" />
       <span className="absolute h-24 w-24 rounded-full border border-dashed border-blue-500/50 bg-blue-600/[0.06]" />
-      <span className="relative flex h-9 w-9 items-center justify-center rounded-full bg-blue-600 text-white shadow-[0_8px_22px_-8px_rgba(37,99,235,0.5)]">
+      <span className="relative flex h-9 w-9 items-center justify-center rounded-full bg-blue-600 text-white shadow-[0_8px_22px_-8px_var(--pv-marketing-accent-shadow-sm)]">
         <MapPin className="h-4 w-4" strokeWidth={2.6} />
       </span>
       <span className="absolute bottom-3 right-5 h-3 w-3 rounded-full border-2 border-white bg-emerald-500" />
@@ -1015,7 +1014,7 @@ function HowItWorks() {
 
 function ReviewMock() {
   return (
-    <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-[0_24px_60px_-36px_rgba(15,23,42,0.28)]">
+    <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-[0_24px_60px_-36px_var(--pv-marketing-shadow-ink-xl)]">
       {/* Header */}
       <div className="flex items-center justify-between gap-3 border-b border-slate-200 px-4 py-3">
         <div className="flex min-w-0 items-center gap-2.5">
@@ -1216,7 +1215,7 @@ function Roles() {
 
 function DesktopMock() {
   return (
-    <div className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-[0_24px_60px_-36px_rgba(15,23,42,0.28)]">
+    <div className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-[0_24px_60px_-36px_var(--pv-marketing-shadow-ink-xl)]">
       {/* Title bar of the window */}
       <div className="flex items-center gap-2 border-b border-slate-200 bg-white px-3 py-2.5">
         <span className="flex gap-1.5" aria-hidden="true">
@@ -1338,8 +1337,8 @@ function ActivityFeed({ active }) {
     const newest = listRef.current.firstElementChild;
     gsap.fromTo(
       newest,
-      { opacity: 0, y: -14, backgroundColor: "rgba(37,99,235,0.10)" },
-      { opacity: 1, y: 0, backgroundColor: "rgba(37,99,235,0)", duration: 0.6, ease: "power2.out" }
+      { opacity: 0, y: -14, backgroundColor: theme.marketing.accentTint },
+      { opacity: 1, y: 0, backgroundColor: theme.marketing.accentClear, duration: 0.6, ease: "power2.out" }
     );
   }, [tick]);
 
@@ -1350,7 +1349,7 @@ function ActivityFeed({ active }) {
   });
 
   return (
-    <div className="feed-box overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-[0_24px_60px_-36px_rgba(15,23,42,0.28)]">
+    <div className="feed-box overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-[0_24px_60px_-36px_var(--pv-marketing-shadow-ink-xl)]">
       <div className="flex items-center justify-between border-b border-slate-200 px-5 py-3 text-sm">
         <span className="flex items-center gap-2 font-medium">
           <span className="relative flex h-2 w-2">
@@ -1655,13 +1654,13 @@ html { scroll-behavior: smooth; }
 }
 
 ::selection {
-  background: rgba(37, 99, 235, 0.16);
-  color: #0f172a;
+  background: var(--pv-marketing-accent-selection);
+  color: var(--pv-marketing-ink);
 }
 
 a:focus-visible,
 button:focus-visible {
-  outline: 2px solid #2563eb;
+  outline: 2px solid var(--pv-marketing-accent);
   outline-offset: 3px;
   border-radius: 10px;
 }
@@ -1671,8 +1670,8 @@ button:focus-visible {
   left: 16px;
   top: -60px;
   z-index: 100;
-  background: #2563eb;
-  color: #ffffff;
+  background: var(--pv-marketing-accent);
+  color: var(--color-white);
   font-weight: 600;
   padding: 10px 16px;
   border-radius: 10px;
@@ -1684,17 +1683,17 @@ button:focus-visible {
   transition: background-color 0.3s ease, border-color 0.3s ease, backdrop-filter 0.3s ease, box-shadow 0.3s ease;
 }
 .site-header.is-scrolled {
-  background-color: rgba(255, 255, 255, 0.9);
+  background-color: var(--pv-marketing-header-bg);
   backdrop-filter: blur(16px);
   -webkit-backdrop-filter: blur(16px);
-  border-bottom-color: #e2e8f0;
-  box-shadow: 0 8px 30px -18px rgba(15, 23, 42, 0.2);
+  border-bottom-color: var(--pv-marketing-line);
+  box-shadow: 0 8px 30px -18px var(--pv-marketing-shadow-ink-sm);
 }
 
 /* "there." in the headline: the blue slowly slides */
 .text-gradient {
-  color: #2563eb;
-  background: linear-gradient(90deg, #2563eb, #3b82f6, #60a5fa, #2563eb);
+  color: var(--pv-marketing-accent);
+  background: linear-gradient(90deg, var(--pv-marketing-accent), var(--pv-marketing-accent2), var(--pv-marketing-accent3), var(--pv-marketing-accent));
   background-size: 200% auto;
   -webkit-background-clip: text;
   background-clip: text;
@@ -1706,8 +1705,8 @@ button:focus-visible {
 /* A faint grid behind the hero that fades away at the edges */
 .hero-grid {
   background-image:
-    linear-gradient(rgba(148, 163, 184, 0.12) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(148, 163, 184, 0.12) 1px, transparent 1px);
+    linear-gradient(var(--pv-marketing-grid-line) 1px, transparent 1px),
+    linear-gradient(90deg, var(--pv-marketing-grid-line) 1px, transparent 1px);
   background-size: 48px 48px;
   -webkit-mask-image: radial-gradient(ellipse at 50% 30%, black 20%, transparent 70%);
   mask-image: radial-gradient(ellipse at 50% 30%, black 20%, transparent 70%);
@@ -1718,16 +1717,16 @@ button:focus-visible {
 }
 .btn-primary:hover {
   transform: translateY(-1px);
-  box-shadow: 0 12px 28px -12px rgba(37, 99, 235, 0.5);
+  box-shadow: 0 12px 28px -12px var(--pv-marketing-accent-shadow-sm);
 }
 
 .card-hover {
   transition: border-color 0.3s ease, transform 0.3s ease, box-shadow 0.3s ease;
 }
 .card-hover:hover {
-  border-color: rgba(37, 99, 235, 0.35);
+  border-color: var(--pv-marketing-accent-border);
   transform: translateY(-4px);
-  box-shadow: 0 24px 48px -28px rgba(15, 23, 42, 0.22);
+  box-shadow: 0 24px 48px -28px var(--pv-marketing-shadow-ink-md);
 }
 
 /* The soft light that follows the mouse inside a card */
@@ -1736,7 +1735,7 @@ button:focus-visible {
   position: absolute;
   inset: 0;
   border-radius: inherit;
-  background: radial-gradient(320px circle at var(--mx, 50%) var(--my, 50%), rgba(37, 99, 235, 0.08), transparent 60%);
+  background: radial-gradient(320px circle at var(--mx, 50%) var(--my, 50%), var(--pv-marketing-accent-glow), transparent 60%);
   opacity: 0;
   transition: opacity 0.3s ease;
   pointer-events: none;
@@ -1765,22 +1764,22 @@ button:focus-visible {
   transition: color 0.3s ease;
 }
 .step.is-active .step-dot {
-  background-color: #2563eb;
-  border-color: #2563eb;
-  color: #ffffff;
-  box-shadow: 0 0 0 6px rgba(37, 99, 235, 0.12);
+  background-color: var(--pv-marketing-accent);
+  border-color: var(--pv-marketing-accent);
+  color: var(--color-white);
+  box-shadow: 0 0 0 6px var(--pv-marketing-accent-ring);
 }
 .step:not(.is-active) .step-title {
-  color: #64748b;
+  color: var(--pv-marketing-muted);
 }
 
 .hazard {
   background: repeating-linear-gradient(
     -45deg,
-    #0f172a 0,
-    #0f172a 14px,
-    #2563eb 14px,
-    #2563eb 28px
+    var(--pv-marketing-ink) 0,
+    var(--pv-marketing-ink) 14px,
+    var(--pv-marketing-accent) 14px,
+    var(--pv-marketing-accent) 28px
   );
 }
 `;

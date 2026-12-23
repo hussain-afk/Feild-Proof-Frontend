@@ -164,7 +164,7 @@ function ReviewDialog({ payment, onClose, onDecided }) {
         aria-modal="true"
         aria-labelledby="review-payment-title"
         onClick={(event) => event.stopPropagation()}
-        className="max-h-[92vh] w-full max-w-lg overflow-y-auto rounded-t-2xl border border-slate-200 bg-[#ffffff] shadow-2xl sm:rounded-2xl"
+        className="max-h-[92vh] w-full max-w-lg overflow-y-auto rounded-t-2xl border border-slate-200 bg-[var(--color-white)] shadow-2xl sm:rounded-2xl"
       >
         <div className="flex items-start justify-between gap-3 border-b border-slate-200 p-5">
           <div>
@@ -192,7 +192,7 @@ function ReviewDialog({ payment, onClose, onDecided }) {
         </div>
 
         <div className="space-y-4 p-5">
-          <div className="rounded-xl border border-slate-200 bg-[#ffffff] p-4">
+          <div className="rounded-xl border border-slate-200 bg-[var(--color-white)] p-4">
             <dl className="space-y-2 text-sm">
               <div className="flex items-center justify-between gap-3">
                 <dt className="text-slate-500">Manager</dt>
@@ -286,7 +286,7 @@ function ReviewDialog({ payment, onClose, onDecided }) {
                 </a>
               </div>
             ) : (
-              <p className="mt-2 rounded-lg border border-dashed border-slate-200 bg-[#ffffff] p-3 text-xs text-slate-500">
+              <p className="mt-2 rounded-lg border border-dashed border-slate-200 bg-[var(--color-white)] p-3 text-xs text-slate-500">
                 No screenshot attached. Verify the reference in your bank or
                 wallet app.
               </p>
@@ -316,7 +316,7 @@ function ReviewDialog({ payment, onClose, onDecided }) {
                 rows={2}
                 maxLength={500}
                 placeholder="e.g. No matching transaction found in the bank statement"
-                className="mt-2 w-full resize-none rounded-lg border border-slate-200 bg-[#ffffff] p-3 text-sm text-slate-900 placeholder:text-slate-500 outline-none transition focus:border-amber-500/60 focus:ring-2 focus:ring-amber-500/20"
+                className="mt-2 w-full resize-none rounded-lg border border-slate-200 bg-[var(--color-white)] p-3 text-sm text-slate-900 placeholder:text-slate-500 outline-none transition focus:border-amber-500/60 focus:ring-2 focus:ring-amber-500/20"
               />
             </div>
           ) : null}
@@ -540,7 +540,7 @@ function ManualPayments() {
             onClick={() => load({ silent: true })}
             disabled={isRefreshing}
             aria-label="Refresh payments"
-            className="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-slate-200 bg-[#ffffff] text-slate-400 transition hover:border-slate-300 hover:bg-slate-100 disabled:opacity-60"
+            className="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-slate-200 bg-[var(--color-white)] text-slate-400 transition hover:border-slate-300 hover:bg-slate-100 disabled:opacity-60"
           >
             <RefreshCw
               className={`h-4 w-4 ${isRefreshing ? "animate-spin" : ""}`}
@@ -549,7 +549,7 @@ function ManualPayments() {
         </header>
 
         {/* Safepay visibility */}
-        <div className="mb-5 flex flex-col gap-3 rounded-xl border border-slate-200 bg-[#ffffff] p-4 sm:flex-row sm:items-center sm:justify-between">
+        <div className="mb-5 flex flex-col gap-3 rounded-xl border border-slate-200 bg-[var(--color-white)] p-4 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex items-start gap-3">
             <div
               className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-lg ${
@@ -637,7 +637,7 @@ function ManualPayments() {
 
         {/* Filters */}
         <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-          <div className="inline-flex w-full rounded-lg border border-slate-200 bg-[#ffffff] p-1 sm:w-auto">
+          <div className="inline-flex w-full rounded-lg border border-slate-200 bg-[var(--color-white)] p-1 sm:w-auto">
             {TABS.map((tab) => (
               <button
                 key={tab.id}
@@ -675,7 +675,7 @@ function ManualPayments() {
                 onChange={(event) => setSearchInput(event.target.value)}
                 placeholder="Reference, manager or email"
                 aria-label="Search payments"
-                className="h-10 w-full rounded-lg border border-slate-200 bg-[#ffffff] pl-9 pr-3 text-sm text-slate-900 placeholder:text-slate-500 outline-none transition focus:border-amber-500/60 focus:ring-2 focus:ring-amber-500/20 sm:w-64"
+                className="h-10 w-full rounded-lg border border-slate-200 bg-[var(--color-white)] pl-9 pr-3 text-sm text-slate-900 placeholder:text-slate-500 outline-none transition focus:border-amber-500/60 focus:ring-2 focus:ring-amber-500/20 sm:w-64"
               />
             </div>
 
@@ -698,10 +698,10 @@ function ManualPayments() {
           </div>
         ) : null}
 
-        <div className="overflow-hidden rounded-xl border border-slate-200 bg-[#ffffff]">
+        <div className="overflow-hidden rounded-xl border border-slate-200 bg-[var(--color-white)]">
           {items.length === 0 ? (
             <div className="flex flex-col items-center px-6 py-16 text-center">
-              <div className="flex h-12 w-12 items-center justify-center rounded-xl border border-slate-200 bg-[#ffffff] text-slate-500">
+              <div className="flex h-12 w-12 items-center justify-center rounded-xl border border-slate-200 bg-[var(--color-white)] text-slate-500">
                 <Banknote className="h-6 w-6" />
               </div>
 

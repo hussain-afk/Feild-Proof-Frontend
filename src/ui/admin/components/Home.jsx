@@ -33,21 +33,21 @@ const FILTERS = [
 
 // Muted activity tones (soft mockup palette)
 const FEED_META = {
-  login: { label: "Login", tone: "sage", color: "#7ba899" },
-  logout: { label: "Logout", tone: "slate", color: "#9aa7b5" },
-  register: { label: "Registration", tone: "blue", color: "#6b90b8" },
-  create: { label: "Created", tone: "sage", color: "#7ba899" },
-  update: { label: "Updated", tone: "amber", color: "#c2a06d" },
-  delete: { label: "Deleted", tone: "rose", color: "#c08a87" },
-  checkin: { label: "Check-in", tone: "blue", color: "#6b90b8" },
-  checkout: { label: "Check-out", tone: "blue", color: "#6b90b8" },
-  approve: { label: "Approved", tone: "sage", color: "#7ba899" },
-  reject: { label: "Rejected", tone: "rose", color: "#c08a87" },
-  ban: { label: "Banned", tone: "rose", color: "#c08a87" },
-  unban: { label: "Unbanned", tone: "sage", color: "#7ba899" },
-  assign: { label: "Assigned", tone: "blue", color: "#6b90b8" },
-  invite: { label: "Invitation", tone: "amber", color: "#c2a06d" },
-  other: { label: "Activity", tone: "slate", color: "#9aa7b5" },
+  login: { label: "Login", tone: "sage", color: "var(--pv-dashboard-chart-sage)" },
+  logout: { label: "Logout", tone: "slate", color: "var(--pv-dashboard-chart-slate)" },
+  register: { label: "Registration", tone: "blue", color: "var(--pv-dashboard-chart-blue)" },
+  create: { label: "Created", tone: "sage", color: "var(--pv-dashboard-chart-sage)" },
+  update: { label: "Updated", tone: "amber", color: "var(--pv-dashboard-chart-amber)" },
+  delete: { label: "Deleted", tone: "rose", color: "var(--pv-dashboard-chart-rose)" },
+  checkin: { label: "Check-in", tone: "blue", color: "var(--pv-dashboard-chart-blue)" },
+  checkout: { label: "Check-out", tone: "blue", color: "var(--pv-dashboard-chart-blue)" },
+  approve: { label: "Approved", tone: "sage", color: "var(--pv-dashboard-chart-sage)" },
+  reject: { label: "Rejected", tone: "rose", color: "var(--pv-dashboard-chart-rose)" },
+  ban: { label: "Banned", tone: "rose", color: "var(--pv-dashboard-chart-rose)" },
+  unban: { label: "Unbanned", tone: "sage", color: "var(--pv-dashboard-chart-sage)" },
+  assign: { label: "Assigned", tone: "blue", color: "var(--pv-dashboard-chart-blue)" },
+  invite: { label: "Invitation", tone: "amber", color: "var(--pv-dashboard-chart-amber)" },
+  other: { label: "Activity", tone: "slate", color: "var(--pv-dashboard-chart-slate)" },
 };
 
 /* ------------------------------------------------------------------ */
@@ -374,7 +374,7 @@ const Home = () => {
                 <div
                   role="tablist"
                   aria-label="Filter activity by time"
-                  className="flex max-w-full gap-0.5 overflow-x-auto rounded-lg bg-[#eef1f5] p-0.5"
+                  className="flex max-w-full gap-0.5 overflow-x-auto rounded-lg bg-[var(--pv-dashboard-segment-bg)] p-0.5"
                 >
                   {FILTERS.map(({ id, label }) => {
                     const active = filter === id;
@@ -388,7 +388,7 @@ const Home = () => {
                         onClick={() => setFilter(id)}
                         className={`flex shrink-0 items-center gap-1 rounded-md px-2.5 py-1.5 text-[10.5px] transition ${focusRing} ${
                           active
-                            ? "bg-card font-semibold text-ink2 shadow-[0_1px_2px_rgba(47,60,74,0.07)]"
+                            ? "bg-card font-semibold text-ink2 shadow-[0_1px_2px_var(--pv-shadow-control)]"
                             : "font-medium text-ink3 hover:text-ink2"
                         }`}
                       >
@@ -414,7 +414,7 @@ const Home = () => {
           </div>
 
           {visibleActivities.length > 0 ? (
-            <div className="max-h-[560px] overflow-auto [scrollbar-color:#c5ced8_transparent] [scrollbar-width:thin]">
+            <div className="max-h-[560px] overflow-auto [scrollbar-color:var(--pv-dashboard-scrollbar)_transparent] [scrollbar-width:thin]">
               <table className="fp-table min-w-[420px] sm:min-w-[560px]">
                 <thead className="sticky top-0 z-10">
                   <tr>

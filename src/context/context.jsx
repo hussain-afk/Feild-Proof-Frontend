@@ -926,7 +926,7 @@ const ContextProvider = ({ children }) => {
             account. Go to your profile to verify.
           </p>
 
-          <div className="mt-5 w-full rounded-xl border border-slate-200 bg-[#ffffff] px-4 py-3 text-left">
+          <div className="mt-5 w-full rounded-xl border border-slate-200 bg-[var(--color-white)] px-4 py-3 text-left">
             <p className="text-xs font-medium text-slate-400">
               Can&apos;t find the email?
             </p>

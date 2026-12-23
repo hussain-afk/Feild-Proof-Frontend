@@ -1,5 +1,5 @@
 ﻿import { useState, useContext, useEffect, useMemo } from "react";
-import proovixLogo from "../../../assets/proovix-logo-light.png";
+import ProovixLogo from "../../ProovixLogo.jsx";
 import {
   LayoutDashboard,
   UserCircle,
@@ -162,7 +162,7 @@ function WorkerSidebar() {
       {/* Mobile top bar */}
       <div className="sticky top-0 z-40 flex w-full items-center justify-between border-b border-line bg-panel px-4 pb-3 pt-[max(0.75rem,env(safe-area-inset-top))] backdrop-blur-md lg:hidden">
         <div className="flex items-center gap-2.5">
-          <img src={proovixLogo} alt="Proovix" className="h-9 w-auto" />
+          <ProovixLogo alt="Proovix" className="h-9 w-auto" />
           {rolePill}
         </div>
 
@@ -179,7 +179,7 @@ function WorkerSidebar() {
 
       {isMobileOpen && (
         <div
-          className="fixed inset-0 z-40 bg-[#1f2a36]/45 backdrop-blur-sm lg:hidden"
+          className="fixed inset-0 z-40 bg-[var(--pv-dashboard-backdrop)]/45 backdrop-blur-sm lg:hidden"
           onClick={() => setIsMobileOpen(false)}
           aria-hidden="true"
         />
@@ -188,7 +188,7 @@ function WorkerSidebar() {
       <aside
         aria-label="Worker navigation"
         className={`fixed left-0 top-0 z-50 flex h-[100dvh] shrink-0 flex-col border-r border-line bg-panel transition-all duration-300 motion-reduce:transition-none lg:sticky
-          ${isMobileOpen ? "w-[232px] translate-x-0 shadow-[0_18px_45px_-18px_rgba(47,60,74,0.28)]" : "-translate-x-full lg:translate-x-0"}
+          ${isMobileOpen ? "w-[232px] translate-x-0 shadow-[0_18px_45px_-18px_var(--pv-shadow-deep)]" : "-translate-x-full lg:translate-x-0"}
           ${isCollapsed ? "lg:w-[76px]" : "lg:w-[222px]"}
         `}
       >
@@ -198,7 +198,7 @@ function WorkerSidebar() {
           onClick={() => setIsCollapsed((c) => !c)}
           title={isCollapsed ? "Expand sidebar" : "Collapse sidebar"}
           aria-label={isCollapsed ? "Expand sidebar" : "Collapse sidebar"}
-          className={`absolute -right-3 top-9 z-50 hidden h-6 w-6 items-center justify-center rounded-full border border-line bg-card text-ink3 shadow-[0_1px_4px_rgba(47,60,74,0.14)] transition hover:bg-card2 hover:text-ink lg:flex ${focusRing}`}
+          className={`absolute -right-3 top-9 z-50 hidden h-6 w-6 items-center justify-center rounded-full border border-line bg-card text-ink3 shadow-[0_1px_4px_var(--pv-shadow-knob)] transition hover:bg-card2 hover:text-ink lg:flex ${focusRing}`}
         >
           {isCollapsed ? (
             <ChevronRight className="h-3.5 w-3.5" />
@@ -214,7 +214,7 @@ function WorkerSidebar() {
           }`}
         >
           {showLabels ? (
-            <img src={proovixLogo} alt="Proovix" className="h-9 w-auto min-w-0" />
+            <ProovixLogo alt="Proovix" className="h-9 w-auto min-w-0" />
           ) : (
             <img
               src="/icons/icon-192.png"
@@ -238,13 +238,13 @@ function WorkerSidebar() {
             <NavLink
               to="/worker/my-invites"
               onClick={() => setIsMobileOpen(false)}
-              className={`mb-4 flex items-start gap-2.5 rounded-xl border border-[#e4d5bc] bg-amberbg p-3 transition hover:border-[#d5bf9c] ${focusRing}`}
+              className={`mb-4 flex items-start gap-2.5 rounded-xl border border-[var(--pv-worker-amber-shell-border)] bg-amberbg p-3 transition hover:border-[var(--pv-worker-amber-shell-hover)] ${focusRing}`}
             >
-              <span className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-md bg-[#eadcc3] text-[#96703e]">
+              <span className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-md bg-[var(--pv-worker-amber-icon-bg)] text-[var(--pv-dashboard-amber-text)]">
                 <Lock className="h-3.5 w-3.5" strokeWidth={1.8} />
               </span>
-              <span className="text-[11px] leading-relaxed text-[#8a6a3d]">
-                <span className="block font-semibold text-[#7d5f34]">
+              <span className="text-[11px] leading-relaxed text-[var(--pv-worker-amber-body)]">
+                <span className="block font-semibold text-[var(--pv-worker-amber-heading)]">
                   Tasks are locked
                 </span>
                 Join a manager&apos;s team from My invites to unlock them.
@@ -255,7 +255,7 @@ function WorkerSidebar() {
           {sections.map((section, sectionIndex) => (
             <div key={section.title} className={sectionIndex === 0 ? "" : "mt-4"}>
               {showLabels ? (
-                <p className="mb-1.5 px-2.5 text-[9.5px] font-semibold uppercase tracking-[0.13em] text-[#98a4b1]">
+                <p className="mb-1.5 px-2.5 text-[9.5px] font-semibold uppercase tracking-[0.13em] text-[var(--pv-dashboard-section-label)]">
                   {section.title}
                 </p>
               ) : (
@@ -286,7 +286,7 @@ function WorkerSidebar() {
                           }`}
                         >
                           <Icon
-                            className="h-4 w-4 shrink-0 text-[#9aa6b3]"
+                            className="h-4 w-4 shrink-0 text-[var(--pv-dashboard-muted-icon)]"
                             strokeWidth={1.7}
                           />
                           {showLabels && (
@@ -318,8 +318,8 @@ function WorkerSidebar() {
                             showLabels ? "px-2.5 py-2" : "justify-center px-0 py-2"
                           } ${
                             isActive
-                              ? "bg-accentsoft font-semibold text-[#39648f]"
-                              : "font-medium text-ink2 hover:bg-[#e7ecf1] hover:text-ink"
+                              ? "bg-accentsoft font-semibold text-[var(--pv-dashboard-accent-strong)]"
+                              : "font-medium text-ink2 hover:bg-[var(--color-linesoft)] hover:text-ink"
                           }`
                         }
                       >
@@ -328,8 +328,8 @@ function WorkerSidebar() {
                             <Icon
                               className={`h-4 w-4 shrink-0 transition-colors ${
                                 isActive
-                                  ? "text-[#4a78a6]"
-                                  : "text-[#7d8b9a] group-hover:text-ink2"
+                                  ? "text-[var(--pv-dashboard-accent-icon)]"
+                                  : "text-[var(--pv-dashboard-icon-inactive)] group-hover:text-ink2"
                               }`}
                               strokeWidth={isActive ? 2 : 1.7}
                             />
@@ -339,7 +339,7 @@ function WorkerSidebar() {
                                   {item.label}
                                 </span>
                                 {counts[item.id] > 0 && (
-                                  <span className="shrink-0 rounded-full bg-accentsoft px-1.5 py-px text-[10px] font-semibold tabular-nums text-[#39648f]">
+                                  <span className="shrink-0 rounded-full bg-accentsoft px-1.5 py-px text-[10px] font-semibold tabular-nums text-[var(--pv-dashboard-accent-strong)]">
                                     {counts[item.id] > 99 ? "99+" : counts[item.id]}
                                   </span>
                                 )}
@@ -376,9 +376,9 @@ function WorkerSidebar() {
                   </span>
                 </div>
                 <p className="mt-0.5 text-[10px] text-ink3">Tasks completed</p>
-                <div className="mt-2 h-1 overflow-hidden rounded-full bg-[#e3e8ee]">
+                <div className="mt-2 h-1 overflow-hidden rounded-full bg-[var(--pv-dashboard-progress-track)]">
                   <div
-                    className="h-full rounded-full bg-[#7d9fbe] transition-[width] duration-500"
+                    className="h-full rounded-full bg-[var(--pv-dashboard-progress-fill)] transition-[width] duration-500"
                     style={{ width: `${taskPct}%` }}
                   />
                 </div>
@@ -404,7 +404,7 @@ function WorkerSidebar() {
                   onClick={onLogout}
                   title="Log out"
                   aria-label="Log out"
-                  className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-ink3 transition hover:bg-rosebg hover:text-[#a05d5a] ${focusRing}`}
+                  className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-ink3 transition hover:bg-rosebg hover:text-[var(--pv-dashboard-rose-text)] ${focusRing}`}
                 >
                   <LogOut className="h-4 w-4" strokeWidth={1.7} />
                 </button>
@@ -424,7 +424,7 @@ function WorkerSidebar() {
                 onClick={onLogout}
                 title="Log out"
                 aria-label="Log out"
-                className={`flex h-9 w-9 items-center justify-center rounded-[9px] text-ink3 transition hover:bg-rosebg hover:text-[#a05d5a] ${focusRing}`}
+                className={`flex h-9 w-9 items-center justify-center rounded-[9px] text-ink3 transition hover:bg-rosebg hover:text-[var(--pv-dashboard-rose-text)] ${focusRing}`}
               >
                 <LogOut className="h-4 w-4" strokeWidth={1.7} />
               </button>

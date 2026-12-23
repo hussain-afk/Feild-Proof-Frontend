@@ -131,42 +131,42 @@ function PlanBanner() {
 
   const theme = isExpired
     ? {
-        shell: "border-[#e6cfce] bg-rosebg/70",
-        iconWrap: "bg-rosebg text-[#a05d5a]",
-        badge: "bg-rosebg text-[#a05d5a]",
+        shell: "border-[var(--pv-dashboard-rose-border)] bg-rosebg/70",
+        iconWrap: "bg-rosebg text-[var(--pv-dashboard-rose-text)]",
+        badge: "bg-rosebg text-[var(--pv-dashboard-rose-text)]",
         dot: "bg-rose",
-        cta: "border-[#a86461] bg-[#b96f6c] text-[#fbf5f5] hover:bg-[#a9605d]",
-        stat: "bg-rosebg text-[#a05d5a]",
+        cta: "border-[var(--pv-dashboard-rose-cta-border)] bg-[var(--color-rose)] text-[var(--pv-dashboard-rose-cta-text)] hover:bg-[var(--pv-dashboard-rose-cta-hover)]",
+        stat: "bg-rosebg text-[var(--pv-dashboard-rose-text)]",
         description: "Your plan has expired. Upgrade to keep full access.",
       }
     : expiringSoon
       ? {
-          shell: "border-[#e4d7c1] bg-amberbg/70",
-          iconWrap: "bg-amberbg text-[#96703e]",
-          badge: "bg-amberbg text-[#96703e]",
+          shell: "border-[var(--pv-dashboard-amber-border)] bg-amberbg/70",
+          iconWrap: "bg-amberbg text-[var(--pv-dashboard-amber-text)]",
+          badge: "bg-amberbg text-[var(--pv-dashboard-amber-text)]",
           dot: "bg-amber",
-          cta: "border-[#a67c43] bg-[#b98b4d] text-[#fbf8f2] hover:bg-[#a67c43]",
-          stat: "bg-amberbg text-[#96703e]",
+          cta: "border-[var(--pv-dashboard-amber-cta-border)] bg-[var(--color-amber)] text-[var(--pv-dashboard-amber-cta-text)] hover:bg-[var(--pv-dashboard-amber-cta-border)]",
+          stat: "bg-amberbg text-[var(--pv-dashboard-amber-text)]",
           description:
             "Your plan is ending soon. Renew to avoid any interruption.",
         }
       : isPro
         ? {
             shell: "border-line bg-card",
-            iconWrap: "bg-accentsoft text-[#4a78a6]",
-            badge: "bg-sagebg text-[#4b7f70]",
+            iconWrap: "bg-accentsoft text-[var(--pv-dashboard-accent-icon)]",
+            badge: "bg-sagebg text-[var(--pv-dashboard-sage-text)]",
             dot: "bg-sage",
-            cta: "border-btnborder bg-btn text-[#f3f7fb] hover:bg-accentdeep",
-            stat: "bg-card2 text-[#426d97]",
+            cta: "border-btnborder bg-btn text-[var(--pv-dashboard-button-text)] hover:bg-accentdeep",
+            stat: "bg-card2 text-[var(--pv-dashboard-blue-text)]",
             description: "Premium access is active for your team.",
           }
         : {
             shell: "border-line bg-card",
-            iconWrap: "bg-accentsoft text-[#4a78a6]",
-            badge: "bg-accentsoft text-[#426d97]",
+            iconWrap: "bg-accentsoft text-[var(--pv-dashboard-accent-icon)]",
+            badge: "bg-accentsoft text-[var(--pv-dashboard-blue-text)]",
             dot: "bg-accent",
-            cta: "border-btnborder bg-btn text-[#f3f7fb] hover:bg-accentdeep",
-            stat: "bg-card2 text-[#426d97]",
+            cta: "border-btnborder bg-btn text-[var(--pv-dashboard-button-text)] hover:bg-accentdeep",
+            stat: "bg-card2 text-[var(--pv-dashboard-blue-text)]",
             description: "Free plan with lifetime access.",
           };
 
@@ -181,7 +181,7 @@ function PlanBanner() {
   if (isLoading) {
     return (
       <div className="flex items-center gap-3 rounded-[14px] border border-line bg-card p-4">
-        <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[10px] bg-accentsoft text-[#4a78a6]">
+        <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[10px] bg-accentsoft text-[var(--pv-dashboard-accent-icon)]">
           <Loader size={18} className="animate-spin" />
         </div>
         <p className="text-xs font-medium text-ink3">Loading plan details...</p>
@@ -192,7 +192,7 @@ function PlanBanner() {
   return (
     <section
       aria-label="Your subscription"
-      className={`rounded-[14px] border p-4 shadow-[0_1px_2px_rgba(47,60,74,0.03)] ${theme.shell}`}
+      className={`rounded-[14px] border p-4 shadow-[0_1px_2px_var(--pv-shadow-hairline)] ${theme.shell}`}
     >
       {/* top row */}
       <div className="flex flex-wrap items-center justify-between gap-3">
@@ -222,7 +222,7 @@ function PlanBanner() {
                 <span
                   className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10.5px] font-medium ${
                     expiringSoon
-                      ? "bg-amberbg text-[#96703e]"
+                      ? "bg-amberbg text-[var(--pv-dashboard-amber-text)]"
                       : "bg-card2 text-ink3"
                   }`}
                 >
@@ -268,7 +268,7 @@ function PlanBanner() {
             aria-valuenow={progress}
             aria-valuemin={0}
             aria-valuemax={100}
-            className="h-1 overflow-hidden rounded-full bg-[#e3e8ee]"
+            className="h-1 overflow-hidden rounded-full bg-[var(--pv-dashboard-progress-track)]"
           >
             <div
               className={`h-full rounded-full transition-all duration-700 ${theme.dot}`}

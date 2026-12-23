@@ -22,7 +22,7 @@ const DEFAULT_CENTER = [24.8607, 67.0011]; // Karachi, used until a point is cho
 
 const pinIcon = L.divIcon({
   className: "",
-  html: '<div style="width:22px;height:22px;border-radius:50% 50% 50% 0;background:#5d87b0;border:3px solid #f9fafb;transform:rotate(-45deg);box-shadow:0 2px 6px rgba(47,60,74,.35)"></div>',
+  html: '<div style="width:22px;height:22px;border-radius:50% 50% 50% 0;background:var(--pv-map-marker);border:3px solid var(--color-card);transform:rotate(-45deg);box-shadow:0 2px 6px var(--pv-shadow-marker-strong)"></div>',
   iconSize: [22, 22],
   iconAnchor: [11, 22],
 });
@@ -30,9 +30,9 @@ const pinIcon = L.divIcon({
 const hasNumber = (v) => v !== "" && v != null && Number.isFinite(Number(v));
 
 const MESSAGE_STYLE = {
-  info: "border-[#c9d9e8] bg-accentsoft text-[#426d97]",
-  warn: "border-[#e4d7c1] bg-amberbg text-[#96703e]",
-  error: "border-[#e6cfce] bg-rosebg text-[#8f5350]",
+  info: "border-[var(--pv-dashboard-info-border)] bg-accentsoft text-[var(--pv-dashboard-blue-text)]",
+  warn: "border-[var(--pv-dashboard-amber-border)] bg-amberbg text-[var(--pv-dashboard-amber-text)]",
+  error: "border-[var(--pv-dashboard-rose-border)] bg-rosebg text-[var(--pv-dashboard-rose-deep)]",
 };
 
 const inputClass =
@@ -160,7 +160,7 @@ function LocationPicker({ siteLocation, setFormData }) {
       });
       circle.current = L.circle(pos, {
         radius,
-        color: "#5d87b0",
+        color: "var(--pv-map-marker)",
         weight: 2,
         fillOpacity: 0.12,
       }).addTo(m);
@@ -350,14 +350,14 @@ function LocationPicker({ siteLocation, setFormData }) {
             type="button"
             onClick={handleSearch}
             disabled={searching || !query.trim()}
-            className="flex h-[38px] shrink-0 items-center gap-2 rounded-[9px] border border-btnborder bg-btn px-4 text-xs font-semibold text-[#f3f7fb] transition hover:bg-accentdeep disabled:cursor-not-allowed disabled:opacity-50"
+            className="flex h-[38px] shrink-0 items-center gap-2 rounded-[9px] border border-btnborder bg-btn px-4 text-xs font-semibold text-[var(--pv-dashboard-button-text)] transition hover:bg-accentdeep disabled:cursor-not-allowed disabled:opacity-50"
           >
             {searching ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : "Search"}
           </button>
         </div>
 
         {results.length > 0 && (
-          <ul className="mt-2 max-h-48 divide-y divide-[#e7ecf1] overflow-y-auto rounded-[10px] border border-line bg-card">
+          <ul className="mt-2 max-h-48 divide-y divide-[var(--color-linesoft)] overflow-y-auto rounded-[10px] border border-line bg-card">
             {results.map((r, i) => (
               <li key={i}>
                 <button
@@ -365,7 +365,7 @@ function LocationPicker({ siteLocation, setFormData }) {
                   onClick={() => pickResult(r)}
                   className="flex w-full items-start gap-2 px-3 py-2 text-left text-[11.5px] text-ink2 transition hover:bg-card2"
                 >
-                  <MapPin className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#4a78a6]" />
+                  <MapPin className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[var(--pv-dashboard-accent-icon)]" />
                   <span>{r.label}</span>
                 </button>
               </li>

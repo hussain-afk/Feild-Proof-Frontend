@@ -148,7 +148,7 @@ function PhotoBlock({ label, url, time }) {
           href={url}
           target="_blank"
           rel="noreferrer"
-          className="block overflow-hidden rounded-xl border border-slate-200 bg-[#ffffff]"
+          className="block overflow-hidden rounded-xl border border-slate-200 bg-[var(--color-white)]"
           title="Open photo in new tab"
         >
           <img
@@ -159,7 +159,7 @@ function PhotoBlock({ label, url, time }) {
           />
         </a>
       ) : (
-        <div className="flex h-44 items-center justify-center rounded-xl border border-dashed border-slate-200 bg-[#ffffff] text-xs text-slate-500">
+        <div className="flex h-44 items-center justify-center rounded-xl border border-dashed border-slate-200 bg-[var(--color-white)] text-xs text-slate-500">
           No photo
         </div>
       )}
@@ -310,7 +310,7 @@ function ReportsPage() {
         </header>
 
         {/* Filters */}
-        <section className="mb-6 rounded-2xl border border-slate-200 bg-[#ffffff] p-4">
+        <section className="mb-6 rounded-2xl border border-slate-200 bg-[var(--color-white)] p-4">
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
               <label className="flex items-center gap-2 text-xs font-medium text-slate-500">
@@ -320,7 +320,7 @@ function ReportsPage() {
                   type="month"
                   value={month}
                   onChange={(event) => setMonth(event.target.value)}
-                  className={`h-10 rounded-xl border border-slate-300 bg-[#ffffff] px-3 text-sm text-slate-800 [color-scheme:dark] transition hover:border-slate-300 ${focusRing}`}
+                  className={`h-10 rounded-xl border border-slate-300 bg-[var(--color-white)] px-3 text-sm text-slate-800 [color-scheme:dark] transition hover:border-slate-300 ${focusRing}`}
                 />
               </label>
 
@@ -329,7 +329,7 @@ function ReportsPage() {
                   type="checkbox"
                   checked={includePending}
                   onChange={(event) => setIncludePending(event.target.checked)}
-                  className="h-4 w-4 rounded border-slate-300 bg-[#ffffff] accent-violet-500"
+                  className="h-4 w-4 rounded border-slate-300 bg-[var(--color-white)] accent-violet-500"
                 />
                 Include pending & rejected
               </label>
@@ -382,7 +382,7 @@ function ReportsPage() {
             </div>
           </div>
         ) : !month ? (
-          <div className="rounded-2xl border border-slate-200 bg-[#ffffff] px-4 py-12 text-center">
+          <div className="rounded-2xl border border-slate-200 bg-[var(--color-white)] px-4 py-12 text-center">
             <div className="mx-auto mb-3 flex h-11 w-11 items-center justify-center rounded-xl border border-slate-200 bg-slate-100 text-slate-500">
               <CalendarDays className="h-5 w-5" />
             </div>
@@ -428,7 +428,7 @@ function ReportsPage() {
 
             {/* Grouped tables */}
             <section className="mb-6 grid grid-cols-1 gap-4 lg:grid-cols-2">
-              <div className="overflow-hidden rounded-2xl border border-slate-200 bg-[#ffffff]">
+              <div className="overflow-hidden rounded-2xl border border-slate-200 bg-[var(--color-white)]">
                 <div className="flex items-center gap-2 border-b border-slate-200 px-4 py-3">
                   <Users className="h-4 w-4 text-violet-700" />
                   <h2 className="text-sm font-semibold text-slate-900">
@@ -441,7 +441,7 @@ function ReportsPage() {
                 ) : (
                   <div className="overflow-x-auto">
                     <table className="w-full text-left text-xs">
-                      <thead className="bg-[#ffffff] text-[10px] uppercase tracking-wide text-slate-500">
+                      <thead className="bg-[var(--color-white)] text-[10px] uppercase tracking-wide text-slate-500">
                         <tr>
                           <th className="px-4 py-2.5 font-semibold">Worker</th>
                           <th className="px-3 py-2.5 text-right font-semibold">Tasks</th>
@@ -472,7 +472,7 @@ function ReportsPage() {
                 )}
               </div>
 
-              <div className="overflow-hidden rounded-2xl border border-slate-200 bg-[#ffffff]">
+              <div className="overflow-hidden rounded-2xl border border-slate-200 bg-[var(--color-white)]">
                 <div className="flex items-center gap-2 border-b border-slate-200 px-4 py-3">
                   <Building2 className="h-4 w-4 text-blue-700" />
                   <h2 className="text-sm font-semibold text-slate-900">By site</h2>
@@ -483,7 +483,7 @@ function ReportsPage() {
                 ) : (
                   <div className="overflow-x-auto">
                     <table className="w-full text-left text-xs">
-                      <thead className="bg-[#ffffff] text-[10px] uppercase tracking-wide text-slate-500">
+                      <thead className="bg-[var(--color-white)] text-[10px] uppercase tracking-wide text-slate-500">
                         <tr>
                           <th className="px-4 py-2.5 font-semibold">Site</th>
                           <th className="px-3 py-2.5 text-right font-semibold">Tasks</th>
@@ -516,7 +516,7 @@ function ReportsPage() {
             </section>
 
             {/* Detail records */}
-            <section className="overflow-hidden rounded-2xl border border-slate-200 bg-[#ffffff]">
+            <section className="overflow-hidden rounded-2xl border border-slate-200 bg-[var(--color-white)]">
               <div className="flex items-center justify-between gap-3 border-b border-slate-200 px-4 py-3">
                 <div className="flex items-center gap-2">
                   <FileText className="h-4 w-4 text-slate-500" />
@@ -547,7 +547,7 @@ function ReportsPage() {
               ) : (
                 <div className="overflow-x-auto">
                   <table className="w-full min-w-[860px] text-left text-xs">
-                    <thead className="bg-[#ffffff] text-[10px] uppercase tracking-wide text-slate-500">
+                    <thead className="bg-[var(--color-white)] text-[10px] uppercase tracking-wide text-slate-500">
                       <tr>
                         <th className="px-4 py-2.5 font-semibold">Date</th>
                         <th className="px-3 py-2.5 font-semibold">Task</th>
@@ -688,7 +688,7 @@ function ReportsPage() {
               />
             </div>
 
-            <div className="flex flex-col gap-3 rounded-xl border border-slate-200 bg-[#ffffff] p-4 sm:flex-row sm:items-center sm:justify-between">
+            <div className="flex flex-col gap-3 rounded-xl border border-slate-200 bg-[var(--color-white)] p-4 sm:flex-row sm:items-center sm:justify-between">
               <div className="min-w-0">
                 <p className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wide text-slate-500">
                   <MapPin className="h-3.5 w-3.5" />

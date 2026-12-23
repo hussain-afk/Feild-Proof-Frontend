@@ -71,9 +71,9 @@ function DocumentationPage() {
   };
 
   return (
-    <div className="min-h-screen bg-[#ffffff] text-slate-800">
+    <div className="min-h-screen bg-[var(--color-white)] text-slate-800">
       {/* Top bar */}
-      <header className="sticky top-0 z-40 border-b border-[#e2e8f0] bg-[#ffffff] backdrop-blur-md">
+      <header className="sticky top-0 z-40 border-b border-[var(--pv-marketing-line)] bg-[var(--color-white)] backdrop-blur-md">
         <div className="mx-auto flex h-14 max-w-6xl items-center justify-between px-4 sm:px-6">
           <Link to="/" className="flex items-center gap-2 font-semibold text-slate-900">
             <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-blue-600/15 text-blue-600">
@@ -130,7 +130,7 @@ function DocumentationPage() {
         {openNav && (
           <div className="fixed inset-0 z-50 bg-black/60 lg:hidden" onClick={() => setOpenNav(false)}>
             <div
-              className="absolute left-0 top-0 h-full w-72 overflow-y-auto border-r border-slate-200 bg-[#ffffff] p-4"
+              className="absolute left-0 top-0 h-full w-72 overflow-y-auto border-r border-slate-200 bg-[var(--color-white)] p-4"
               onClick={(e) => e.stopPropagation()}
             >
               <p className="mb-3 text-xs font-semibold uppercase text-slate-500">Contents</p>
@@ -370,13 +370,13 @@ function DocumentationPage() {
             <div className="mt-6 space-y-4 text-sm leading-relaxed text-slate-500">
               <p>Each completed visit usually has two moments:</p>
               <div className="grid gap-3 sm:grid-cols-2">
-                <div className="rounded-xl border border-slate-200 bg-[#ffffff] p-4">
+                <div className="rounded-xl border border-slate-200 bg-[var(--color-white)] p-4">
                   <p className="font-semibold text-blue-700">Check-in</p>
                   <p className="mt-2 text-slate-500">
                     Worker attaches a photo, app reads GPS, server stores time, location, and image.
                   </p>
                 </div>
-                <div className="rounded-xl border border-slate-200 bg-[#ffffff] p-4">
+                <div className="rounded-xl border border-slate-200 bg-[var(--color-white)] p-4">
                   <p className="font-semibold text-emerald-700">Check-out</p>
                   <p className="mt-2 text-slate-500">
                     Same idea when work ends. Hours can be calculated between check-in and check-out.
@@ -547,7 +547,7 @@ function DocumentationPage() {
 function SectionTitle({ icon: Icon, title, subtitle }) {
   return (
     <div className="flex items-start gap-3">
-      <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-slate-200 bg-[#ffffff] text-blue-600">
+      <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-slate-200 bg-[var(--color-white)] text-blue-600">
         <Icon className="h-5 w-5" />
       </div>
       <div>
@@ -560,7 +560,7 @@ function SectionTitle({ icon: Icon, title, subtitle }) {
 
 function InfoPill({ icon: Icon, title, text }) {
   return (
-    <div className="rounded-xl border border-slate-200 bg-[#ffffff] p-4">
+    <div className="rounded-xl border border-slate-200 bg-[var(--color-white)] p-4">
       <div className="flex items-center gap-2 text-blue-600">
         <Icon className="h-4 w-4" />
         <span className="text-sm font-semibold text-slate-900">{title}</span>
@@ -572,7 +572,7 @@ function InfoPill({ icon: Icon, title, text }) {
 
 function RoleCard({ icon: Icon, role, points }) {
   return (
-    <div className="rounded-2xl border border-slate-200 bg-[#ffffff] p-5">
+    <div className="rounded-2xl border border-slate-200 bg-[var(--color-white)] p-5">
       <div className="flex items-center gap-2">
         <Icon className="h-5 w-5 text-blue-600" />
         <h3 className="font-semibold text-slate-900">{role}</h3>
@@ -619,7 +619,7 @@ function Callout({ type = "info", children, className = "" }) {
 
 function DeviceCard({ icon: Icon, title, text }) {
   return (
-    <div className="rounded-xl border border-slate-200 bg-[#ffffff] p-4">
+    <div className="rounded-xl border border-slate-200 bg-[var(--color-white)] p-4">
       <Icon className="h-5 w-5 text-blue-600" />
       <p className="mt-3 font-semibold text-slate-900">{title}</p>
       <p className="mt-1.5 text-xs leading-relaxed text-slate-500">{text}</p>
@@ -629,7 +629,7 @@ function DeviceCard({ icon: Icon, title, text }) {
 
 function Faq({ q, children }) {
   return (
-    <details className="group rounded-xl border border-slate-200 bg-[#ffffff] px-4 py-3">
+    <details className="group rounded-xl border border-slate-200 bg-[var(--color-white)] px-4 py-3">
       <summary className="cursor-pointer list-none font-medium text-slate-900 marker:content-none [&::-webkit-details-marker]:hidden">
         <span className="flex items-center justify-between gap-2">
           {q}

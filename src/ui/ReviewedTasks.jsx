@@ -20,6 +20,7 @@ import {
 } from "lucide-react";
 
 import { context } from "../context/context.jsx";
+import { theme } from "../config/theme.js";
 import LoadingState from "./LoadingState.jsx";
 import useVerification from "../hooks/useVerification.jsx";
 
@@ -193,9 +194,9 @@ const downloadPayslipPdf = async (item) => {
   const H = doc.internal.pageSize.getHeight(); // 210
   const M = 14;
 
-  const ink = [15, 23, 42];
-  const muted = [100, 116, 139];
-  const line = [203, 213, 225];
+  const ink = theme.pdf.ink;
+  const muted = theme.pdf.muted;
+  const line = theme.pdf.line;
 
   const text = (value, x, y, opts, size, style = "normal", color = ink) => {
     doc.setFont("helvetica", style);
@@ -207,10 +208,10 @@ const downloadPayslipPdf = async (item) => {
   /* Header band */
   doc.setFillColor(...ink);
   doc.rect(0, 0, W, 28, "F");
-  text("Proovix", M, 14, undefined, 18, "bold", [255, 255, 255]);
-  text("Payment record", M, 21, undefined, 9, "normal", [148, 163, 184]);
-  text("PAYSLIP", W - M, 14, { align: "right" }, 16, "bold", [255, 255, 255]);
-  text(`Generated ${formatDate(new Date())}`, W - M, 21, { align: "right" }, 9, "normal", [148, 163, 184]);
+  text("Proovix", M, 14, undefined, 18, "bold", theme.pdf.white);
+  text("Payment record", M, 21, undefined, 9, "normal", theme.pdf.mutedLight);
+  text("PAYSLIP", W - M, 14, { align: "right" }, 16, "bold", theme.pdf.white);
+  text(`Generated ${formatDate(new Date())}`, W - M, 21, { align: "right" }, 9, "normal", theme.pdf.mutedLight);
 
   /* Left summary card */
   const cardX = M;
@@ -219,7 +220,7 @@ const downloadPayslipPdf = async (item) => {
   const cardH = 118;
   const pad = 7;
 
-  doc.setFillColor(241, 245, 249);
+  doc.setFillColor(...theme.pdf.soft);
   doc.setDrawColor(...line);
   doc.setLineWidth(0.3);
   doc.roundedRect(cardX, cardY, cardW, cardH, 3, 3, "FD");
@@ -228,8 +229,8 @@ const downloadPayslipPdf = async (item) => {
   text(formatMoney(slip.total), cardX + pad, cardY + 23, undefined, 20, "bold");
 
   // Status pill
-  const pillColor = slip.paid ? [220, 252, 231] : [254, 243, 199];
-  const pillText = slip.paid ? [22, 101, 52] : [146, 64, 14];
+  const pillColor = slip.paid ? theme.pdf.pillPaidBg : theme.pdf.pillUnpaidBg;
+  const pillText = slip.paid ? theme.pdf.pillPaidText : theme.pdf.pillUnpaidText;
   doc.setFillColor(...pillColor);
   doc.roundedRect(cardX + pad, cardY + 29, 24, 7, 2, 2, "F");
   text(slip.paid ? "PAID" : "UNPAID", cardX + pad + 12, cardY + 33.8, { align: "center" }, 8, "bold", pillText);
@@ -464,7 +465,7 @@ function ReviewRow({ item, open, onToggle, isManager, payingId, onView, onPay })
   const person = item[kind.person];
 
   return (
-    <article className="rounded-2xl border border-slate-200 bg-[#ffffff] p-4 sm:p-5">
+    <article className="rounded-2xl border border-slate-200 bg-[var(--color-white)] p-4 sm:p-5">
       <div className="grid gap-4 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)_120px_auto] lg:items-center lg:gap-6">
         {/* Task */}
         <div className="min-w-0">
@@ -545,7 +546,7 @@ function PayslipModal({ item, onClose, isManager, paying, onPay }) {
         aria-modal="true"
         aria-labelledby="payslip-title"
         onClick={(e) => e.stopPropagation()}
-        className="flex max-h-[92dvh] w-full max-w-5xl flex-col overflow-hidden rounded-t-2xl border border-slate-200 bg-[#ffffff] shadow-2xl sm:rounded-2xl"
+        className="flex max-h-[92dvh] w-full max-w-5xl flex-col overflow-hidden rounded-t-2xl border border-slate-200 bg-[var(--color-white)] shadow-2xl sm:rounded-2xl"
       >
         {/* Header */}
         <div className="flex items-center justify-between gap-3 border-b border-slate-200 px-5 py-4 sm:px-6">
@@ -573,7 +574,7 @@ function PayslipModal({ item, onClose, isManager, paying, onPay }) {
 
         {/* Landscape body: summary left, details right */}
         <div className="grid min-h-0 flex-1 overflow-y-auto md:grid-cols-[300px_minmax(0,1fr)]">
-          <aside className="border-b border-slate-200 bg-[#ffffff] p-6 md:border-b-0 md:border-r">
+          <aside className="border-b border-slate-200 bg-[var(--color-white)] p-6 md:border-b-0 md:border-r">
             <p className="text-xs font-medium text-slate-500">Total payment</p>
             <p className="mt-2 break-words text-3xl font-bold tracking-tight text-slate-900">
               {formatMoney(slip.total)}
@@ -729,7 +730,7 @@ function ReviewedTasks() {
         <div
           role="group"
           aria-label="Filter reviewed tasks"
-          className="mb-4 inline-flex max-w-full overflow-x-auto rounded-xl border border-slate-200 bg-[#ffffff] p-1"
+          className="mb-4 inline-flex max-w-full overflow-x-auto rounded-xl border border-slate-200 bg-[var(--color-white)] p-1"
         >
           {FILTERS.map(({ id, label }) => {
             const active = filter === id;
@@ -764,7 +765,7 @@ function ReviewedTasks() {
               }}
               placeholder="Search task, person or message"
               aria-label="Search tasks"
-              className="h-11 w-full rounded-xl border border-slate-200 bg-[#ffffff] pl-10 pr-10 text-sm text-slate-800 outline-none transition placeholder:text-slate-500 hover:border-slate-300 focus:border-blue-500/60 focus:ring-2 focus:ring-blue-500/10"
+              className="h-11 w-full rounded-xl border border-slate-200 bg-[var(--color-white)] pl-10 pr-10 text-sm text-slate-800 outline-none transition placeholder:text-slate-500 hover:border-slate-300 focus:border-blue-500/60 focus:ring-2 focus:ring-blue-500/10"
             />
             {search && (
               <button
@@ -785,7 +786,7 @@ function ReviewedTasks() {
             <button
               type="button"
               onClick={() => setNewestFirst((current) => !current)}
-              className={`flex h-11 items-center gap-2 rounded-xl border border-slate-200 bg-[#ffffff] px-4 text-xs font-medium text-slate-400 transition hover:border-slate-300 ${focusRing}`}
+              className={`flex h-11 items-center gap-2 rounded-xl border border-slate-200 bg-[var(--color-white)] px-4 text-xs font-medium text-slate-400 transition hover:border-slate-300 ${focusRing}`}
             >
               <ArrowDownUp className="h-3.5 w-3.5" />
               {newestFirst ? "Newest first" : "Oldest first"}
@@ -795,7 +796,7 @@ function ReviewedTasks() {
 
         {/* Results */}
         {matching.length === 0 ? (
-          <div className="rounded-2xl border border-slate-200 bg-[#ffffff] px-5 py-16 text-center">
+          <div className="rounded-2xl border border-slate-200 bg-[var(--color-white)] px-5 py-16 text-center">
             <ClipboardList className="mx-auto mb-3 h-7 w-7 text-slate-500" />
             <p className="text-sm font-semibold text-slate-800">
               {all.length === 0 ? "No reviewed tasks yet" : "No tasks found"}
@@ -841,7 +842,7 @@ function ReviewedTasks() {
 
         {/* Pagination */}
         {matching.length > 0 && (
-          <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-200 bg-[#ffffff] px-4 py-3">
+          <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-200 bg-[var(--color-white)] px-4 py-3">
             <p className="text-xs text-slate-500">
               Showing <span className="font-medium text-slate-400">{rows.length}</span> of{" "}
               {matching.length} tasks

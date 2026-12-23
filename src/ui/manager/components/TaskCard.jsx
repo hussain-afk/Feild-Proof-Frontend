@@ -138,7 +138,7 @@ function ManagerTaskCard({ task, onViewDetails, onSeeLive }) {
   };
 
   return (
-    <div className="group flex w-full flex-col overflow-hidden rounded-2xl border border-slate-200 bg-[#ffffff] transition-all duration-200 hover:border-slate-300">
+    <div className="group flex w-full flex-col overflow-hidden rounded-2xl border border-slate-200 bg-[var(--color-white)] transition-all duration-200 hover:border-slate-300">
       {/* --------------------------------
           Card Header
       -------------------------------- */}
@@ -177,7 +177,7 @@ function ManagerTaskCard({ task, onViewDetails, onSeeLive }) {
           <button
             type="button"
             onClick={() => setIsWorkersOpen(!isWorkersOpen)}
-            className="group/btn flex w-full items-center justify-between rounded-xl border border-slate-200 bg-[#ffffff] p-3 transition-all duration-200 hover:border-blue-500/30"
+            className="group/btn flex w-full items-center justify-between rounded-xl border border-slate-200 bg-[var(--color-white)] p-3 transition-all duration-200 hover:border-blue-500/30"
           >
             <div className="flex min-w-0 items-center gap-3">
               {/* Stacked Avatars */}
@@ -185,7 +185,7 @@ function ManagerTaskCard({ task, onViewDetails, onSeeLive }) {
                 {workersList.slice(0, 3).map((w, i) => (
                   <div
                     key={i}
-                    className="inline-block h-7 w-7 overflow-hidden rounded-lg ring-2 ring-[#ffffff] bg-slate-100"
+                    className="inline-block h-7 w-7 overflow-hidden rounded-lg ring-2 ring-[var(--color-white)] bg-slate-100"
                   >
                     {w?.avatar || w?.profilePic ? (
                       <img
@@ -205,7 +205,7 @@ function ManagerTaskCard({ task, onViewDetails, onSeeLive }) {
                   </div>
                 ))}
                 {workersList.length > 3 && (
-                  <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-slate-100 text-[10px] font-medium text-slate-500 ring-2 ring-[#ffffff]">
+                  <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-slate-100 text-[10px] font-medium text-slate-500 ring-2 ring-[var(--color-white)]">
                     +{workersList.length - 3}
                   </div>
                 )}
@@ -234,7 +234,7 @@ function ManagerTaskCard({ task, onViewDetails, onSeeLive }) {
 
           {/* Collapsible list */}
           {isWorkersOpen && (
-            <div className="mt-2 max-h-48 space-y-1.5 overflow-y-auto rounded-xl border border-slate-200 bg-[#ffffff] p-2">
+            <div className="mt-2 max-h-48 space-y-1.5 overflow-y-auto rounded-xl border border-slate-200 bg-[var(--color-white)] p-2">
               {workersList.length > 0 ? (
                 workersList.map((workerItem, index) => {
                   const worker =
@@ -247,7 +247,7 @@ function ManagerTaskCard({ task, onViewDetails, onSeeLive }) {
                   return (
                     <div
                       key={worker._id || worker.id || index}
-                      className="flex items-center gap-2.5 rounded-lg border border-slate-200 bg-[#ffffff] p-2.5 transition hover:border-slate-300"
+                      className="flex items-center gap-2.5 rounded-lg border border-slate-200 bg-[var(--color-white)] p-2.5 transition hover:border-slate-300"
                     >
                       {avatar ? (
                         <img
@@ -299,7 +299,7 @@ function ManagerTaskCard({ task, onViewDetails, onSeeLive }) {
               Target Deadline
             </span>
           </div>
-          <div className="flex items-center gap-3 rounded-xl border border-slate-200 bg-[#ffffff] px-3.5 py-2.5">
+          <div className="flex items-center gap-3 rounded-xl border border-slate-200 bg-[var(--color-white)] px-3.5 py-2.5">
             <Calendar className="h-4 w-4 shrink-0 text-blue-600" />
             <span className="text-sm text-slate-400">{formatDate(dueDate)}</span>
           </div>
@@ -315,7 +315,7 @@ function ManagerTaskCard({ task, onViewDetails, onSeeLive }) {
               </span>
             </div>
 
-            <div className="flex items-center justify-between gap-3 rounded-xl border border-slate-200 bg-[#ffffff] p-3">
+            <div className="flex items-center justify-between gap-3 rounded-xl border border-slate-200 bg-[var(--color-white)] p-3">
               <div className="flex min-w-0 items-center gap-3">
                 <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-slate-300 bg-slate-100">
                   <MapPin className="h-4 w-4 text-blue-600" />
@@ -355,7 +355,7 @@ function ManagerTaskCard({ task, onViewDetails, onSeeLive }) {
       {/* --------------------------------
           Card Footer
       -------------------------------- */}
-      <div className="border-t border-slate-200 bg-[#ffffff] px-5 py-4">
+      <div className="border-t border-slate-200 bg-[var(--color-white)] px-5 py-4">
         {canTrackLive && (
           <button
             type="button"

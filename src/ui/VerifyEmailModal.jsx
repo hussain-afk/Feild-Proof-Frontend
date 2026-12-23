@@ -13,7 +13,7 @@ const RESEND_SECONDS = 60;
 const CODE_LENGTH = 6;
 
 const inputClass =
-  "w-full h-10 rounded-lg bg-[#ffffff] border border-slate-200 px-3 text-sm text-slate-900 placeholder:text-slate-500 outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 disabled:cursor-not-allowed disabled:opacity-50";
+  "w-full h-10 rounded-lg bg-[var(--color-white)] border border-slate-200 px-3 text-sm text-slate-900 placeholder:text-slate-500 outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 disabled:cursor-not-allowed disabled:opacity-50";
 
 const getErrorMessage = (error, fallback) =>
   error?.response?.data?.message || error?.message || fallback;

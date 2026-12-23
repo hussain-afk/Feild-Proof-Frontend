@@ -45,7 +45,7 @@ function MaintenancePage({ status, onCheck }) {
   return (
     <div
       role="alert"
-      className="fixed inset-0 z-[3000] flex items-center justify-center overflow-y-auto bg-[#f6f8fb] p-4 text-slate-900"
+      className="fixed inset-0 z-[3000] flex items-center justify-center overflow-y-auto bg-[var(--pv-marketing-page)] p-4 text-slate-900"
     >
       {/* Soft glow */}
       <div
@@ -53,7 +53,7 @@ function MaintenancePage({ status, onCheck }) {
         className="pointer-events-none absolute left-1/2 top-1/3 h-64 w-64 -translate-x-1/2 -translate-y-1/2 rounded-full bg-blue-600/[0.07] blur-3xl"
       />
 
-      <div className="relative my-auto w-full max-w-md overflow-hidden rounded-2xl border border-slate-200 bg-[#ffffff] shadow-2xl shadow-slate-900/10">
+      <div className="relative my-auto w-full max-w-md overflow-hidden rounded-2xl border border-slate-200 bg-[var(--color-white)] shadow-2xl shadow-slate-900/10">
         {/* Top accent line */}
         <div className="h-1 w-full bg-gradient-to-r from-blue-600 via-blue-700 to-cyan-400" />
 
@@ -65,7 +65,7 @@ function MaintenancePage({ status, onCheck }) {
           </div>
 
           {/* Icon */}
-          <div className="mx-auto mb-5 flex h-16 w-16 items-center justify-center rounded-2xl border border-blue-500/25 bg-blue-600/10 text-blue-600 shadow-[0_0_32px_rgba(56,189,248,0.15)]">
+          <div className="mx-auto mb-5 flex h-16 w-16 items-center justify-center rounded-2xl border border-blue-500/25 bg-blue-600/10 text-blue-600 shadow-[0_0_32px_var(--pv-effects-sky15)]">
             <Wrench className="h-7 w-7" strokeWidth={1.75} />
           </div>
 
@@ -79,7 +79,7 @@ function MaintenancePage({ status, onCheck }) {
           </p>
 
           {timeLabel && (
-            <div className="mt-6 flex items-center justify-center gap-2.5 rounded-xl border border-slate-200 bg-[#ffffff] px-4 py-3.5">
+            <div className="mt-6 flex items-center justify-center gap-2.5 rounded-xl border border-slate-200 bg-[var(--color-white)] px-4 py-3.5">
               <Clock className="h-4 w-4 shrink-0 text-blue-600" />
               <p className="text-sm text-slate-400">
                 Back in <span className="font-medium text-slate-900">{timeLabel}</span>

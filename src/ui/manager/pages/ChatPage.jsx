@@ -63,7 +63,7 @@ function ManagerChatPage() {
       <div className="grid gap-4 lg:grid-cols-[300px_1fr]">
         {/* Workers: on phones this hides once a chat is open */}
         <aside
-          className={`flex-col overflow-hidden rounded-3xl border border-slate-200 bg-[#ffffff] lg:flex lg:h-[calc(100dvh-13rem)] lg:max-h-[720px] ${
+          className={`flex-col overflow-hidden rounded-3xl border border-slate-200 bg-[var(--color-white)] lg:flex lg:h-[calc(100dvh-13rem)] lg:max-h-[720px] ${
             selectedId ? "hidden" : "flex"
           }`}
         >
@@ -84,7 +84,7 @@ function ManagerChatPage() {
                   onChange={(e) => setSearch(e.target.value)}
                   placeholder="Search workers"
                   aria-label="Search workers"
-                  className="h-10 w-full rounded-full border border-slate-200 bg-[#ffffff] pl-10 pr-9 text-sm text-slate-900 outline-none transition placeholder:text-slate-500 hover:border-slate-300 focus:border-blue-500/50 focus:ring-2 focus:ring-blue-500/15"
+                  className="h-10 w-full rounded-full border border-slate-200 bg-[var(--color-white)] pl-10 pr-9 text-sm text-slate-900 outline-none transition placeholder:text-slate-500 hover:border-slate-300 focus:border-blue-500/50 focus:ring-2 focus:ring-blue-500/15"
                 />
                 {search && (
                   <button
@@ -100,7 +100,7 @@ function ManagerChatPage() {
             </div>
           )}
 
-          <ul className="min-h-0 max-h-[60vh] flex-1 space-y-0.5 overflow-y-auto border-t border-slate-200 p-2 [scrollbar-color:#cbd5e1_transparent] [scrollbar-width:thin] lg:max-h-none">
+          <ul className="min-h-0 max-h-[60vh] flex-1 space-y-0.5 overflow-y-auto border-t border-slate-200 p-2 [scrollbar-color:var(--pv-dashboard-scrollbar-soft)_transparent] [scrollbar-width:thin] lg:max-h-none">
             {workers.length === 0 ? (
               <li className="flex flex-col items-center px-4 py-10 text-center">
                 <div className="flex h-12 w-12 items-center justify-center rounded-full bg-slate-100">
@@ -172,7 +172,7 @@ function ManagerChatPage() {
             <button
               type="button"
               onClick={() => setSelectedId(null)}
-              className={`mb-3 inline-flex items-center gap-2 rounded-full border border-slate-200 bg-[#ffffff] px-4 py-2 text-sm font-medium text-slate-400 transition hover:bg-slate-100 lg:hidden ${focusRing}`}
+              className={`mb-3 inline-flex items-center gap-2 rounded-full border border-slate-200 bg-[var(--color-white)] px-4 py-2 text-sm font-medium text-slate-400 transition hover:bg-slate-100 lg:hidden ${focusRing}`}
             >
               <ArrowLeft className="h-4 w-4" />
               All workers
@@ -187,7 +187,7 @@ function ManagerChatPage() {
             </div>
           </div>
         ) : (
-          <div className="hidden min-h-[420px] flex-col items-center justify-center rounded-3xl border border-dashed border-slate-200 bg-[#ffffff] px-6 text-center lg:flex lg:h-[calc(100dvh-13rem)] lg:max-h-[720px]">
+          <div className="hidden min-h-[420px] flex-col items-center justify-center rounded-3xl border border-dashed border-slate-200 bg-[var(--color-white)] px-6 text-center lg:flex lg:h-[calc(100dvh-13rem)] lg:max-h-[720px]">
             <div className="mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-slate-100">
               <MessageCircle className="h-7 w-7 text-slate-500" />
             </div>

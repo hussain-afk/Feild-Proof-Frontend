@@ -482,7 +482,7 @@ function WorkerDashboard() {
                       data={deadlineData}
                       margin={{ top: 10, right: 10, left: -20, bottom: 0 }}
                     >
-                      <CartesianGrid stroke="#e8edf2" vertical={false} />
+                      <CartesianGrid stroke="var(--pv-dashboard-chart-grid)" vertical={false} />
                       <XAxis
                         dataKey="label"
                         tick={axisTick}
@@ -499,7 +499,7 @@ function WorkerDashboard() {
                       <Bar
                         dataKey="value"
                         name="Tasks due"
-                        fill="#8ea9c4"
+                        fill="var(--pv-dashboard-chart-bar)"
                         radius={[4, 4, 0, 0]}
                         maxBarSize={34}
                       />
@@ -692,7 +692,7 @@ function WorkerDashboard() {
           {paymentError && (
             <div
               role="alert"
-              className="flex items-start gap-2 rounded-[10px] border border-[#e6cfce] bg-rosebg px-3 py-2.5 text-[11.5px] text-[#9a5552]"
+              className="flex items-start gap-2 rounded-[10px] border border-[var(--pv-dashboard-rose-border)] bg-rosebg px-3 py-2.5 text-[11.5px] text-[var(--pv-dashboard-rose-deep-alt)]"
             >
               <AlertCircle className="mt-0.5 h-3.5 w-3.5 shrink-0" strokeWidth={1.8} />
               <span>{paymentError}</span>

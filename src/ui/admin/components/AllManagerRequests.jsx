@@ -50,7 +50,7 @@ const FILTERS = [
 ];
 
 const inputClass =
-  "h-10 w-full rounded-lg border border-slate-200 bg-[#ffffff] pl-9 pr-9 text-sm text-slate-900 placeholder:text-slate-500 outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20";
+  "h-10 w-full rounded-lg border border-slate-200 bg-[var(--color-white)] pl-9 pr-9 text-sm text-slate-900 placeholder:text-slate-500 outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20";
 
 const getStatus = (request) =>
   STATUS[request.status] ? request.status : "pending";
@@ -98,7 +98,7 @@ const formatTimeAgo = (date) => {
 
 // function StatCard({ icon: Icon, label, value, tone }) {
 //   return (
-//     <div className="flex items-center gap-3 rounded-xl border border-slate-200 bg-[#ffffff] p-3.5">
+//     <div className="flex items-center gap-3 rounded-xl border border-slate-200 bg-[var(--color-white)] p-3.5">
 //       <div
 //         className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border ${tone}`}
 //       >
@@ -150,7 +150,7 @@ function RequestCard({
 
   return (
     <li
-      className={`rounded-xl border border-l-4 border-slate-200 bg-[#ffffff] p-4 transition-colors hover:border-slate-300 ${STATUS[status].accent}`}
+      className={`rounded-xl border border-l-4 border-slate-200 bg-[var(--color-white)] p-4 transition-colors hover:border-slate-300 ${STATUS[status].accent}`}
     >
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:gap-4">
         <div className="flex min-w-0 flex-1 items-center gap-3">
@@ -240,7 +240,7 @@ function RequestCard({
           onClick={() => setExpanded((open) => !open)}
           disabled={!isLongMessage}
           aria-expanded={expanded}
-          className={`mt-3 flex w-full items-start gap-2 rounded-lg border border-slate-200 bg-[#ffffff] px-3 py-2 text-left ${
+          className={`mt-3 flex w-full items-start gap-2 rounded-lg border border-slate-200 bg-[var(--color-white)] px-3 py-2 text-left ${
             isLongMessage
               ? "cursor-pointer transition hover:border-slate-300"
               : "cursor-default"
@@ -273,7 +273,7 @@ function RequestCard({
 
 function EmptyState({ isFiltering, onClear }) {
   return (
-    <div className="flex flex-col items-center rounded-xl border border-dashed border-slate-300 bg-[#ffffff] px-6 py-16 text-center">
+    <div className="flex flex-col items-center rounded-xl border border-dashed border-slate-300 bg-[var(--color-white)] px-6 py-16 text-center">
       <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-xl border border-slate-300 bg-slate-100">
         <Inbox className="h-5 w-5 text-slate-500" />
       </div>
@@ -408,7 +408,7 @@ function AllManagerRequests() {
             </p>
           </div>
 
-          <span className="inline-flex items-center gap-2 rounded-full border border-slate-200 bg-[#ffffff] px-3.5 py-1.5 text-sm text-slate-400">
+          <span className="inline-flex items-center gap-2 rounded-full border border-slate-200 bg-[var(--color-white)] px-3.5 py-1.5 text-sm text-slate-400">
             {counts.pending > 0 && (
               <span className="h-2 w-2 animate-pulse rounded-full bg-amber-500" />
             )}
@@ -478,7 +478,7 @@ function AllManagerRequests() {
             )}
           </div>
 
-          <div className="flex overflow-x-auto rounded-lg border border-slate-200 bg-[#ffffff] p-1">
+          <div className="flex overflow-x-auto rounded-lg border border-slate-200 bg-[var(--color-white)] p-1">
             {FILTERS.map(({ id, label }) => {
               const active = filter === id;
 

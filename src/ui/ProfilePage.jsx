@@ -53,10 +53,10 @@ const PAYMENT_KEYS = [
 ];
 
 const inputClass =
-  "w-full h-12 rounded-xl bg-[#ffffff] border border-slate-200 text-sm text-slate-900 placeholder:text-slate-500 outline-none transition-all duration-200 hover:border-slate-300 focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10";
+  "w-full h-12 rounded-xl bg-[var(--color-white)] border border-slate-200 text-sm text-slate-900 placeholder:text-slate-500 outline-none transition-all duration-200 hover:border-slate-300 focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10";
 
 const focusRing =
-  "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/60 focus-visible:ring-offset-2 focus-visible:ring-offset-[#ffffff]";
+  "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/60 focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--color-white)]";
 
 /* ------------------------------------------------------------------ */
 /* Helpers                                                             */
@@ -259,7 +259,7 @@ function Field({
 function SummaryRow({ icon: Icon, label, value, extra }) {
   return (
     <div className="flex items-start gap-3">
-      <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-slate-200 bg-[#ffffff]">
+      <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-slate-200 bg-[var(--color-white)]">
         <Icon className="h-4 w-4 text-slate-500" />
       </div>
 
@@ -308,7 +308,7 @@ function SubscriptionCard({ subscription }) {
   const sub = getSubscriptionView(subscription);
 
   return (
-    <div className="relative mt-6 overflow-hidden rounded-2xl border border-slate-200 bg-[#ffffff]">
+    <div className="relative mt-6 overflow-hidden rounded-2xl border border-slate-200 bg-[var(--color-white)]">
       <div className="pointer-events-none absolute -right-12 -top-12 h-36 w-36 rounded-full bg-blue-600/[0.07] blur-3xl" />
 
       <div className="relative p-4">
@@ -690,7 +690,7 @@ const ProfilePage = () => {
             </p>
           </div>
 
-          <div className="flex items-center gap-2 self-start rounded-xl border border-slate-200 bg-[#ffffff] px-3.5 py-2.5 sm:self-auto">
+          <div className="flex items-center gap-2 self-start rounded-xl border border-slate-200 bg-[var(--color-white)] px-3.5 py-2.5 sm:self-auto">
             <ShieldCheck className="h-4 w-4 text-emerald-600" />
 
             <span className="text-xs font-medium text-slate-400">
@@ -705,10 +705,10 @@ const ProfilePage = () => {
           {/* -------------------------------------------------------- */}
 
           <aside className="space-y-5 lg:sticky lg:top-6">
-            <div className="overflow-hidden rounded-2xl border border-slate-200 bg-[#ffffff] shadow-[0_20px_60px_-35px_rgba(0,0,0,0.8)]">
+            <div className="overflow-hidden rounded-2xl border border-slate-200 bg-[var(--color-white)] shadow-[0_20px_60px_-35px_var(--pv-effects-black-shadow)]">
               {/* Profile banner */}
               <div className="relative h-32 overflow-hidden bg-gradient-to-br from-blue-600/30 via-blue-900/20 to-indigo-900/30">
-                <div className="absolute inset-0 bg-[radial-gradient(circle_at_80%_20%,rgba(56,189,248,0.18),transparent_45%)]" />
+                <div className="absolute inset-0 bg-[radial-gradient(circle_at_80%_20%,var(--pv-effects-sky18),transparent_45%)]" />
 
                 <div className="absolute -right-8 -top-14 h-48 w-48 rounded-full border border-slate-200" />
 
@@ -727,7 +727,7 @@ const ProfilePage = () => {
                 {/* Avatar */}
                 <div className="-mt-12 flex items-end justify-between">
                   <div className="relative">
-                    <div className="flex h-24 w-24 items-center justify-center overflow-hidden rounded-2xl border-[4px] border-[#ffffff] bg-slate-100 shadow-xl">
+                    <div className="flex h-24 w-24 items-center justify-center overflow-hidden rounded-2xl border-[4px] border-[var(--color-white)] bg-slate-100 shadow-xl">
                       {avatarPreview ? (
                         <img
                           src={avatarPreview}
@@ -742,7 +742,7 @@ const ProfilePage = () => {
                     <label
                       htmlFor="avatar-input"
                       title="Change profile photo"
-                      className="absolute -bottom-2 -right-2 flex h-9 w-9 cursor-pointer items-center justify-center rounded-xl border-[3px] border-[#ffffff] bg-blue-600 text-white shadow-lg transition hover:bg-blue-700"
+                      className="absolute -bottom-2 -right-2 flex h-9 w-9 cursor-pointer items-center justify-center rounded-xl border-[3px] border-[var(--color-white)] bg-blue-600 text-white shadow-lg transition hover:bg-blue-700"
                     >
                       <Camera className="h-4 w-4" />
 
@@ -875,7 +875,7 @@ const ProfilePage = () => {
                     <Fingerprint className="h-4 w-4 text-slate-500" />
                   </div>
 
-                  <div className="flex items-center gap-2 rounded-xl border border-slate-200 bg-[#ffffff] p-2">
+                  <div className="flex items-center gap-2 rounded-xl border border-slate-200 bg-[var(--color-white)] p-2">
                     <p className="min-w-0 flex-1 truncate px-1 font-mono text-[11px] text-slate-500">
                       {userId || "N/A"}
                     </p>
@@ -905,7 +905,7 @@ const ProfilePage = () => {
             </div>
 
             {/* Security information card */}
-            <div className="rounded-2xl border border-slate-200 bg-[#ffffff] p-4">
+            <div className="rounded-2xl border border-slate-200 bg-[var(--color-white)] p-4">
               <div className="flex items-start gap-3">
                 <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-emerald-500/15 bg-emerald-500/10">
                   <ShieldCheck className="h-5 w-5 text-emerald-600" />
@@ -931,7 +931,7 @@ const ProfilePage = () => {
 
           <form
             onSubmit={handleSubmit}
-            className="min-w-0 overflow-hidden rounded-2xl border border-slate-200 bg-[#ffffff] shadow-[0_20px_60px_-35px_rgba(0,0,0,0.8)]"
+            className="min-w-0 overflow-hidden rounded-2xl border border-slate-200 bg-[var(--color-white)] shadow-[0_20px_60px_-35px_var(--pv-effects-black-shadow)]"
           >
             {/* Form top header */}
             <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 px-5 py-5 sm:px-7">
@@ -951,7 +951,7 @@ const ProfilePage = () => {
                 </p>
               </div>
 
-              <div className="flex items-center gap-2 rounded-lg border border-slate-200 bg-[#ffffff] px-3 py-2">
+              <div className="flex items-center gap-2 rounded-lg border border-slate-200 bg-[var(--color-white)] px-3 py-2">
                 <Clock3 className="h-3.5 w-3.5 text-slate-500" />
 
                 <span className="text-[10px] font-medium text-slate-500">
@@ -1154,7 +1154,7 @@ const ProfilePage = () => {
                 )}
 
                 {strength && (
-                  <div className="mt-4 rounded-xl border border-slate-200 bg-[#ffffff] p-3.5">
+                  <div className="mt-4 rounded-xl border border-slate-200 bg-[var(--color-white)] p-3.5">
                     <div className="mb-2.5 flex items-center justify-between">
                       <span className="text-xs font-medium text-slate-500">
                         Password strength
@@ -1221,7 +1221,7 @@ const ProfilePage = () => {
             )}
 
             {/* Save changes bar */}
-            <div className="sticky bottom-0 z-10 border-t border-slate-200 bg-[#ffffff] p-4 backdrop-blur-xl sm:p-6">
+            <div className="sticky bottom-0 z-10 border-t border-slate-200 bg-[var(--color-white)] p-4 backdrop-blur-xl sm:p-6">
               <FormMessage message={message} />
 
               <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">

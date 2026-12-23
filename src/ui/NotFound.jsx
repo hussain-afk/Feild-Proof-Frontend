@@ -9,7 +9,7 @@ import {
   ShieldCheck,
 } from "lucide-react";
 
-import proovixLogo from "../assets/proovix-logo-light.png";
+import ProovixLogo from "./ProovixLogo.jsx";
 import { context } from "../context/context.jsx";
 import usePageMeta from "../hooks/usePageMeta.jsx";
 
@@ -41,10 +41,10 @@ function NotFound() {
     typeof window !== "undefined" && window.history.length > 1;
 
   return (
-    <main className="relative flex min-h-[100dvh] flex-col overflow-hidden bg-[#f6f8fb] text-slate-900">
+    <main className="relative flex min-h-[100dvh] flex-col overflow-hidden bg-[var(--pv-marketing-page)] text-slate-900">
       {/* Ambient background */}
       <div aria-hidden="true" className="pointer-events-none absolute inset-0">
-        <div className="absolute inset-0 bg-[linear-gradient(to_right,rgba(148,163,184,0.055)_1px,transparent_1px),linear-gradient(to_bottom,rgba(148,163,184,0.055)_1px,transparent_1px)] [background-size:52px_52px] [mask-image:radial-gradient(ellipse_65%_60%_at_50%_45%,#000_55%,transparent_100%)]" />
+        <div className="absolute inset-0 bg-[linear-gradient(to_right,var(--pv-marketing-grid-line-soft)_1px,transparent_1px),linear-gradient(to_bottom,var(--pv-marketing-grid-line-soft)_1px,transparent_1px)] [background-size:52px_52px] [mask-image:radial-gradient(ellipse_65%_60%_at_50%_45%,var(--color-black)_55%,transparent_100%)]" />
         <div className="absolute left-1/2 top-[-12rem] h-[24rem] w-[24rem] -translate-x-1/2 rounded-full bg-blue-600/[0.10] blur-[110px]" />
         <div className="absolute bottom-[-14rem] right-[-6rem] h-[26rem] w-[26rem] rounded-full bg-indigo-600/[0.09] blur-[120px]" />
       </div>
@@ -56,16 +56,12 @@ function NotFound() {
           className="flex items-center gap-3 rounded-lg outline-none transition focus-visible:ring-2 focus-visible:ring-blue-500/60"
           aria-label="Proovix home"
         >
-          <img
-            src={proovixLogo}
-            alt="Proovix"
-            className="h-9 w-auto object-contain"
-          />
+          <ProovixLogo alt="Proovix" className="h-9 w-auto object-contain" />
         </Link>
 
         <Link
           to="/docs"
-          className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-[#ffffff] px-3 py-1.5 text-xs font-medium text-slate-500 transition hover:border-slate-300 hover:text-slate-800"
+          className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-[var(--color-white)] px-3 py-1.5 text-xs font-medium text-slate-500 transition hover:border-slate-300 hover:text-slate-800"
         >
           <BookOpen size={13} />
           Help &amp; docs
@@ -75,7 +71,7 @@ function NotFound() {
       {/* Content */}
       <section className="relative z-10 flex flex-1 items-center justify-center px-4 py-10 sm:px-6">
         <div className="w-full max-w-xl">
-          <div className="relative overflow-hidden rounded-3xl border border-slate-200 bg-gradient-to-b from-[#ffffff] to-[#ffffff] p-7 shadow-2xl shadow-slate-900/10 sm:p-10">
+          <div className="relative overflow-hidden rounded-3xl border border-slate-200 bg-gradient-to-b from-[var(--color-white)] to-[var(--color-white)] p-7 shadow-2xl shadow-slate-900/10 sm:p-10">
             {/* Card glow */}
             <div
               aria-hidden="true"
@@ -90,7 +86,7 @@ function NotFound() {
                 <span className="flex h-14 w-14 items-center justify-center rounded-2xl border border-blue-500/25 bg-blue-600/10 shadow-lg shadow-blue-600/40">
                   <Compass className="h-7 w-7 text-blue-600" />
                 </span>
-                <span className="absolute -right-1 top-1 h-2 w-2 rounded-full bg-amber-500/90 shadow-[0_0_10px_rgba(251,191,36,0.8)]" />
+                <span className="absolute -right-1 top-1 h-2 w-2 rounded-full bg-amber-500/90 shadow-[0_0_10px_var(--pv-effects-amber-beacon)]" />
               </div>
 
               <span className="inline-flex items-center gap-1.5 rounded-full border border-amber-500/20 bg-amber-500/[0.08] px-2.5 py-1 text-[11px] font-medium text-amber-700">
@@ -112,7 +108,7 @@ function NotFound() {
               </p>
 
               {pathname && pathname !== "/" && (
-                <p className="mt-4 max-w-full truncate rounded-lg border border-slate-200 bg-[#ffffff] px-3 py-1.5 font-mono text-[11px] text-slate-500">
+                <p className="mt-4 max-w-full truncate rounded-lg border border-slate-200 bg-[var(--color-white)] px-3 py-1.5 font-mono text-[11px] text-slate-500">
                   Requested: {pathname}
                 </p>
               )}

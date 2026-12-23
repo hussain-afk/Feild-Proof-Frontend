@@ -38,7 +38,7 @@ const Modal = ({
     <div className="fixed inset-0 z-[9999] flex items-end justify-center p-0 sm:items-center sm:p-6">
       {/* BACKDROP */}
       <div
-        className="px-modal-backdrop fixed inset-0 bg-[#1f2a36]/40 backdrop-blur-[2px]"
+        className="px-modal-backdrop fixed inset-0 bg-[var(--pv-dashboard-backdrop)]/40 backdrop-blur-[2px]"
         onClick={onClose}
         aria-hidden="true"
       />
@@ -48,13 +48,13 @@ const Modal = ({
         role="dialog"
         aria-modal="true"
         aria-labelledby={title ? "px-modal-title" : undefined}
-        className={`px-modal-panel relative flex max-h-[92dvh] w-full ${maxWidth} flex-col overflow-hidden rounded-t-2xl bg-card shadow-[0_24px_60px_-18px_rgba(47,60,74,0.28)] ring-1 ring-line sm:max-h-[88dvh] sm:rounded-2xl`}
+        className={`px-modal-panel relative flex max-h-[92dvh] w-full ${maxWidth} flex-col overflow-hidden rounded-t-2xl bg-card shadow-[0_24px_60px_-18px_var(--pv-shadow-deep)] ring-1 ring-line sm:max-h-[88dvh] sm:rounded-2xl`}
       >
         {/* HEADER */}
         <header className="flex shrink-0 items-start justify-between gap-4 border-b border-linesoft bg-card px-5 py-4 sm:px-6 sm:py-5">
           <div className="flex min-w-0 items-start gap-3.5">
             {Icon && (
-              <div className="mt-0.5 hidden h-9 w-9 shrink-0 items-center justify-center rounded-[9px] bg-accentsoft text-[#4a78a6] ring-1 ring-line sm:flex">
+              <div className="mt-0.5 hidden h-9 w-9 shrink-0 items-center justify-center rounded-[9px] bg-accentsoft text-[var(--pv-dashboard-accent-icon)] ring-1 ring-line sm:flex">
                 <Icon size={18} strokeWidth={2} />
               </div>
             )}
@@ -127,7 +127,7 @@ const Modal = ({
         }
         .px-scrollbar {
           scrollbar-width: thin;
-          scrollbar-color: #c5ced8 transparent;
+          scrollbar-color: var(--pv-dashboard-scrollbar) transparent;
         }
         .px-scrollbar::-webkit-scrollbar {
           width: 5px;
@@ -136,11 +136,11 @@ const Modal = ({
           background: transparent;
         }
         .px-scrollbar::-webkit-scrollbar-thumb {
-          background: #c5ced8;
+          background: var(--pv-dashboard-scrollbar);
           border-radius: 9999px;
         }
         .px-scrollbar::-webkit-scrollbar-thumb:hover {
-          background: #a9b6c4;
+          background: var(--pv-dashboard-scrollbar-hover);
         }
         @media (prefers-reduced-motion: reduce) {
           .px-modal-backdrop,

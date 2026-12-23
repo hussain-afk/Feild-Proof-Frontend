@@ -87,7 +87,7 @@ const NUMBER_FIELDS = [
 ];
 
 const inputClass =
-  "h-11 w-full rounded-xl border bg-[#ffffff] pl-10 pr-3 text-sm text-slate-900 placeholder:text-slate-500 outline-none transition focus:ring-2";
+  "h-11 w-full rounded-xl border bg-[var(--color-white)] pl-10 pr-3 text-sm text-slate-900 placeholder:text-slate-500 outline-none transition focus:ring-2";
 const okInput = "border-slate-200 focus:border-blue-500 focus:ring-blue-500/20";
 const badInput = "border-red-500/50 focus:border-red-500 focus:ring-red-500/20";
 
@@ -144,8 +144,8 @@ function PlanPreview({ data, features }) {
   const status = STATUS_STYLE[data.status];
 
   return (
-    <div className="overflow-hidden rounded-2xl border border-slate-200 bg-[#ffffff]">
-      <div className="border-b border-slate-200 bg-[#ffffff] px-5 py-3">
+    <div className="overflow-hidden rounded-2xl border border-slate-200 bg-[var(--color-white)]">
+      <div className="border-b border-slate-200 bg-[var(--color-white)] px-5 py-3">
         <div className="flex items-center justify-between gap-3">
           <span className="inline-flex items-center gap-1.5 rounded-full border border-blue-500/20 bg-blue-600/10 px-2.5 py-0.5 text-xs font-semibold capitalize text-blue-700">
             <Package className="h-3 w-3" />
@@ -337,7 +337,7 @@ function AddPlan() {
           <form
             onSubmit={addPlan}
             noValidate
-            className="rounded-2xl border border-slate-200 bg-[#ffffff] p-5 sm:p-6"
+            className="rounded-2xl border border-slate-200 bg-[var(--color-white)] p-5 sm:p-6"
           >
             <fieldset>
               <legend className="text-sm font-semibold text-slate-900">
@@ -364,7 +364,7 @@ function AddPlan() {
                       className={`flex h-10 items-center justify-center rounded-lg border text-sm font-medium capitalize transition ${
                         selected
                           ? "border-blue-500/50 bg-blue-600/10 text-blue-700"
-                          : "border-slate-200 bg-[#ffffff] text-slate-500 hover:border-slate-300 hover:text-slate-800"
+                          : "border-slate-200 bg-[var(--color-white)] text-slate-500 hover:border-slate-300 hover:text-slate-800"
                       }`}
                     >
                       {option}
@@ -440,7 +440,7 @@ function AddPlan() {
                     Separate each feature with a comma.
                   </p>
                 </div>
-                <span className="shrink-0 rounded-full border border-slate-200 bg-[#ffffff] px-2.5 py-0.5 text-xs text-slate-500">
+                <span className="shrink-0 rounded-full border border-slate-200 bg-[var(--color-white)] px-2.5 py-0.5 text-xs text-slate-500">
                   {features.length}{" "}
                   {features.length === 1 ? "feature" : "features"}
                 </span>
@@ -455,7 +455,7 @@ function AddPlan() {
                   value={planData.features}
                   onChange={onChange}
                   placeholder="Comma separated, e.g. GPS check-in, Photo proof"
-                  className="w-full resize-none rounded-xl border border-slate-200 bg-[#ffffff] py-2.5 pl-10 pr-3 text-sm text-slate-900 placeholder:text-slate-500 outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20"
+                  className="w-full resize-none rounded-xl border border-slate-200 bg-[var(--color-white)] py-2.5 pl-10 pr-3 text-sm text-slate-900 placeholder:text-slate-500 outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20"
                 />
               </div>
 
@@ -511,7 +511,7 @@ function AddPlan() {
                       className={`flex h-10 items-center justify-center gap-2 rounded-lg border text-sm font-medium capitalize transition ${
                         selected
                           ? STATUS_STYLE[option].on
-                          : "border-slate-200 bg-[#ffffff] text-slate-500 hover:border-slate-300 hover:text-slate-800"
+                          : "border-slate-200 bg-[var(--color-white)] text-slate-500 hover:border-slate-300 hover:text-slate-800"
                       }`}
                     >
                       <span

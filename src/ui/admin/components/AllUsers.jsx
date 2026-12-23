@@ -51,7 +51,7 @@ const FORM_FIELDS = [
 ];
 
 const inputClass =
-  "h-11 w-full rounded-xl border border-slate-200 bg-[#ffffff] px-3.5 text-sm text-slate-800 placeholder:text-slate-500 outline-none transition focus:border-blue-500/60 focus:ring-2 focus:ring-blue-500/15";
+  "h-11 w-full rounded-xl border border-slate-200 bg-[var(--color-white)] px-3.5 text-sm text-slate-800 placeholder:text-slate-500 outline-none transition focus:border-blue-500/60 focus:ring-2 focus:ring-blue-500/15";
 
 const badgeClass =
   "inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-[11px] font-medium capitalize";
@@ -96,7 +96,7 @@ function Avatar({ user, size = "h-10 w-10" }) {
   const hasPremiumRing = isPro || isBasicOrEnterprise;
 
   const ringStyle = isPro
-    ? "bg-[linear-gradient(135deg,#3b82f6_0%,#8b5cf6_35%,#ec4899_70%,#ef4444_100%)]"
+    ? "bg-[linear-gradient(135deg,var(--pv-avatar-ring-blue)_0%,var(--pv-avatar-ring-violet)_35%,var(--pv-avatar-ring-pink)_70%,var(--pv-avatar-ring-red)_100%)]"
     : "bg-gradient-to-tr from-blue-500 via-blue-700 to-cyan-400";
 
   return (
@@ -105,7 +105,7 @@ function Avatar({ user, size = "h-10 w-10" }) {
         hasPremiumRing ? `rounded-full ${ringStyle} p-[3px]` : ""
       }`}
     >
-      <div className="flex h-full w-full items-center justify-center overflow-hidden rounded-full bg-[#ffffff]">
+      <div className="flex h-full w-full items-center justify-center overflow-hidden rounded-full bg-[var(--color-white)]">
         {user?.avatar ? (
           <img
             src={user.avatar}
@@ -421,7 +421,7 @@ const AllUsers = () => {
             />
           </div>
 
-          <div className="flex overflow-x-auto rounded-xl border border-slate-200 bg-[#ffffff] p-1">
+          <div className="flex overflow-x-auto rounded-xl border border-slate-200 bg-[var(--color-white)] p-1">
             {["all", ...ROLES].map((role) => {
               const active = filter === role;
               return (
@@ -450,7 +450,7 @@ const AllUsers = () => {
         </div>
 
         {/* ===== List ===== */}
-        <div className="overflow-hidden rounded-2xl border border-slate-200 bg-[#ffffff]">
+        <div className="overflow-hidden rounded-2xl border border-slate-200 bg-[var(--color-white)]">
           {visibleUsers.length > 0 ? (
             <ul className="divide-y divide-slate-200">
               {visibleUsers.map((user) => (
@@ -496,7 +496,7 @@ const AllUsers = () => {
             onSubmit={isEdit ? handleSave : handleDelete}
             className="space-y-5"
           >
-            <div className="flex items-center gap-3 rounded-xl border border-slate-200 bg-[#ffffff] p-3.5">
+            <div className="flex items-center gap-3 rounded-xl border border-slate-200 bg-[var(--color-white)] p-3.5">
               <Avatar user={action.user} size="h-11 w-11" />
               <div className="min-w-0 flex-1">
                 <p className="truncate text-sm font-semibold text-slate-900">
@@ -552,7 +552,7 @@ const AllUsers = () => {
                 </div>
 
                 {/* Email verification — admin manual unlock (SMTP issue ka fix) */}
-                <label className="flex cursor-pointer items-center justify-between gap-3 rounded-xl border border-slate-200 bg-[#ffffff] p-3.5">
+                <label className="flex cursor-pointer items-center justify-between gap-3 rounded-xl border border-slate-200 bg-[var(--color-white)] p-3.5">
                   <span className="min-w-0">
                     <span className="block text-sm font-medium text-slate-800">
                       Email verified

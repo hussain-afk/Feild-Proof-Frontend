@@ -38,23 +38,23 @@ const RANGE_OPTIONS = RANGES.map((days) => ({ id: days, label: `${days}D` }));
 
 // Soft muted palette (matches the approved light dashboard look)
 const ROLE_META = {
-  admin: { label: "Admin", color: "#8a86b0" },
-  manager: { label: "Manager", color: "#6b90b8" },
-  worker: { label: "Worker", color: "#7ba899" },
-  pending_manager: { label: "Pending manager", color: "#c2a06d" },
+  admin: { label: "Admin", color: "var(--pv-dashboard-chart-violet)" },
+  manager: { label: "Manager", color: "var(--pv-dashboard-chart-blue)" },
+  worker: { label: "Worker", color: "var(--pv-dashboard-chart-sage)" },
+  pending_manager: { label: "Pending manager", color: "var(--pv-dashboard-chart-amber)" },
 };
 
 const TYPE_META = {
-  create: { label: "Created", color: "#7ba899" },
-  update: { label: "Updated", color: "#c2a06d" },
-  delete: { label: "Deleted", color: "#c08a87" },
-  check: { label: "Check-ins", color: "#6b90b8" },
-  other: { label: "Other", color: "#9aa7b5" },
+  create: { label: "Created", color: "var(--pv-dashboard-chart-sage)" },
+  update: { label: "Updated", color: "var(--pv-dashboard-chart-amber)" },
+  delete: { label: "Deleted", color: "var(--pv-dashboard-chart-rose)" },
+  check: { label: "Check-ins", color: "var(--pv-dashboard-chart-blue)" },
+  other: { label: "Other", color: "var(--pv-dashboard-chart-slate)" },
 };
 
 const VERIFIED_META = {
-  verified: { label: "Verified", color: "#7ba899" },
-  notVerified: { label: "Not verified", color: "#c9b184" },
+  verified: { label: "Verified", color: "var(--pv-dashboard-chart-sage)" },
+  notVerified: { label: "Not verified", color: "var(--pv-dashboard-chart-amber-soft)" },
 };
 
 /* ------------------------------------------------------------------ */
@@ -160,7 +160,7 @@ function DonutChart({ data, centerLabel }) {
               innerRadius={50}
               outerRadius={74}
               paddingAngle={2}
-              stroke="#f9fafb"
+              stroke="var(--color-card)"
               strokeWidth={2}
             >
               {data.map((slice) => (
@@ -282,11 +282,11 @@ function DashboardCharts() {
                 >
                   <defs>
                     <linearGradient id="userGrowthFill" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="0%" stopColor="#7ea3c6" stopOpacity={0.22} />
-                      <stop offset="100%" stopColor="#7ea3c6" stopOpacity={0} />
+                      <stop offset="0%" stopColor="var(--pv-dashboard-chart-area)" stopOpacity={0.22} />
+                      <stop offset="100%" stopColor="var(--pv-dashboard-chart-area)" stopOpacity={0} />
                     </linearGradient>
                   </defs>
-                  <CartesianGrid stroke="#e8edf2" vertical={false} />
+                  <CartesianGrid stroke="var(--pv-dashboard-chart-grid)" vertical={false} />
                   <XAxis
                     dataKey="label"
                     tick={axisTick}
@@ -305,11 +305,11 @@ function DashboardCharts() {
                     type="monotone"
                     dataKey="value"
                     name="New users"
-                    stroke="#6b90b8"
+                    stroke="var(--pv-dashboard-chart-blue)"
                     strokeWidth={2}
                     fill="url(#userGrowthFill)"
                     dot={false}
-                    activeDot={{ r: 3.5, strokeWidth: 2, stroke: "#f9fafb" }}
+                    activeDot={{ r: 3.5, strokeWidth: 2, stroke: "var(--color-card)" }}
                   />
                 </AreaChart>
               </ResponsiveContainer>
@@ -346,7 +346,7 @@ function DashboardCharts() {
                   data={charts.activityPerDay}
                   margin={{ top: 10, right: 10, left: -20, bottom: 0 }}
                 >
-                  <CartesianGrid stroke="#e8edf2" vertical={false} />
+                  <CartesianGrid stroke="var(--pv-dashboard-chart-grid)" vertical={false} />
                   <XAxis
                     dataKey="label"
                     tick={axisTick}
@@ -364,7 +364,7 @@ function DashboardCharts() {
                   <Bar
                     dataKey="value"
                     name="Events"
-                    fill="#8ea9c4"
+                    fill="var(--pv-dashboard-chart-bar)"
                     radius={[4, 4, 0, 0]}
                     maxBarSize={22}
                   />
@@ -393,7 +393,7 @@ function DashboardCharts() {
                   layout="vertical"
                   margin={{ top: 6, right: 14, left: 4, bottom: 0 }}
                 >
-                  <CartesianGrid stroke="#e8edf2" horizontal={false} />
+                  <CartesianGrid stroke="var(--pv-dashboard-chart-grid)" horizontal={false} />
                   <XAxis
                     type="number"
                     tick={axisTick}

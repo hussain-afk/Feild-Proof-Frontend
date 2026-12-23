@@ -28,26 +28,26 @@ function App() {
         toastOptions={{
           duration: 3000,
           style: {
-            background: "#f9fafb",
-            color: "#2e3b49",
-            border: "1px solid #dde3ea",
+            background: "var(--color-card)",
+            color: "var(--color-ink)",
+            border: "1px solid var(--color-line)",
             borderRadius: "12px",
             padding: "10px 14px",
             fontSize: "13px",
             fontWeight: "500",
-            boxShadow: "0 10px 30px rgba(47, 60, 74, 0.12)",
+            boxShadow: "0 10px 30px var(--pv-shadow-toast)",
           },
           success: {
             iconTheme: {
-              primary: "#5e9a88",
-              secondary: "#f9fafb",
+              primary: "var(--color-sage)",
+              secondary: "var(--color-card)",
             },
           },
           error: {
             duration: 4000,
             iconTheme: {
-              primary: "#b96f6c",
-              secondary: "#f9fafb",
+              primary: "var(--color-rose)",
+              secondary: "var(--color-card)",
             },
           },
         }}
@@ -55,8 +55,8 @@ function App() {
 
       {/* Soft refresh — page rehni chahiye */}
       {isOnline && isRefreshing && !isLoading && (
-        <div className="fixed left-0 right-0 top-0 z-[9998] h-0.5 overflow-hidden bg-[#e2ebf4]">
-          <div className="h-full w-1/3 animate-pulse bg-[#4d7aa8]" />
+        <div className="fixed left-0 right-0 top-0 z-[9998] h-0.5 overflow-hidden bg-[var(--color-accentsoft)]">
+          <div className="h-full w-1/3 animate-pulse bg-[var(--color-accent)]" />
         </div>
       )}
 

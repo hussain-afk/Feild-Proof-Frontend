@@ -71,7 +71,7 @@ export function PageHeader({ icon: Icon, title, subtitle, count, countLabel }) {
         </div>
       </div>
 
-      <span className="rounded-full border border-slate-200 bg-[#ffffff] px-3.5 py-1.5 text-sm text-slate-400">
+      <span className="rounded-full border border-slate-200 bg-[var(--color-white)] px-3.5 py-1.5 text-sm text-slate-400">
         <span className="font-semibold text-slate-900">{count}</span> {countLabel}
       </span>
     </header>
@@ -80,7 +80,7 @@ export function PageHeader({ icon: Icon, title, subtitle, count, countLabel }) {
 
 export function EmptyState({ icon: Icon, title, text }) {
   return (
-    <div className="flex flex-col items-center rounded-xl border border-dashed border-slate-300 bg-[#ffffff] px-6 py-16 text-center">
+    <div className="flex flex-col items-center rounded-xl border border-dashed border-slate-300 bg-[var(--color-white)] px-6 py-16 text-center">
       <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-xl border border-slate-300 bg-slate-100">
         <Icon className="h-5 w-5 text-slate-500" />
       </div>
@@ -101,7 +101,7 @@ export function SearchBox({ value, onChange, placeholder }) {
         onChange={(e) => onChange(e.target.value)}
         placeholder={placeholder}
         aria-label={placeholder}
-        className="h-10 w-full rounded-lg border border-slate-200 bg-[#ffffff] pl-9 pr-9 text-sm text-slate-900 placeholder:text-slate-500 outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20"
+        className="h-10 w-full rounded-lg border border-slate-200 bg-[var(--color-white)] pl-9 pr-9 text-sm text-slate-900 placeholder:text-slate-500 outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20"
       />
       {value && (
         <button

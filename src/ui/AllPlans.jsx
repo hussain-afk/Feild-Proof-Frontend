@@ -117,7 +117,7 @@ const matchesFilter = (plan, filter) => {
 };
 
 const focusRing =
-  "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/40 focus-visible:ring-offset-2 focus-visible:ring-offset-[#f6f8fb]";
+  "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/40 focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--pv-marketing-page)]";
 
 const formatDate = (value) =>
   new Date(value).toLocaleDateString("en-PK", {
@@ -151,7 +151,7 @@ function PlanCard({
 
   return (
     <article
-      className={`flex h-full flex-col rounded-xl border bg-[#ffffff] ${
+      className={`flex h-full flex-col rounded-xl border bg-[var(--color-white)] ${
         isCurrent
           ? "border-emerald-500/40"
           : isBestValue
@@ -244,7 +244,7 @@ function PlanCard({
                 : "Not available"}
             </button>
           ) : (
-            <div className="flex min-h-10 w-full items-center justify-center rounded-lg border border-dashed border-slate-200 bg-[#ffffff] px-3 text-center text-xs text-slate-500">
+            <div className="flex min-h-10 w-full items-center justify-center rounded-lg border border-dashed border-slate-200 bg-[var(--color-white)] px-3 text-center text-xs text-slate-500">
               Card payments are temporarily unavailable
               {manualEnabled ? " — use bank / JazzCash below" : ""}
             </div>
@@ -347,7 +347,7 @@ function ConfirmCancel({ plan, onClose, onConfirm }) {
         aria-modal="true"
         aria-labelledby="cancel-title"
         onClick={(e) => e.stopPropagation()}
-        className="w-full max-w-sm overflow-hidden rounded-xl border border-slate-200 bg-[#ffffff] shadow-xl"
+        className="w-full max-w-sm overflow-hidden rounded-xl border border-slate-200 bg-[var(--color-white)] shadow-xl"
       >
         <div className="p-6">
           <div className="flex items-start justify-between">
@@ -523,7 +523,7 @@ function ManualPaymentModal({ plan, config, onClose, onSubmitted }) {
         aria-modal="true"
         aria-labelledby="manual-payment-title"
         onClick={(event) => event.stopPropagation()}
-        className="max-h-[92vh] w-full max-w-xl overflow-y-auto rounded-t-2xl border border-slate-200 bg-[#ffffff] shadow-2xl sm:rounded-2xl"
+        className="max-h-[92vh] w-full max-w-xl overflow-y-auto rounded-t-2xl border border-slate-200 bg-[var(--color-white)] shadow-2xl sm:rounded-2xl"
       >
         <div className="flex items-start justify-between gap-3 border-b border-slate-200 p-5">
           <div>
@@ -568,7 +568,7 @@ function ManualPaymentModal({ plan, config, onClose, onSubmitted }) {
                     className={`flex cursor-pointer items-center gap-2 rounded-lg border p-3 text-sm transition ${
                       active
                         ? "border-amber-500/50 bg-amber-500/10 text-amber-800"
-                        : "border-slate-200 bg-[#ffffff] text-slate-400 hover:border-slate-300"
+                        : "border-slate-200 bg-[var(--color-white)] text-slate-400 hover:border-slate-300"
                     }`}
                   >
                     <input
@@ -589,7 +589,7 @@ function ManualPaymentModal({ plan, config, onClose, onSubmitted }) {
           </fieldset>
 
           {selected && (
-            <div className="rounded-xl border border-slate-200 bg-[#ffffff] p-4">
+            <div className="rounded-xl border border-slate-200 bg-[var(--color-white)] p-4">
               <p className="text-[11px] font-medium uppercase tracking-wide text-slate-500">
                 Send {formatPrice(plan.price)} to
               </p>
@@ -677,7 +677,7 @@ function ManualPaymentModal({ plan, config, onClose, onSubmitted }) {
               maxLength={120}
               required
               placeholder="e.g. 1234567890123 (JazzCash TID or bank ref)"
-              className={`mt-2 h-10 w-full rounded-lg border border-slate-200 bg-[#ffffff] px-3 text-sm text-slate-900 placeholder:text-slate-500 outline-none transition focus:border-amber-500/60 focus:ring-2 focus:ring-amber-500/20 ${focusRing}`}
+              className={`mt-2 h-10 w-full rounded-lg border border-slate-200 bg-[var(--color-white)] px-3 text-sm text-slate-900 placeholder:text-slate-500 outline-none transition focus:border-amber-500/60 focus:ring-2 focus:ring-amber-500/20 ${focusRing}`}
             />
           </div>
 
@@ -687,7 +687,7 @@ function ManualPaymentModal({ plan, config, onClose, onSubmitted }) {
             </p>
 
             <label
-              className={`mt-2 flex cursor-pointer items-center justify-center gap-2 rounded-lg border border-dashed border-slate-300 bg-[#ffffff] px-4 py-5 text-sm text-slate-500 transition hover:border-amber-500/40 hover:text-amber-700 ${focusRing}`}
+              className={`mt-2 flex cursor-pointer items-center justify-center gap-2 rounded-lg border border-dashed border-slate-300 bg-[var(--color-white)] px-4 py-5 text-sm text-slate-500 transition hover:border-amber-500/40 hover:text-amber-700 ${focusRing}`}
             >
               <Upload size={16} />
               {file ? file.name : "Upload receipt (max 10 MB)"}
@@ -724,7 +724,7 @@ function ManualPaymentModal({ plan, config, onClose, onSubmitted }) {
               rows={2}
               maxLength={500}
               placeholder="e.g. Sent from my Easypaisa wallet"
-              className={`mt-2 w-full resize-none rounded-lg border border-slate-200 bg-[#ffffff] p-3 text-sm text-slate-900 placeholder:text-slate-500 outline-none transition focus:border-amber-500/60 focus:ring-2 focus:ring-amber-500/20 ${focusRing}`}
+              className={`mt-2 w-full resize-none rounded-lg border border-slate-200 bg-[var(--color-white)] p-3 text-sm text-slate-900 placeholder:text-slate-500 outline-none transition focus:border-amber-500/60 focus:ring-2 focus:ring-amber-500/20 ${focusRing}`}
             />
           </div>
 
@@ -946,7 +946,7 @@ function AllPlans() {
     normalize(mySubscription.plan) !== "none";
 
   return (
-    <div className="min-h-full bg-[#f6f8fb] text-slate-900">
+    <div className="min-h-full bg-[var(--pv-marketing-page)] text-slate-900">
       <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6 lg:px-8">
         {/* Header */}
         <header className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
@@ -963,7 +963,7 @@ function AllPlans() {
           <div
             role="tablist"
             aria-label="Filter plans"
-            className="inline-flex w-full rounded-lg border border-slate-200 bg-[#ffffff] p-1 sm:w-auto"
+            className="inline-flex w-full rounded-lg border border-slate-200 bg-[var(--color-white)] p-1 sm:w-auto"
           >
             {FILTERS.map(({ key, label }) => (
               <button
@@ -986,7 +986,7 @@ function AllPlans() {
 
         {/* Active subscription */}
         {activeSubscription && (
-          <div className="mt-6 rounded-xl border border-slate-200 bg-[#ffffff] p-4 sm:p-5">
+          <div className="mt-6 rounded-xl border border-slate-200 bg-[var(--color-white)] p-4 sm:p-5">
             <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
               <div className="flex items-center gap-3">
                 <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-emerald-500/10 text-emerald-600">
@@ -1063,8 +1063,8 @@ function AllPlans() {
 
         {/* Plans */}
         {visiblePlans.length === 0 ? (
-          <div className="mt-4 flex flex-col items-center rounded-xl border border-dashed border-slate-200 bg-[#ffffff] px-6 py-14 text-center">
-            <div className="flex h-12 w-12 items-center justify-center rounded-lg border border-slate-200 bg-[#ffffff] text-slate-500">
+          <div className="mt-4 flex flex-col items-center rounded-xl border border-dashed border-slate-200 bg-[var(--color-white)] px-6 py-14 text-center">
+            <div className="flex h-12 w-12 items-center justify-center rounded-lg border border-slate-200 bg-[var(--color-white)] text-slate-500">
               <PackageOpen size={22} />
             </div>
 

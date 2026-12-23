@@ -63,7 +63,7 @@ function PendingInvites() {
             {visible.length === 0 ? (
               <EmptyState icon={Mail} title="No invites found" text="Try a different name or email." />
             ) : (
-              <ul className="divide-y divide-slate-200 overflow-hidden rounded-xl border border-slate-200 bg-[#ffffff]">
+              <ul className="divide-y divide-slate-200 overflow-hidden rounded-xl border border-slate-200 bg-[var(--color-white)]">
                 {visible.map((invite) => {
                   const worker = invite.workerId || {};
                   const name = worker.name || "Unknown worker";

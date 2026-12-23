@@ -52,7 +52,7 @@ const VerificationCard = ({
 
   if (!data) {
     return (
-      <div className="w-full rounded-2xl border border-slate-200 bg-[#ffffff] p-5 text-center text-xs text-slate-500">
+      <div className="w-full rounded-2xl border border-slate-200 bg-[var(--color-white)] p-5 text-center text-xs text-slate-500">
         No verification data available.
       </div>
     );
@@ -159,10 +159,10 @@ const VerificationCard = ({
 
   return (
     <>
-      <div className="mx-auto my-3 w-full max-w-3xl overflow-hidden rounded-2xl border border-slate-200 bg-[#ffffff] transition-all duration-200 hover:border-slate-300">
+      <div className="mx-auto my-3 w-full max-w-3xl overflow-hidden rounded-2xl border border-slate-200 bg-[var(--color-white)] transition-all duration-200 hover:border-slate-300">
 
         {/* HEADER */}
-        <div className="flex items-center justify-between gap-3 border-b border-slate-200 bg-[#ffffff] px-5 py-3.5">
+        <div className="flex items-center justify-between gap-3 border-b border-slate-200 bg-[var(--color-white)] px-5 py-3.5">
           <div className="flex min-w-0 items-center gap-2.5">
             <span className="inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-blue-500/25 bg-blue-600/10 px-2.5 py-1 text-[10px] font-medium uppercase tracking-wider text-blue-700">
               <ShieldCheck className="h-3.5 w-3.5" />
@@ -218,7 +218,7 @@ const VerificationCard = ({
         </div>
 
         {/* WORKER & LOCATION */}
-        <div className="grid grid-cols-1 border-b border-slate-200 bg-[#ffffff] sm:grid-cols-2">
+        <div className="grid grid-cols-1 border-b border-slate-200 bg-[var(--color-white)] sm:grid-cols-2">
 
           {/* Worker */}
           <div className="flex items-center gap-3 border-b border-slate-200 px-5 py-3.5 sm:border-b-0 sm:border-r sm:border-slate-200">
@@ -275,10 +275,10 @@ const VerificationCard = ({
         </div>
 
         {/* CHECK-IN / CHECK-OUT PANELS */}
-        <div className="grid grid-cols-1 gap-3 bg-[#ffffff] p-4 sm:grid-cols-2">
+        <div className="grid grid-cols-1 gap-3 bg-[var(--color-white)] p-4 sm:grid-cols-2">
 
           {/* CHECK-IN */}
-          <div className="flex flex-col justify-between rounded-xl border border-slate-200 bg-[#ffffff] p-3.5">
+          <div className="flex flex-col justify-between rounded-xl border border-slate-200 bg-[var(--color-white)] p-3.5">
             <div>
               <div className="mb-3 flex items-center justify-between gap-2 border-b border-slate-200 pb-2.5">
                 <span className="flex items-center gap-1.5 text-[11px] font-medium uppercase tracking-wider text-blue-700">
@@ -291,7 +291,7 @@ const VerificationCard = ({
                 </span>
               </div>
 
-              <div className="mb-3 flex items-center justify-between rounded-lg border border-slate-200 bg-[#f6f8fb] px-3 py-2 text-[11px]">
+              <div className="mb-3 flex items-center justify-between rounded-lg border border-slate-200 bg-[var(--pv-marketing-page)] px-3 py-2 text-[11px]">
                 <span className="flex items-center gap-1.5 text-[10px] font-medium uppercase tracking-wider text-slate-500">
                   <Compass className="h-3 w-3 text-slate-500" />
                   GPS
@@ -304,7 +304,7 @@ const VerificationCard = ({
             </div>
 
             {checkInPhoto ? (
-              <div className="mt-1 flex items-center gap-2.5 rounded-xl border border-slate-200 bg-[#f6f8fb] p-2">
+              <div className="mt-1 flex items-center gap-2.5 rounded-xl border border-slate-200 bg-[var(--pv-marketing-page)] p-2">
                 <img
                   src={checkInPhoto}
                   alt="Arrival Thumbnail"
@@ -331,7 +331,7 @@ const VerificationCard = ({
           </div>
 
           {/* CHECK-OUT */}
-          <div className="flex flex-col justify-between rounded-xl border border-slate-200 bg-[#ffffff] p-3.5">
+          <div className="flex flex-col justify-between rounded-xl border border-slate-200 bg-[var(--color-white)] p-3.5">
             <div>
               <div className="mb-3 flex items-center justify-between gap-2 border-b border-slate-200 pb-2.5">
                 <span
@@ -352,7 +352,7 @@ const VerificationCard = ({
                 </span>
               </div>
 
-              <div className="mb-3 flex items-center justify-between rounded-lg border border-slate-200 bg-[#f6f8fb] px-3 py-2 text-[11px]">
+              <div className="mb-3 flex items-center justify-between rounded-lg border border-slate-200 bg-[var(--pv-marketing-page)] px-3 py-2 text-[11px]">
                 <span className="flex items-center gap-1.5 text-[10px] font-medium uppercase tracking-wider text-slate-500">
                   <Compass className="h-3 w-3 text-slate-500" />
                   GPS
@@ -365,7 +365,7 @@ const VerificationCard = ({
             </div>
 
             {checkOutPhoto ? (
-              <div className="mt-1 flex items-center gap-2.5 rounded-xl border border-slate-200 bg-[#f6f8fb] p-2">
+              <div className="mt-1 flex items-center gap-2.5 rounded-xl border border-slate-200 bg-[var(--pv-marketing-page)] p-2">
                 <img
                   src={checkOutPhoto}
                   alt="Departure Thumbnail"
@@ -393,7 +393,7 @@ const VerificationCard = ({
         </div>
 
         {/* WORKING HOURS */}
-        <div className="flex items-center justify-between border-t border-slate-200 bg-[#ffffff] px-5 py-2.5">
+        <div className="flex items-center justify-between border-t border-slate-200 bg-[var(--color-white)] px-5 py-2.5">
           <div className="flex items-center gap-2 text-slate-500">
             <Clock className="h-3.5 w-3.5 text-slate-500" />
             <span className="text-[11px] font-medium">
@@ -407,7 +407,7 @@ const VerificationCard = ({
         </div>
 
         {/* APPROVAL CONTROLS */}
-        <div className="border-t border-slate-200 bg-[#ffffff] p-4">
+        <div className="border-t border-slate-200 bg-[var(--color-white)] p-4">
           {!isEligibleForReview && (
             <div className="mb-3 flex items-start gap-2.5 rounded-xl border border-amber-500/20 bg-amber-500/10 px-3.5 py-2.5 text-[11px] text-amber-700">
               <AlertCircle className="mt-0.5 h-3.5 w-3.5 shrink-0" />
@@ -443,7 +443,7 @@ const VerificationCard = ({
                   setReasonError("");
                 }}
                 placeholder="Why are you rejecting this verification?"
-                className="w-full resize-none rounded-xl border border-slate-300 bg-[#f6f8fb] px-3.5 py-2.5 text-sm text-slate-800 outline-none placeholder:text-slate-500 transition focus:border-rose-500/50 focus:ring-2 focus:ring-rose-500/15"
+                className="w-full resize-none rounded-xl border border-slate-300 bg-[var(--pv-marketing-page)] px-3.5 py-2.5 text-sm text-slate-800 outline-none placeholder:text-slate-500 transition focus:border-rose-500/50 focus:ring-2 focus:ring-rose-500/15"
               />
 
               <div className="text-right text-[10px] text-slate-500">
@@ -538,7 +538,7 @@ const VerificationCard = ({
             <img
               src={selectedImage}
               alt={selectedImageType || "Verification Evidence"}
-              className="max-h-[75vh] w-full rounded-xl border border-slate-200 bg-[#f6f8fb] object-contain"
+              className="max-h-[75vh] w-full rounded-xl border border-slate-200 bg-[var(--pv-marketing-page)] object-contain"
             />
           )}
 

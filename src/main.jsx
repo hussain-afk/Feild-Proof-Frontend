@@ -5,8 +5,10 @@ import ContextProvider from './context/context.jsx'
 import './index.css'
 import App from './App.jsx'
 import MaintenanceGate from './utils/MaintenanceGate.jsx'
+import { applyTheme } from './config/theme.js'
 import { initPWA } from './pwa.js'
 
+applyTheme()
 initPWA()
 
 createRoot(document.getElementById('root')).render(

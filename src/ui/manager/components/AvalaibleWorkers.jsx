@@ -64,7 +64,7 @@ const colorFor = (worker) => {
 };
 
 const focusRing =
-  "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/60 focus-visible:ring-offset-2 focus-visible:ring-offset-[#f6f8fb]";
+  "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/60 focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--pv-marketing-page)]";
 
 function WorkerAvatar({ worker, size = "h-14 w-14" }) {
   return worker.avatar ? (
@@ -188,7 +188,7 @@ function AvalaibleWorkers() {
 
         {list.length === 0 ? (
           /* ================= Nobody available ================= */
-          <div className="mt-8 flex flex-col items-center rounded-3xl border border-dashed border-slate-300 bg-[#ffffff] px-6 py-20 text-center">
+          <div className="mt-8 flex flex-col items-center rounded-3xl border border-dashed border-slate-300 bg-[var(--color-white)] px-6 py-20 text-center">
             <div className="mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-slate-100">
               <Users className="h-7 w-7 text-slate-500" />
             </div>
@@ -211,7 +211,7 @@ function AvalaibleWorkers() {
                   onChange={(e) => setSearch(e.target.value)}
                   placeholder="Search by name or email"
                   aria-label="Search available workers"
-                  className="h-11 w-full rounded-full border border-slate-200 bg-[#ffffff] pl-11 pr-10 text-sm text-slate-900 outline-none transition placeholder:text-slate-500 hover:border-slate-300 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20"
+                  className="h-11 w-full rounded-full border border-slate-200 bg-[var(--color-white)] pl-11 pr-10 text-sm text-slate-900 outline-none transition placeholder:text-slate-500 hover:border-slate-300 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20"
                 />
                 {search && (
                   <button
@@ -229,7 +229,7 @@ function AvalaibleWorkers() {
                 <p className="text-xs text-slate-500">
                   Showing {visibleList.length} of {list.length}
                 </p>
-                <div className="flex rounded-full border border-slate-200 bg-[#ffffff] p-1">
+                <div className="flex rounded-full border border-slate-200 bg-[var(--color-white)] p-1">
                   {[
                     { key: "grid", icon: LayoutGrid, label: "Grid view" },
                     { key: "list", icon: List, label: "List view" },
@@ -255,7 +255,7 @@ function AvalaibleWorkers() {
 
             {visibleList.length === 0 ? (
               /* ================= Search found nothing ================= */
-              <div className="mt-6 flex flex-col items-center rounded-3xl border border-slate-200 bg-[#ffffff] px-6 py-14 text-center">
+              <div className="mt-6 flex flex-col items-center rounded-3xl border border-slate-200 bg-[var(--color-white)] px-6 py-14 text-center">
                 <Search className="mb-3 h-7 w-7 text-slate-500" />
                 <p className="text-sm font-medium text-slate-800">
                   No workers match your search
@@ -274,7 +274,7 @@ function AvalaibleWorkers() {
                 {visibleList.map((worker) => (
                   <li
                     key={worker._id}
-                    className="flex flex-col rounded-3xl border border-slate-200 bg-[#ffffff] p-5 transition hover:border-slate-300"
+                    className="flex flex-col rounded-3xl border border-slate-200 bg-[var(--color-white)] p-5 transition hover:border-slate-300"
                   >
                     <div className="flex items-center gap-4">
                       <WorkerAvatar worker={worker} />
@@ -292,13 +292,13 @@ function AvalaibleWorkers() {
                     {(worker.phone || worker.createdAt) && (
                       <div className="mt-4 flex flex-wrap gap-2">
                         {worker.phone && (
-                          <span className="inline-flex items-center gap-1.5 rounded-full bg-[#ffffff] px-3 py-1.5 text-xs text-slate-400">
+                          <span className="inline-flex items-center gap-1.5 rounded-full bg-[var(--color-white)] px-3 py-1.5 text-xs text-slate-400">
                             <Phone className="h-3.5 w-3.5 text-slate-500" />
                             {worker.phone}
                           </span>
                         )}
                         {worker.createdAt && (
-                          <span className="inline-flex items-center gap-1.5 rounded-full bg-[#ffffff] px-3 py-1.5 text-xs text-slate-400">
+                          <span className="inline-flex items-center gap-1.5 rounded-full bg-[var(--color-white)] px-3 py-1.5 text-xs text-slate-400">
                             <CalendarDays className="h-3.5 w-3.5 text-slate-500" />
                             {timeAgo(worker.createdAt)}
                           </span>
@@ -313,11 +313,11 @@ function AvalaibleWorkers() {
               </ul>
             ) : (
               /* ================= List view ================= */
-              <ul className="mt-5 divide-y divide-slate-200 overflow-hidden rounded-3xl border border-slate-200 bg-[#ffffff]">
+              <ul className="mt-5 divide-y divide-slate-200 overflow-hidden rounded-3xl border border-slate-200 bg-[var(--color-white)]">
                 {visibleList.map((worker) => (
                   <li
                     key={worker._id}
-                    className="flex flex-wrap items-center gap-x-4 gap-y-3 px-5 py-4 transition hover:bg-[#ffffff]"
+                    className="flex flex-wrap items-center gap-x-4 gap-y-3 px-5 py-4 transition hover:bg-[var(--color-white)]"
                   >
                     <WorkerAvatar worker={worker} size="h-11 w-11" />
 

@@ -12,7 +12,7 @@ const STALE_AFTER_MS = 90000;
 
 const SITE_ICON = L.divIcon({
   className: "",
-  html: '<div style="width:18px;height:18px;border-radius:50%;background:#5d87b0;border:3px solid #f9fafb;box-shadow:0 0 0 4px rgba(93,135,176,0.22);"></div>',
+  html: '<div style="width:18px;height:18px;border-radius:50%;background:var(--pv-map-marker);border:3px solid var(--color-card);box-shadow:0 0 0 4px var(--pv-map-marker-ring);"></div>',
   iconSize: [18, 18],
   iconAnchor: [9, 9],
 });
@@ -29,12 +29,12 @@ const getInitials = (name) =>
     .replace(/[<>&"']/g, "") || "W";
 
 const workerIcon = (name, stale) => {
-  const color = stale ? "#b98b4d" : "#5e9a88";
-  const ring = stale ? "rgba(185,139,77,0.24)" : "rgba(94,154,136,0.24)";
+  const color = stale ? "var(--color-amber)" : "var(--color-sage)";
+  const ring = stale ? "var(--pv-map-marker-ring-stale)" : "var(--pv-map-marker-ring-live)";
 
   return L.divIcon({
     className: "",
-    html: `<div style="display:flex;align-items:center;justify-content:center;width:34px;height:34px;border-radius:50%;background:${color};border:3px solid #f9fafb;box-shadow:0 0 0 4px ${ring};color:#f3f7fb;font-size:11px;font-weight:700;font-family:system-ui,-apple-system,sans-serif;letter-spacing:0.02em;">${getInitials(
+    html: `<div style="display:flex;align-items:center;justify-content:center;width:34px;height:34px;border-radius:50%;background:${color};border:3px solid var(--color-card);box-shadow:0 0 0 4px ${ring};color:var(--pv-dashboard-button-text);font-size:11px;font-weight:700;font-family:system-ui,-apple-system,sans-serif;letter-spacing:0.02em;">${getInitials(
       name
     )}</div>`,
     iconSize: [34, 34],
@@ -219,9 +219,9 @@ function LiveTrackingModal({ isOpen, onClose, task }) {
 
     L.circle([siteLat, siteLng], {
       radius: siteRadius,
-      color: "#5d87b0",
+      color: "var(--pv-map-marker)",
       weight: 1.5,
-      fillColor: "#5d87b0",
+      fillColor: "var(--pv-map-marker)",
       fillOpacity: 0.12,
     }).addTo(group);
 
@@ -337,7 +337,7 @@ function LiveTrackingModal({ isOpen, onClose, task }) {
               <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-sage" />
             </span>
 
-            <span className="text-[11.5px] font-semibold text-[#4b7f70]">Live</span>
+            <span className="text-[11.5px] font-semibold text-[var(--pv-dashboard-sage-text)]">Live</span>
             <span className="text-[11.5px] text-ink3">·</span>
 
             <span className="inline-flex items-center gap-1.5 text-[11.5px] text-ink2">
@@ -349,7 +349,7 @@ function LiveTrackingModal({ isOpen, onClose, task }) {
 
           {task?.siteLocation?.name && (
             <span className="inline-flex max-w-[60%] items-center gap-1.5 truncate text-[11.5px] text-ink2">
-              <MapPin className="h-3.5 w-3.5 shrink-0 text-[#4a78a6]" />
+              <MapPin className="h-3.5 w-3.5 shrink-0 text-[var(--pv-dashboard-accent-icon)]" />
               <span className="truncate">{task.siteLocation.name}</span>
             </span>
           )}
@@ -366,7 +366,7 @@ function LiveTrackingModal({ isOpen, onClose, task }) {
           {loading && (
             <div className="absolute inset-0 z-[500] flex items-center justify-center bg-card2">
               <div className="flex items-center gap-2 rounded-[9px] border border-line bg-card px-3 py-2 text-[11.5px] text-ink2">
-                <Loader2 className="h-3.5 w-3.5 animate-spin text-[#4a78a6]" />
+                <Loader2 className="h-3.5 w-3.5 animate-spin text-[var(--pv-dashboard-accent-icon)]" />
                 Loading live locations…
               </div>
             </div>
@@ -374,7 +374,7 @@ function LiveTrackingModal({ isOpen, onClose, task }) {
 
           {!loading && error && (
             <div className="absolute inset-0 z-[500] flex items-center justify-center bg-card2/90 p-4">
-              <div className="flex max-w-sm items-start gap-2 rounded-[10px] border border-[#e6cfce] bg-rosebg px-3 py-2.5 text-[11.5px] text-[#8f5350]">
+              <div className="flex max-w-sm items-start gap-2 rounded-[10px] border border-[var(--pv-dashboard-rose-border)] bg-rosebg px-3 py-2.5 text-[11.5px] text-[var(--pv-dashboard-rose-deep)]">
                 <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
                 <span>{error}</span>
               </div>
@@ -389,7 +389,7 @@ function LiveTrackingModal({ isOpen, onClose, task }) {
           </p>
 
           {workers.length === 0 ? (
-            <div className="rounded-[10px] border border-dashed border-[#cfd8e2] bg-card2/50 px-4 py-6 text-center text-[11.5px] text-ink3">
+            <div className="rounded-[10px] border border-dashed border-[var(--pv-dashboard-dashed-border)] bg-card2/50 px-4 py-6 text-center text-[11.5px] text-ink3">
               {loading
                 ? "Loading workers…"
                 : "No worker is checked in right now."}
@@ -411,7 +411,7 @@ function LiveTrackingModal({ isOpen, onClose, task }) {
                     key={worker.workerId || workerName}
                     className="flex items-center gap-3 rounded-[10px] border border-linesoft bg-card p-2.5"
                   >
-                    <div className="flex h-8 w-8 shrink-0 items-center justify-center overflow-hidden rounded-[9px] border border-line bg-accentsoft text-[10px] font-semibold text-[#426d97]">
+                    <div className="flex h-8 w-8 shrink-0 items-center justify-center overflow-hidden rounded-[9px] border border-line bg-accentsoft text-[10px] font-semibold text-[var(--pv-dashboard-blue-text)]">
                       {avatar ? (
                         <img
                           src={avatar}
@@ -434,7 +434,7 @@ function LiveTrackingModal({ isOpen, onClose, task }) {
                         <span className="text-ink3">·</span>
                         <span>{formatDistance(worker.distanceFromSiteMeters)}</span>
                         {!hasCoords && (
-                          <span className="text-[#96703e]">
+                          <span className="text-[var(--pv-dashboard-amber-text)]">
                             locating…
                           </span>
                         )}

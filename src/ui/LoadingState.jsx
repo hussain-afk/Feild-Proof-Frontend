@@ -100,7 +100,7 @@ function LoadingState({
       aria-busy="true"
       className={`relative flex w-full flex-col items-center justify-center overflow-hidden px-4 text-center select-none ${
         fullScreen
-          ? "fixed inset-0 z-[9999] min-h-screen bg-[#f8fafc]"
+          ? "fixed inset-0 z-[9999] min-h-screen bg-[var(--pv-illustration-bg)]"
           : "min-h-[60vh] rounded-2xl bg-transparent"
       }`}
     >
@@ -108,11 +108,11 @@ function LoadingState({
         <>
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute inset-0 opacity-60 [background-image:linear-gradient(rgba(148,163,184,0.12)_1px,transparent_1px),linear-gradient(90deg,rgba(148,163,184,0.12)_1px,transparent_1px)] [background-size:36px_36px] [mask-image:radial-gradient(circle_at_center,black,transparent_70%)]"
+            className="pointer-events-none absolute inset-0 opacity-60 [background-image:linear-gradient(var(--pv-marketing-grid-line)_1px,transparent_1px),linear-gradient(90deg,var(--pv-marketing-grid-line)_1px,transparent_1px)] [background-size:36px_36px] [mask-image:radial-gradient(circle_at_center,black,transparent_70%)]"
           />
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(245,158,11,0.08)_0%,transparent_60%)]"
+            className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_center,var(--pv-effects-amber-glow)_0%,transparent_60%)]"
           />
         </>
       )}
@@ -125,10 +125,10 @@ function LoadingState({
         <defs>
           {/* one building module: slab + lit windows */}
           <g id={slab}>
-            <rect width="72" height="26" rx="1.5" fill="#3b4a63" />
-            <rect width="72" height="3" fill="#2a3750" />
+            <rect width="72" height="26" rx="1.5" fill="var(--pv-illustration-crane-dark)" />
+            <rect width="72" height="3" fill="var(--pv-illustration-crane-top)" />
             {[8, 24, 40, 56].map((x) => (
-              <rect key={x} x={x} y="9" width="10" height="10" rx="1" fill="#fde68a" opacity="0.92" />
+              <rect key={x} x={x} y="9" width="10" height="10" rx="1" fill="var(--pv-illustration-cabin-light)" opacity="0.92" />
             ))}
           </g>
         </defs>
@@ -138,7 +138,7 @@ function LoadingState({
           { y: 26, d: 42, s: 1 },
           { y: 58, d: 60, s: 0.7 },
         ].map((c, i) => (
-          <g key={i} fill="#e2e8f0" transform={`translate(${i ? 200 : 20} ${c.y}) scale(${c.s})`}>
+          <g key={i} fill="var(--pv-marketing-line)" transform={`translate(${i ? 200 : 20} ${c.y}) scale(${c.s})`}>
             <ellipse cx="0" cy="0" rx="22" ry="7" />
             <ellipse cx="12" cy="-6" rx="14" ry="8" />
             {!reduce && (
@@ -154,7 +154,7 @@ function LoadingState({
         ))}
 
         {/* far skyline */}
-        <g fill="#e2e8f0">
+        <g fill="var(--pv-marketing-line)">
           <rect x="4" y="176" width="20" height="32" />
           <rect x="26" y="156" width="24" height="52" />
           <rect x="300" y="170" width="22" height="38" />
@@ -162,7 +162,7 @@ function LoadingState({
         </g>
 
         {/* ground */}
-        <rect x="0" y={GROUND} width="360" height="5" fill="#cbd5e1" />
+        <rect x="0" y={GROUND} width="360" height="5" fill="var(--pv-illustration-ground)" />
 
         {/* tower blueprint outline */}
         <rect
@@ -171,7 +171,7 @@ function LoadingState({
           width="72"
           height={FH * FLOORS}
           fill="none"
-          stroke="#94a3b8"
+          stroke="var(--pv-illustration-mast)"
           strokeWidth="1"
           strokeDasharray="4 4"
           opacity="0.7"
@@ -187,38 +187,38 @@ function LoadingState({
 
         {/* finishing flag */}
         <g opacity={reduce ? 1 : 0}>
-          <line x1={TX} y1={GROUND - FH * FLOORS} x2={TX} y2={GROUND - FH * FLOORS - 20} stroke="#334155" strokeWidth="1.5" />
+          <line x1={TX} y1={GROUND - FH * FLOORS} x2={TX} y2={GROUND - FH * FLOORS - 20} stroke="var(--pv-illustration-outline)" strokeWidth="1.5" />
           <polygon
             points={`${TX},${GROUND - FH * FLOORS - 20} ${TX + 15},${GROUND - FH * FLOORS - 15} ${TX},${GROUND - FH * FLOORS - 10}`}
-            fill="#22c55e"
+            fill="var(--pv-illustration-green)"
           />
           <A name="opacity" values={[0, 1, 1, 0]} kt={`0;${(FLOORS * C).toFixed(4)};0.97;1`} discrete />
         </g>
 
         {/* material pile */}
-        <g stroke="#f59e0b" strokeWidth="1.5">
+        <g stroke="var(--pv-marketing-hi-vis)" strokeWidth="1.5">
           <use href={`#${slab}`} x={PX - 36} y={GROUND - FH} />
           <A name="opacity" values={pts.map((p) => p.pile)} discrete />
         </g>
 
         {/* ---- tower crane ---- */}
         <g>
-          <rect x="248" y={GROUND - 3} width="28" height="4" fill="#334155" />
-          <polyline points={zigV(10)} fill="none" stroke="#f59e0b" strokeWidth="1.6" />
-          <line x1="256" y1="30" x2="256" y2={GROUND} stroke="#f59e0b" strokeWidth="2.4" />
-          <line x1="268" y1="30" x2="268" y2={GROUND} stroke="#f59e0b" strokeWidth="2.4" />
+          <rect x="248" y={GROUND - 3} width="28" height="4" fill="var(--pv-illustration-outline)" />
+          <polyline points={zigV(10)} fill="none" stroke="var(--pv-marketing-hi-vis)" strokeWidth="1.6" />
+          <line x1="256" y1="30" x2="256" y2={GROUND} stroke="var(--pv-marketing-hi-vis)" strokeWidth="2.4" />
+          <line x1="268" y1="30" x2="268" y2={GROUND} stroke="var(--pv-marketing-hi-vis)" strokeWidth="2.4" />
           {/* jib + counter-jib */}
-          <polyline points={zigH(64, 330, 28, 38, 24)} fill="none" stroke="#f59e0b" strokeWidth="1.5" />
-          <line x1="64" y1="38" x2="330" y2="38" stroke="#f59e0b" strokeWidth="2.4" />
-          <line x1="64" y1="28" x2="330" y2="28" stroke="#f59e0b" strokeWidth="2.4" />
-          <rect x="306" y="38" width="18" height="16" rx="2" fill="#334155" />
-          <rect x="272" y="30" width="14" height="10" rx="1.5" fill="#0f172a" />
-          <rect x="275" y="32" width="8" height="4" rx="1" fill="#7dd3fc" />
+          <polyline points={zigH(64, 330, 28, 38, 24)} fill="none" stroke="var(--pv-marketing-hi-vis)" strokeWidth="1.5" />
+          <line x1="64" y1="38" x2="330" y2="38" stroke="var(--pv-marketing-hi-vis)" strokeWidth="2.4" />
+          <line x1="64" y1="28" x2="330" y2="28" stroke="var(--pv-marketing-hi-vis)" strokeWidth="2.4" />
+          <rect x="306" y="38" width="18" height="16" rx="2" fill="var(--pv-illustration-outline)" />
+          <rect x="272" y="30" width="14" height="10" rx="1.5" fill="var(--pv-marketing-ink)" />
+          <rect x="275" y="32" width="8" height="4" rx="1" fill="var(--pv-illustration-window)" />
           {/* apex + pendants */}
-          <polygon points="256,28 268,28 262,10" fill="#f59e0b" />
-          <line x1="262" y1="10" x2="68" y2="28" stroke="#64748b" strokeWidth="0.8" />
-          <line x1="262" y1="10" x2="320" y2="28" stroke="#64748b" strokeWidth="0.8" />
-          <circle cx="262" cy="8" r="2.2" fill="#ef4444">
+          <polygon points="256,28 268,28 262,10" fill="var(--pv-marketing-hi-vis)" />
+          <line x1="262" y1="10" x2="68" y2="28" stroke="var(--pv-marketing-muted)" strokeWidth="0.8" />
+          <line x1="262" y1="10" x2="320" y2="28" stroke="var(--pv-marketing-muted)" strokeWidth="0.8" />
+          <circle cx="262" cy="8" r="2.2" fill="var(--pv-illustration-red)">
             {!reduce && (
               <animate attributeName="opacity" values="1;0.15;1" dur="1.2s" repeatCount="indefinite" />
             )}
@@ -227,8 +227,8 @@ function LoadingState({
           {/* trolley + cable */}
           <g transform={`translate(${TX} 0)`}>
             <A name="transform" values={pts.map((p) => `${p.x} 0`)} transform />
-            <rect x="-7" y="38" width="14" height="6" rx="1.5" fill="#0f172a" />
-            <line x1="0" y1="44" x2="0" y2={HUP} stroke="#0f172a" strokeWidth="1.2">
+            <rect x="-7" y="38" width="14" height="6" rx="1.5" fill="var(--pv-marketing-ink)" />
+            <line x1="0" y1="44" x2="0" y2={HUP} stroke="var(--pv-marketing-ink)" strokeWidth="1.2">
               <A name="y2" values={pts.map((p) => p.y)} />
             </line>
           </g>
@@ -236,11 +236,11 @@ function LoadingState({
           {/* hook + load */}
           <g transform={`translate(${TX} ${HUP})`}>
             <A name="transform" values={pts.map((p) => `${p.x} ${p.y}`)} transform />
-            <path d="M-3 0h6v4a3 3 0 0 1-6 0z" fill="#0f172a" />
+            <path d="M-3 0h6v4a3 3 0 0 1-6 0z" fill="var(--pv-marketing-ink)" />
             <g opacity="0">
-              <line x1="0" y1="4" x2="-36" y2="6" stroke="#0f172a" strokeWidth="0.9" />
-              <line x1="0" y1="4" x2="36" y2="6" stroke="#0f172a" strokeWidth="0.9" />
-              <g stroke="#f59e0b" strokeWidth="1.5">
+              <line x1="0" y1="4" x2="-36" y2="6" stroke="var(--pv-marketing-ink)" strokeWidth="0.9" />
+              <line x1="0" y1="4" x2="36" y2="6" stroke="var(--pv-marketing-ink)" strokeWidth="0.9" />
+              <g stroke="var(--pv-marketing-hi-vis)" strokeWidth="1.5">
                 <use href={`#${slab}`} x="-36" y="6" />
               </g>
               <A name="opacity" values={pts.map((p) => p.att)} discrete />
@@ -250,8 +250,8 @@ function LoadingState({
 
         {/* floor progress segments */}
         {Array.from({ length: FLOORS }, (_, k) => (
-          <rect key={k} x={122 + k * 24} y="224" width="20" height="4" rx="2" fill={reduce ? "#f59e0b" : "#cbd5e1"}>
-            <A name="fill" values={["#cbd5e1", "#f59e0b", "#f59e0b", "#cbd5e1"]} kt={floorKT(k)} discrete />
+          <rect key={k} x={122 + k * 24} y="224" width="20" height="4" rx="2" fill={reduce ? "var(--pv-marketing-hi-vis)" : "var(--pv-illustration-ground)"}>
+            <A name="fill" values={["var(--pv-illustration-ground)", "var(--pv-marketing-hi-vis)", "var(--pv-marketing-hi-vis)", "var(--pv-illustration-ground)"]} kt={floorKT(k)} discrete />
           </rect>
         ))}
       </svg>

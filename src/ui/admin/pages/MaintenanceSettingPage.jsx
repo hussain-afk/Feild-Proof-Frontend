@@ -107,13 +107,13 @@ function StatusHero({ status, now, sessionStart, lastUpdated }) {
 
   const tone = isActive
     ? {
-        wrap: "border-red-400/20 bg-gradient-to-br from-red-500/[0.10] via-[#ffffff] to-[#f6f8fb]",
+        wrap: "border-red-400/20 bg-gradient-to-br from-red-500/[0.10] via-[var(--color-white)] to-[var(--pv-marketing-page)]",
         icon: "bg-red-500/10 text-red-700",
         dot: "animate-pulse bg-red-500",
         text: "text-red-700",
       }
     : {
-        wrap: "border-emerald-400/15 bg-gradient-to-br from-emerald-500/[0.08] via-[#ffffff] to-[#f6f8fb]",
+        wrap: "border-emerald-400/15 bg-gradient-to-br from-emerald-500/[0.08] via-[var(--color-white)] to-[var(--pv-marketing-page)]",
         icon: "bg-emerald-500/10 text-emerald-700",
         dot: "bg-emerald-500",
         text: "text-emerald-700",
@@ -222,14 +222,14 @@ function DurationPicker({ choice, setChoice, customMinutes, setCustomMinutes, cu
   const tileClass = (selected) =>
     `group relative rounded-2xl border p-4 text-left transition duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 disabled:cursor-not-allowed disabled:opacity-50 ${
       selected
-        ? "border-blue-500/50 bg-blue-600/[0.08] shadow-[0_0_24px_rgba(56,189,248,0.06)]"
+        ? "border-blue-500/50 bg-blue-600/[0.08] shadow-[0_0_24px_var(--pv-effects-sky06)]"
         : "border-slate-200 bg-slate-100 hover:border-slate-200 hover:bg-slate-100"
     }`;
 
   const radio = (selected) => (
     <span
       className={`flex h-5 w-5 items-center justify-center rounded-full border ${
-        selected ? "border-blue-500 bg-blue-600 text-[#ffffff]" : "border-slate-200 text-transparent"
+        selected ? "border-blue-500 bg-blue-600 text-[var(--color-white)]" : "border-slate-200 text-transparent"
       }`}
     >
       {selected && <Check className="h-3 w-3" />}
@@ -312,7 +312,7 @@ function DurationPicker({ choice, setChoice, customMinutes, setCustomMinutes, cu
                 setCustomMinutes(e.target.value);
               }}
               aria-label="Custom duration in minutes"
-              className="h-10 w-24 rounded-xl border border-slate-200 bg-[#f6f8fb] px-3 text-center text-sm text-slate-900 outline-none transition focus:border-blue-500/50 focus:ring-2 focus:ring-blue-500/20"
+              className="h-10 w-24 rounded-xl border border-slate-200 bg-[var(--pv-marketing-page)] px-3 text-center text-sm text-slate-900 outline-none transition focus:border-blue-500/50 focus:ring-2 focus:ring-blue-500/20"
             />
             minutes
           </label>
@@ -329,7 +329,7 @@ function DurationPicker({ choice, setChoice, customMinutes, setCustomMinutes, cu
 // What the visitor will see (a small mock of the maintenance page)
 function PreviewCard({ message, minutes }) {
   return (
-    <div className="overflow-hidden rounded-2xl border border-slate-200 bg-[#f6f8fb]">
+    <div className="overflow-hidden rounded-2xl border border-slate-200 bg-[var(--pv-marketing-page)]">
       <div className="flex items-center gap-1.5 border-b border-slate-200 bg-slate-100 px-3 py-2.5">
         <span className="h-2.5 w-2.5 rounded-full bg-red-500/70" />
         <span className="h-2.5 w-2.5 rounded-full bg-amber-500/70" />
@@ -378,7 +378,7 @@ function ConfirmDialog({ confirm, minutes, message, busy, onCancel, onConfirm })
         role="dialog"
         aria-modal="true"
         aria-labelledby="confirm-title"
-        className="relative w-full max-w-md rounded-3xl border border-slate-200 bg-[#ffffff] p-6 shadow-2xl"
+        className="relative w-full max-w-md rounded-3xl border border-slate-200 bg-[var(--color-white)] p-6 shadow-2xl"
       >
         <div
           className={`mb-4 flex h-12 w-12 items-center justify-center rounded-2xl ${
@@ -709,7 +709,7 @@ export default function MaintenanceSettings() {
               rows={5}
               placeholder={DEFAULT_MESSAGE}
               disabled={saving}
-              className="w-full resize-y rounded-2xl border border-slate-200 bg-[#f6f8fb] p-4 text-sm leading-6 text-slate-800 outline-none transition placeholder:text-slate-500 focus:border-blue-500/50 focus:ring-4 focus:ring-blue-500/[0.06] disabled:opacity-50"
+              className="w-full resize-y rounded-2xl border border-slate-200 bg-[var(--pv-marketing-page)] p-4 text-sm leading-6 text-slate-800 outline-none transition placeholder:text-slate-500 focus:border-blue-500/50 focus:ring-4 focus:ring-blue-500/[0.06] disabled:opacity-50"
             />
 
             <div className="mt-2 flex items-center justify-between gap-3 text-xs text-slate-500">

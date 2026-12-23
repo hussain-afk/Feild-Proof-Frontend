@@ -1,12 +1,14 @@
-/**
- * Proovix — report PDF builders.
+﻿/**
+ * Proovix â€” report PDF builders.
  * jsPDF is loaded only when downloading (same pattern as the payslip).
  */
 
-const INK = [15, 23, 42];
-const MUTED = [100, 116, 139];
-const LINE = [203, 213, 225];
-const SOFT = [241, 245, 249];
+import { theme } from "../config/theme.js";
+
+const INK = theme.pdf.ink;
+const MUTED = theme.pdf.muted;
+const LINE = theme.pdf.line;
+const SOFT = theme.pdf.soft;
 
 const STATUS_LABEL = {
   approved: "Approved",
@@ -29,9 +31,9 @@ const formatNumber = (value, digits = 2) =>
   safeNumber(value).toFixed(digits);
 
 const formatDate = (value) => {
-  if (!value) return "—";
+  if (!value) return "â€”";
   const date = new Date(value);
-  if (Number.isNaN(date.getTime())) return "—";
+  if (Number.isNaN(date.getTime())) return "â€”";
   return date.toLocaleDateString("en-GB", {
     day: "2-digit",
     month: "short",
@@ -40,9 +42,9 @@ const formatDate = (value) => {
 };
 
 const formatTime = (value) => {
-  if (!value) return "—";
+  if (!value) return "â€”";
   const date = new Date(value);
-  if (Number.isNaN(date.getTime())) return "—";
+  if (Number.isNaN(date.getTime())) return "â€”";
   return date.toLocaleTimeString("en-US", {
     hour: "2-digit",
     minute: "2-digit",
@@ -58,15 +60,15 @@ const monthLabel = (month) => {
 };
 
 const truncate = (doc, text, width) => {
-  const value = String(text || "—");
+  const value = String(text || "â€”");
   const lines = doc.splitTextToSize(value, width);
-  return lines[0] || "—";
+  return lines[0] || "â€”";
 };
 
 const workerName = (row) =>
   row?.workerSnapshot?.name || row?.worker?.name || "Unknown worker";
 
-const statusLabel = (status) => STATUS_LABEL[status] || status || "—";
+const statusLabel = (status) => STATUS_LABEL[status] || status || "â€”";
 
 /* ------------------------------------------------------------------ */
 /* Monthly summary PDF                                                 */
@@ -91,24 +93,24 @@ export const downloadMonthlyReportPdf = async (report, options = {}) => {
 
     doc.setFont("helvetica", "bold");
     doc.setFontSize(17);
-    doc.setTextColor(255, 255, 255);
+    doc.setTextColor(...theme.pdf.white);
     doc.text("Proovix", M, 13);
 
     doc.setFont("helvetica", "normal");
     doc.setFontSize(9);
-    doc.setTextColor(148, 163, 184);
+    doc.setTextColor(...theme.pdf.mutedLight);
     doc.text("Work proof & attendance", M, 20);
 
     doc.setFont("helvetica", "bold");
     doc.setFontSize(14);
-    doc.setTextColor(255, 255, 255);
+    doc.setTextColor(...theme.pdf.white);
     doc.text("MONTHLY WORK REPORT", W - M, 13, { align: "right" });
 
     doc.setFont("helvetica", "normal");
     doc.setFontSize(9);
-    doc.setTextColor(148, 163, 184);
+    doc.setTextColor(...theme.pdf.mutedLight);
     doc.text(
-      `${monthLabel(report?.month)}  •  Generated ${formatDate(new Date())}`,
+      `${monthLabel(report?.month)}  â€¢  Generated ${formatDate(new Date())}`,
       W - M,
       20,
       { align: "right" }
@@ -347,8 +349,8 @@ export const downloadMonthlyReportPdf = async (report, options = {}) => {
         detailCols,
         [
           formatDate(row.checkIn?.time),
-          row.taskSnapshot?.title || "—",
-          row.taskSnapshot?.siteName || "—",
+          row.taskSnapshot?.title || "â€”",
+          row.taskSnapshot?.siteName || "â€”",
           workerName(row),
           formatTime(row.checkIn?.time),
           formatTime(row.checkOut?.time),
@@ -373,7 +375,7 @@ export const downloadMonthlyReportPdf = async (report, options = {}) => {
     doc.setFontSize(7.5);
     doc.setTextColor(...MUTED);
     doc.text(
-      `Proovix • ${options.managerName || "Manager"} • ${monthLabel(report?.month)}`,
+      `Proovix â€¢ ${options.managerName || "Manager"} â€¢ ${monthLabel(report?.month)}`,
       M,
       H - 9
     );
@@ -465,22 +467,22 @@ export const downloadTaskReportPdf = async (row, options = {}) => {
 
   doc.setFont("helvetica", "bold");
   doc.setFontSize(17);
-  doc.setTextColor(255, 255, 255);
+  doc.setTextColor(...theme.pdf.white);
   doc.text("Proovix", M, 13);
 
   doc.setFont("helvetica", "normal");
   doc.setFontSize(9);
-  doc.setTextColor(148, 163, 184);
+  doc.setTextColor(...theme.pdf.mutedLight);
   doc.text("Work proof record", M, 20);
 
   doc.setFont("helvetica", "bold");
   doc.setFontSize(12);
-  doc.setTextColor(255, 255, 255);
+  doc.setTextColor(...theme.pdf.white);
   doc.text("TASK REPORT", W - M, 13, { align: "right" });
 
   doc.setFont("helvetica", "normal");
   doc.setFontSize(9);
-  doc.setTextColor(148, 163, 184);
+  doc.setTextColor(...theme.pdf.mutedLight);
   doc.text(`Generated ${formatDate(new Date())}`, W - M, 20, {
     align: "right",
   });
@@ -532,7 +534,7 @@ export const downloadTaskReportPdf = async (row, options = {}) => {
     doc.setFont("helvetica", "bold");
     doc.setFontSize(10);
     doc.setTextColor(...INK);
-    doc.text(String(value || "—"), x, rowY + 4.5);
+    doc.text(String(value || "â€”"), x, rowY + 4.5);
   });
 
   y += 56;
@@ -541,7 +543,7 @@ export const downloadTaskReportPdf = async (row, options = {}) => {
   if (row?.review?.reason) {
     doc.setFont("helvetica", "bold");
     doc.setFontSize(9);
-    doc.setTextColor(190, 24, 93);
+    doc.setTextColor(...theme.pdf.rose);
     doc.text("Rejection reason", M, y);
 
     doc.setFont("helvetica", "normal");
@@ -597,7 +599,7 @@ export const downloadTaskReportPdf = async (row, options = {}) => {
       y
     );
 
-    doc.setTextColor(2, 132, 199);
+    doc.setTextColor(...theme.pdf.blue);
     doc.textWithLink(
       "View on Google Maps",
       M,
@@ -614,7 +616,7 @@ export const downloadTaskReportPdf = async (row, options = {}) => {
   doc.setFontSize(7.5);
   doc.setTextColor(...MUTED);
   doc.text(
-    `Proovix • ${options.managerName || "Manager"} • This record was generated from worker GPS and photo proof.`,
+    `Proovix â€¢ ${options.managerName || "Manager"} â€¢ This record was generated from worker GPS and photo proof.`,
     M,
     H - 10
   );

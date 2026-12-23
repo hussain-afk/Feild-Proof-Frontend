@@ -16,7 +16,7 @@ export const btnGhost =
   "inline-flex h-[34px] shrink-0 items-center justify-center gap-1.5 rounded-[9px] border border-line bg-card px-3.5 text-xs font-medium text-ink2 transition hover:bg-card2 hover:text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-accent/40 disabled:cursor-not-allowed disabled:opacity-60";
 
 export const btnPrimary =
-  "inline-flex h-[34px] shrink-0 items-center justify-center gap-1.5 rounded-[9px] border border-btnborder bg-btn px-4 text-xs font-semibold text-[#f3f7fb] shadow-[0_1px_2px_rgba(56,90,125,0.22)] transition hover:bg-accentdeep focus:outline-none focus-visible:ring-2 focus-visible:ring-accent/40 disabled:cursor-not-allowed disabled:opacity-60";
+  "inline-flex h-[34px] shrink-0 items-center justify-center gap-1.5 rounded-[9px] border border-btnborder bg-btn px-4 text-xs font-semibold text-[var(--pv-dashboard-button-text)] shadow-[0_1px_2px_var(--pv-shadow-button)] transition hover:bg-accentdeep focus:outline-none focus-visible:ring-2 focus-visible:ring-accent/40 disabled:cursor-not-allowed disabled:opacity-60";
 
 export const btnIconSoft =
   "inline-flex h-[34px] w-[34px] shrink-0 items-center justify-center rounded-[9px] border border-line bg-card text-ink3 transition hover:bg-card2 hover:text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-accent/40 disabled:cursor-not-allowed disabled:opacity-60";
@@ -99,10 +99,10 @@ export function useUrlSearch() {
 /* ------------------------------------------------------------------ */
 
 const PILL_TONES = {
-  blue: "bg-accentsoft text-[#426d97]",
-  sage: "bg-sagebg text-[#4b7f70]",
-  amber: "bg-amberbg text-[#96703e]",
-  rose: "bg-rosebg text-[#a05d5a]",
+  blue: "bg-accentsoft text-[var(--pv-dashboard-blue-text)]",
+  sage: "bg-sagebg text-[var(--pv-dashboard-sage-text)]",
+  amber: "bg-amberbg text-[var(--pv-dashboard-amber-text)]",
+  rose: "bg-rosebg text-[var(--pv-dashboard-rose-text)]",
   slate: "bg-slatebg text-ink2",
 };
 
@@ -126,7 +126,7 @@ export function Pill({ tone = "slate", dot = false, className = "", children }) 
 export function Card({ as: Tag = "section", className = "", children, ...rest }) {
   return (
     <Tag
-      className={`rounded-[14px] border border-line bg-card shadow-[0_1px_2px_rgba(47,60,74,0.03)] ${className}`}
+      className={`rounded-[14px] border border-line bg-card shadow-[0_1px_2px_var(--pv-shadow-hairline)] ${className}`}
       {...rest}
     >
       {children}
@@ -169,18 +169,18 @@ export function PageHead({ title, sub, children }) {
 /* ------------------------------------------------------------------ */
 
 const STAT_TONES = {
-  blue: { chip: "bg-[#e3ebf3]", icon: "text-[#5480ab]" },
-  sage: { chip: "bg-sagebg", icon: "text-[#55897a]" },
-  amber: { chip: "bg-amberbg", icon: "text-[#a87d45]" },
-  rose: { chip: "bg-rosebg", icon: "text-[#a05d5a]" },
-  slate: { chip: "bg-slatebg", icon: "text-[#657586]" },
+  blue: { chip: "bg-[var(--pv-dashboard-blue-chip-bg)]", icon: "text-[var(--pv-dashboard-blue-chip-icon)]" },
+  sage: { chip: "bg-sagebg", icon: "text-[var(--pv-dashboard-sage-icon)]" },
+  amber: { chip: "bg-amberbg", icon: "text-[var(--pv-dashboard-amber-icon)]" },
+  rose: { chip: "bg-rosebg", icon: "text-[var(--pv-dashboard-rose-text)]" },
+  slate: { chip: "bg-slatebg", icon: "text-[var(--pv-dashboard-slate-icon)]" },
 };
 
 export function StatStrip({ columns = 4, className = "", children }) {
   return (
     <section
       aria-label="Summary"
-      className={`fp-stat-strip fp-stat-strip--${columns} overflow-hidden rounded-[14px] border border-line bg-card shadow-[0_1px_2px_rgba(47,60,74,0.03)] ${className}`}
+      className={`fp-stat-strip fp-stat-strip--${columns} overflow-hidden rounded-[14px] border border-line bg-card shadow-[0_1px_2px_var(--pv-shadow-hairline)] ${className}`}
     >
       {children}
     </section>
@@ -259,7 +259,7 @@ export function Segmented({ options, value, onChange, label, className = "" }) {
     <div
       role="group"
       aria-label={label}
-      className={`flex shrink-0 gap-px rounded-lg bg-[#eef1f5] p-0.5 ${className}`}
+      className={`flex shrink-0 gap-px rounded-lg bg-[var(--pv-dashboard-segment-bg)] p-0.5 ${className}`}
     >
       {options.map((opt) => {
         const optValue = opt.id ?? opt.value;
@@ -273,7 +273,7 @@ export function Segmented({ options, value, onChange, label, className = "" }) {
             onClick={() => onChange?.(optValue)}
             className={`rounded-md px-2 py-1 text-[10.5px] font-medium transition ${
               active
-                ? "bg-card font-semibold text-ink2 shadow-[0_1px_2px_rgba(47,60,74,0.07)]"
+                ? "bg-card font-semibold text-ink2 shadow-[0_1px_2px_var(--pv-shadow-control)]"
                 : "text-ink3 hover:text-ink2"
             } ${focusRing}`}
           >
@@ -363,7 +363,7 @@ export function NoData({ label = "No data yet", className = "h-[200px]" }) {
 
 export function EmptyPanel({ icon: Icon, title, text, actionLabel, onAction }) {
   return (
-    <div className="flex min-h-[260px] flex-col items-center justify-center rounded-[14px] border border-dashed border-[#cfd8e2] bg-card/70 px-6 py-10 text-center">
+    <div className="flex min-h-[260px] flex-col items-center justify-center rounded-[14px] border border-dashed border-[var(--pv-dashboard-dashed-border)] bg-card/70 px-6 py-10 text-center">
       <div className="mb-3.5 flex h-11 w-11 items-center justify-center rounded-[11px] border border-line bg-card2">
         <Icon className="h-[18px] w-[18px] text-ink3" strokeWidth={1.7} />
       </div>
@@ -385,20 +385,20 @@ export function EmptyPanel({ icon: Icon, title, text, actionLabel, onAction }) {
 /* Shared muted chart presets (recharts) */
 export const chartTooltip = {
   contentStyle: {
-    background: "#f9fafb",
-    border: "1px solid #dde3ea",
+    background: "var(--color-card)",
+    border: "1px solid var(--color-line)",
     borderRadius: 10,
-    color: "#2e3b49",
+    color: "var(--color-ink)",
     fontSize: 12,
-    boxShadow: "0 10px 24px -12px rgba(47,60,74,0.25)",
+    boxShadow: "0 10px 24px -12px var(--pv-shadow-menu)",
   },
-  labelStyle: { color: "#8794a4", fontSize: 10.5, marginBottom: 2 },
-  itemStyle: { color: "#2e3b49", fontSize: 11.5, padding: 0 },
-  cursor: { fill: "rgba(125,143,160,0.08)", stroke: "#e7ecf1" },
+  labelStyle: { color: "var(--color-ink3)", fontSize: 10.5, marginBottom: 2 },
+  itemStyle: { color: "var(--color-ink)", fontSize: 11.5, padding: 0 },
+  cursor: { fill: "var(--pv-dashboard-select-cursor-bg)", stroke: "var(--color-linesoft)" },
 };
 
 export const axisTick = {
-  fill: "#97a3b0",
+  fill: "var(--pv-dashboard-select-indicator)",
   fontSize: 10.5,
   fontFamily: "Inter, ui-sans-serif, system-ui, sans-serif",
 };
@@ -479,7 +479,7 @@ export function DashboardTopBar({
                 className="flex min-w-0 items-center gap-1.5"
               >
                 <ChevronRight
-                  className="h-3 w-3 shrink-0 text-[#a3aebb]"
+                  className="h-3 w-3 shrink-0 text-[var(--pv-dashboard-chevron-muted)]"
                   strokeWidth={1.8}
                 />
                 {isLast || !crumb.to ? (
@@ -533,7 +533,7 @@ export function DashboardTopBar({
           to={profilePath || rootPath}
           title="Open profile"
           aria-label="Open profile"
-          className={`flex h-[34px] w-[34px] shrink-0 items-center justify-center overflow-hidden rounded-full bg-chip font-display text-xs font-semibold text-chiptext transition hover:bg-[#cfdeec] ${focusRing}`}
+          className={`flex h-[34px] w-[34px] shrink-0 items-center justify-center overflow-hidden rounded-full bg-chip font-display text-xs font-semibold text-chiptext transition hover:bg-[var(--pv-dashboard-chip-hover)] ${focusRing}`}
         >
           {avatar ? (
             <img src={avatar} alt="" className="h-full w-full object-cover" />

@@ -113,10 +113,10 @@ const RANGE_OPTIONS = [
 ];
 
 const PIN_POSITIONS = [
-  { left: "46%", top: "38%", bg: "#5e9a88" },
-  { left: "61%", top: "55%", bg: "#6b90b8" },
-  { left: "32%", top: "60%", bg: "#b98b4d" },
-  { left: "55%", top: "24%", bg: "#8a86b0" },
+  { left: "46%", top: "38%", bg: "var(--color-sage)" },
+  { left: "61%", top: "55%", bg: "var(--pv-dashboard-chart-blue)" },
+  { left: "32%", top: "60%", bg: "var(--color-amber)" },
+  { left: "55%", top: "24%", bg: "var(--pv-dashboard-chart-violet)" },
 ];
 
 const inputClass = inputSoft;
@@ -553,8 +553,8 @@ function Home() {
               bodyClass="px-[10px] pb-3 pt-0 sm:pl-[6px] sm:pr-3"
             >
               <div className="flex items-center gap-3.5 px-2 pb-1 pt-0.5 sm:px-3">
-                <LegendDot color="#7ba899">Created</LegendDot>
-                <LegendDot color="#6b90b8">Due</LegendDot>
+                <LegendDot color="var(--pv-dashboard-chart-sage)">Created</LegendDot>
+                <LegendDot color="var(--pv-dashboard-chart-blue)">Due</LegendDot>
               </div>
 
               {allTasks.length === 0 ? (
@@ -583,17 +583,17 @@ function Home() {
                         >
                           <stop
                             offset="0%"
-                            stopColor="#7ea3c6"
+                            stopColor="var(--pv-dashboard-chart-area)"
                             stopOpacity={0.2}
                           />
                           <stop
                             offset="100%"
-                            stopColor="#7ea3c6"
+                            stopColor="var(--pv-dashboard-chart-area)"
                             stopOpacity={0}
                           />
                         </linearGradient>
                       </defs>
-                      <CartesianGrid stroke="#e8edf2" vertical={false} />
+                      <CartesianGrid stroke="var(--pv-dashboard-chart-grid)" vertical={false} />
                       <XAxis
                         dataKey="label"
                         tick={axisTick}
@@ -612,20 +612,20 @@ function Home() {
                         type="monotone"
                         dataKey="created"
                         name="Created"
-                        stroke="#7ba899"
+                        stroke="var(--pv-dashboard-chart-sage)"
                         strokeWidth={2}
                         fill="url(#mgrCreatedFill)"
                         dot={false}
-                        activeDot={{ r: 3.5, strokeWidth: 2, stroke: "#f9fafb" }}
+                        activeDot={{ r: 3.5, strokeWidth: 2, stroke: "var(--color-card)" }}
                       />
                       <Line
                         type="monotone"
                         dataKey="due"
                         name="Due"
-                        stroke="#6b90b8"
+                        stroke="var(--pv-dashboard-chart-blue)"
                         strokeWidth={2}
                         dot={false}
-                        activeDot={{ r: 3.5, strokeWidth: 2, stroke: "#f9fafb" }}
+                        activeDot={{ r: 3.5, strokeWidth: 2, stroke: "var(--color-card)" }}
                       />
                     </AreaChart>
                   </ResponsiveContainer>
@@ -651,8 +651,8 @@ function Home() {
 
               <div className="px-[18px] pt-1">
                 <div className="fp-soft-grid relative h-[112px] overflow-hidden rounded-[10px] border border-linesoft">
-                  <div className="absolute left-1/2 top-1/2 h-[108px] w-[108px] -translate-x-1/2 -translate-y-1/2 rounded-full border-[1.5px] border-dashed border-[#86a6c3] bg-[rgba(109,144,181,0.10)]">
-                    <div className="absolute inset-[22px] rounded-full border border-[rgba(134,166,195,0.28)]" />
+                  <div className="absolute left-1/2 top-1/2 h-[108px] w-[108px] -translate-x-1/2 -translate-y-1/2 rounded-full border-[1.5px] border-dashed border-[var(--pv-dashboard-radar-ring)] bg-[var(--pv-dashboard-radar-fill)]">
+                    <div className="absolute inset-[22px] rounded-full border border-[var(--pv-dashboard-radar-ring-soft)]" />
                   </div>
 
                   {teamPreview.map((worker, index) => {
@@ -661,7 +661,7 @@ function Home() {
                       <span
                         key={getId(worker) || index}
                         aria-hidden="true"
-                        className="absolute h-[16px] w-[16px] -rotate-45 rounded-[50%_50%_50%_0] border-2 border-card shadow-[0_1px_3px_rgba(47,60,74,0.2)]"
+                        className="absolute h-[16px] w-[16px] -rotate-45 rounded-[50%_50%_50%_0] border-2 border-card shadow-[0_1px_3px_var(--pv-shadow-marker)]"
                         style={{
                           left: pos.left,
                           top: pos.top,
@@ -759,7 +759,7 @@ function Home() {
                 <div
                   role="tablist"
                   aria-label="Filter by status"
-                  className="flex max-w-full gap-0.5 self-start overflow-x-auto rounded-lg bg-[#eef1f5] p-0.5"
+                  className="flex max-w-full gap-0.5 self-start overflow-x-auto rounded-lg bg-[var(--pv-dashboard-segment-bg)] p-0.5"
                 >
                   {filtersWithCounts.map((f) => {
                     const active = statusFilter === f.key;
@@ -772,7 +772,7 @@ function Home() {
                         onClick={() => setStatusFilter(f.key)}
                         className={`shrink-0 rounded-md px-2.5 py-1.5 text-[10.5px] transition ${focusRing} ${
                           active
-                            ? "bg-card font-semibold text-ink2 shadow-[0_1px_2px_rgba(47,60,74,0.07)]"
+                            ? "bg-card font-semibold text-ink2 shadow-[0_1px_2px_var(--pv-shadow-control)]"
                             : "font-medium text-ink3 hover:text-ink2"
                         }`}
                       >
@@ -839,9 +839,9 @@ function Home() {
                         >
                           <td className="fp-td">
                             <div className="flex items-center gap-2.5">
-                              <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-[7px] bg-[#e8edf2]">
+                              <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-[7px] bg-[var(--pv-dashboard-chart-grid)]">
                                 <FileText
-                                  className="h-[13px] w-[13px] text-[#7f8fa0]"
+                                  className="h-[13px] w-[13px] text-[var(--pv-dashboard-icon-muted)]"
                                   strokeWidth={1.6}
                                 />
                               </span>
@@ -929,7 +929,7 @@ function Home() {
                                 <button
                                   type="button"
                                   onClick={() => setLiveTask(task)}
-                                  className={`inline-flex h-[26px] items-center gap-1 rounded-[7px] border border-[#48729c] bg-[#547fa9] px-2.5 text-[10.5px] font-semibold text-[#f4f8fb] transition hover:bg-accentdeep ${focusRing}`}
+                                  className={`inline-flex h-[26px] items-center gap-1 rounded-[7px] border border-[var(--pv-dashboard-button-soft-border)] bg-[var(--pv-dashboard-button-soft)] px-2.5 text-[10.5px] font-semibold text-[var(--pv-dashboard-button-text-alt)] transition hover:bg-accentdeep ${focusRing}`}
                                 >
                                   <Radio className="h-[11px] w-[11px]" strokeWidth={2.2} />
                                   Live
@@ -1030,7 +1030,7 @@ function Home() {
             <div className="mb-1.5 flex items-center justify-between gap-2">
               <span className={`${labelClass} mb-0`}>Field workers</span>
               <div className="flex items-center gap-3">
-                <span className="rounded-full bg-accentsoft px-2 py-0.5 text-[10.5px] font-semibold text-[#426d97]">
+                <span className="rounded-full bg-accentsoft px-2 py-0.5 text-[10.5px] font-semibold text-[var(--pv-dashboard-blue-text)]">
                   {formData.assignedWorker.length} selected
                 </span>
                 {formData.assignedWorker.length > 0 && (
@@ -1061,7 +1061,7 @@ function Home() {
             </div>
 
             <div className="overflow-hidden rounded-[10px] border border-line bg-card">
-              <div className="max-h-64 overflow-y-auto [scrollbar-color:#c5ced8_transparent] [scrollbar-width:thin]">
+              <div className="max-h-64 overflow-y-auto [scrollbar-color:var(--pv-dashboard-scrollbar)_transparent] [scrollbar-width:thin]">
                 <table className="w-full text-xs">
                   <thead className="sticky top-0 z-10 bg-card2">
                     <tr className="text-left text-[10px] uppercase tracking-[0.06em] text-ink3">
@@ -1071,7 +1071,7 @@ function Home() {
                           aria-label="Select all workers"
                           checked={allSelected}
                           onChange={toggleSelectAll}
-                          className="h-3.5 w-3.5 cursor-pointer accent-[#4d7aa8]"
+                          className="h-3.5 w-3.5 cursor-pointer accent-[var(--color-accent)]"
                         />
                       </th>
                       <th className="px-3 py-2 font-semibold">Worker</th>
@@ -1184,12 +1184,12 @@ function Home() {
           <button
             type="button"
             onClick={openImagePicker}
-            className={`flex h-10 w-full items-center justify-center gap-2 rounded-[10px] border border-dashed border-[#cfd8e2] bg-card2/60 text-xs font-medium text-ink2 transition hover:border-[#b9c9da] hover:bg-accentsoft/40 hover:text-accent ${focusRing}`}
+            className={`flex h-10 w-full items-center justify-center gap-2 rounded-[10px] border border-dashed border-[var(--pv-dashboard-dashed-border)] bg-card2/60 text-xs font-medium text-ink2 transition hover:border-[var(--pv-dashboard-dashed-border-hover)] hover:bg-accentsoft/40 hover:text-accent ${focusRing}`}
           >
             <Plus className="h-4 w-4" strokeWidth={1.8} />
             Add images
             {taskImages.length > 0 && (
-              <span className="rounded-full bg-accentsoft px-2 py-0.5 text-[10.5px] font-semibold text-[#426d97]">
+              <span className="rounded-full bg-accentsoft px-2 py-0.5 text-[10.5px] font-semibold text-[var(--pv-dashboard-blue-text)]">
                 {taskImages.length}
               </span>
             )}
@@ -1206,7 +1206,7 @@ function Home() {
                   <button
                     type="button"
                     onClick={() => removeTaskImage(index)}
-                    className="shrink-0 rounded-md p-1 text-ink3 transition hover:bg-rosebg hover:text-[#a05d5a]"
+                    className="shrink-0 rounded-md p-1 text-ink3 transition hover:bg-rosebg hover:text-[var(--pv-dashboard-rose-text)]"
                     aria-label="Remove image"
                   >
                     <X className="h-3.5 w-3.5" strokeWidth={1.8} />
@@ -1219,7 +1219,7 @@ function Home() {
           {formError && (
             <div
               role="alert"
-              className="flex items-start gap-2 rounded-[10px] border border-[#e6cfce] bg-rosebg px-3 py-2.5 text-[11.5px] text-[#9a5552]"
+              className="flex items-start gap-2 rounded-[10px] border border-[var(--pv-dashboard-rose-border)] bg-rosebg px-3 py-2.5 text-[11.5px] text-[var(--pv-dashboard-rose-deep-alt)]"
             >
               <AlertCircle className="mt-0.5 h-3.5 w-3.5 shrink-0" strokeWidth={1.8} />
               <span>{formError}</span>
@@ -1337,7 +1337,7 @@ function Home() {
                     Unassigned
                   </p>
                 ) : (
-                  <div className="mt-1 max-h-32 space-y-1.5 overflow-y-auto [scrollbar-color:#c5ced8_transparent] [scrollbar-width:thin]">
+                  <div className="mt-1 max-h-32 space-y-1.5 overflow-y-auto [scrollbar-color:var(--pv-dashboard-scrollbar)_transparent] [scrollbar-width:thin]">
                     {getWorkers(selectedTask).map((w, i) => (
                       <div
                         key={getId(w) || i}
@@ -1440,7 +1440,7 @@ function Home() {
                     setSelectedTask(null);
                     setLiveTask(taskForLive);
                   }}
-                  className={`flex h-10 w-full items-center justify-center gap-2 rounded-[9px] border border-[#c7ddd5] bg-sagebg text-xs font-semibold text-[#4b7f70] transition hover:bg-[#dcebe5] ${focusRing}`}
+                  className={`flex h-10 w-full items-center justify-center gap-2 rounded-[9px] border border-[var(--pv-dashboard-sage-border)] bg-sagebg text-xs font-semibold text-[var(--pv-dashboard-sage-text)] transition hover:bg-[var(--pv-dashboard-sage-border-hover)] ${focusRing}`}
                 >
                   <span className="relative flex h-2 w-2">
                     <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-sage opacity-60" />
@@ -1491,7 +1491,7 @@ const WorkerRow = memo(function WorkerRow({ user, checked, onToggle }) {
           disabled={disabled}
           onChange={() => onToggle(id)}
           onClick={(e) => e.stopPropagation()}
-          className="h-3.5 w-3.5 cursor-pointer accent-[#4d7aa8] disabled:cursor-not-allowed"
+          className="h-3.5 w-3.5 cursor-pointer accent-[var(--color-accent)] disabled:cursor-not-allowed"
         />
       </td>
 
@@ -1540,7 +1540,7 @@ function SectionTitle({
   return (
     <div className={`flex items-center gap-3 ${className}`}>
       <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-[9px] bg-accentsoft">
-        <Icon className="h-4 w-4 text-[#4a78a6]" strokeWidth={1.7} />
+        <Icon className="h-4 w-4 text-[var(--pv-dashboard-accent-icon)]" strokeWidth={1.7} />
       </div>
       <div className="min-w-0 flex-1">
         <h3 className="font-display text-[12.5px] font-semibold text-ink">
@@ -1562,11 +1562,11 @@ function Toggle({ checked, onChange, label }) {
       aria-label={label}
       onClick={() => onChange(!checked)}
       className={`relative inline-flex h-6 w-11 shrink-0 items-center rounded-full transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-accent/40 ${
-        checked ? "bg-accent" : "bg-[#d5dde6]"
+        checked ? "bg-accent" : "bg-[var(--pv-dashboard-toggle-off)]"
       }`}
     >
       <span
-        className={`inline-block h-5 w-5 rounded-full bg-card shadow-[0_1px_2px_rgba(47,60,74,0.2)] transition-transform ${
+        className={`inline-block h-5 w-5 rounded-full bg-card shadow-[0_1px_2px_var(--pv-shadow-marker)] transition-transform ${
           checked ? "translate-x-[22px]" : "translate-x-0.5"
         }`}
       />

@@ -156,7 +156,7 @@ function Avatar({ name, src, className = "h-7 w-7 text-[10px]" }) {
 
 function Placeholder({ children }) {
   return (
-    <div className="flex h-full min-h-[320px] flex-col items-center justify-center gap-3 rounded-3xl border border-slate-200 bg-[#ffffff] px-6 text-center text-sm text-slate-500">
+    <div className="flex h-full min-h-[320px] flex-col items-center justify-center gap-3 rounded-3xl border border-slate-200 bg-[var(--color-white)] px-6 text-center text-sm text-slate-500">
       {children}
     </div>
   );
@@ -289,7 +289,7 @@ function Bubble({ item, myUserId, otherName, otherAvatar, onOpenImage, onDelete,
           } ${
             mine
               ? `bg-blue-600 text-white ${last ? "rounded-br-md" : ""}`
-              : `border border-slate-200 bg-[#ffffff] text-slate-800 ${last ? "rounded-bl-md" : ""}`
+              : `border border-slate-200 bg-[var(--color-white)] text-slate-800 ${last ? "rounded-bl-md" : ""}`
           }`}
         >
           {media && <Media media={media} mine={mine} onOpenImage={onOpenImage} />}
@@ -375,7 +375,7 @@ function AttachmentPreview({ file, onRemove }) {
   }, [file]);
 
   return (
-    <div className="flex items-center gap-3 rounded-2xl border border-slate-200 bg-[#ffffff] p-2">
+    <div className="flex items-center gap-3 rounded-2xl border border-slate-200 bg-[var(--color-white)] p-2">
       <div className="h-14 w-14 shrink-0 overflow-hidden rounded-xl bg-slate-100">
         {url && file.type.startsWith("image/") ? (
           <img src={url} alt={file.name} className="h-full w-full object-cover" />
@@ -466,7 +466,7 @@ function Composer({ onSend, sending }) {
         />
 
         {/* Pill: attach button + input ek saath */}
-        <div className="flex min-w-0 flex-1 items-center gap-1 rounded-full border border-slate-200 bg-[#ffffff] pl-1.5 pr-4 transition hover:border-slate-300 focus-within:border-blue-500/50 focus-within:ring-2 focus-within:ring-blue-500/15">
+        <div className="flex min-w-0 flex-1 items-center gap-1 rounded-full border border-slate-200 bg-[var(--color-white)] pl-1.5 pr-4 transition hover:border-slate-300 focus-within:border-blue-500/50 focus-within:ring-2 focus-within:ring-blue-500/15">
           <button
             type="button"
             onClick={() => fileInputRef.current?.click()}
@@ -569,7 +569,7 @@ function ChatPanel({ otherUserId, otherName, otherAvatar, myUserId }) {
   }
 
   return (
-    <div className="flex h-full min-h-[420px] flex-col overflow-hidden rounded-3xl border border-slate-200 bg-[#ffffff]">
+    <div className="flex h-full min-h-[420px] flex-col overflow-hidden rounded-3xl border border-slate-200 bg-[var(--color-white)]">
       {/* Header */}
       <div className="flex items-center gap-3 border-b border-slate-200 px-4 py-3.5">
         <Avatar name={otherName} src={otherAvatar} className="h-10 w-10 text-sm" />
@@ -590,7 +590,7 @@ function ChatPanel({ otherUserId, otherName, otherAvatar, myUserId }) {
           aria-live="polite"
           aria-label={`Conversation with ${otherName || "user"}`}
           onScroll={handleScroll}
-          className="h-full overflow-y-auto px-4 py-4 [scrollbar-color:#cbd5e1_transparent] [scrollbar-width:thin]"
+          className="h-full overflow-y-auto px-4 py-4 [scrollbar-color:var(--pv-dashboard-scrollbar-soft)_transparent] [scrollbar-width:thin]"
         >
           {loading ? (
             <Skeleton />

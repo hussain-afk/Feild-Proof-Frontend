@@ -86,7 +86,7 @@ function VerificationPage() {
             ))}
           </div>
         ) : (
-          <div className="w-full max-w-md mx-auto mt-12 bg-[#ffffff] border border-slate-200 rounded-2xl p-8 text-center shadow-xl">
+          <div className="w-full max-w-md mx-auto mt-12 bg-[var(--color-white)] border border-slate-200 rounded-2xl p-8 text-center shadow-xl">
             <div className="w-12 h-12 rounded-2xl bg-slate-100 border border-slate-300 flex items-center justify-center mx-auto text-slate-500 mb-4">
               <Inbox className="w-6 h-6" />
             </div>

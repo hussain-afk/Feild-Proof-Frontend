@@ -50,7 +50,7 @@ function ManagerRootLayout() {
     <div className="flex min-h-screen flex-col overflow-x-hidden bg-canvas text-ink lg:flex-row">
       <a
         href="#main-content"
-        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[60] focus:rounded-lg focus:bg-btn focus:px-4 focus:py-2 focus:text-sm focus:font-medium focus:text-[#f3f7fb]"
+        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[60] focus:rounded-lg focus:bg-btn focus:px-4 focus:py-2 focus:text-sm focus:font-medium focus:text-[var(--pv-dashboard-button-text)]"
       >
         Skip to content
       </a>
@@ -60,7 +60,7 @@ function ManagerRootLayout() {
       <main
         id="main-content"
         tabIndex={-1}
-        className="flex min-h-0 w-full min-w-0 flex-1 flex-col outline-none [scrollbar-color:#c5ced8_transparent] [scrollbar-width:thin] lg:max-h-screen lg:overflow-y-auto"
+        className="flex min-h-0 w-full min-w-0 flex-1 flex-col outline-none [scrollbar-color:var(--pv-dashboard-scrollbar)_transparent] [scrollbar-width:thin] lg:max-h-screen lg:overflow-y-auto"
       >
         <DashboardTopBar
           roleLabel={ROLE_LABEL}
