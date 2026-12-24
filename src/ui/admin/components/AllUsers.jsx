@@ -1,4 +1,4 @@
-import { useContext, useState } from "react";
+import { useContext, useEffect, useState } from "react";
 import {
   Search,
   Pencil,
@@ -12,6 +12,10 @@ import {
   DollarSign,
   CalendarDays,
   ShieldCheck,
+  UserCheck,
+  X,
+  FilterX,
+  ArrowUpDown,
 } from "lucide-react";
 import { context } from "../../../context/context.jsx";
 import Modal from "../../Modal.jsx";
@@ -20,34 +24,32 @@ import useAdmin from "../../../hooks/useAdmin.jsx";
 import useAuth from "../../../hooks/useAuth.jsx";
 import { StatStrip, StatTile } from "../../DashboardKit.jsx";
 
-/* ------------------------------------------------------------------ */
-/* Settings                                                             */
-/* ------------------------------------------------------------------ */
+/* ================================================================== */
+/* 1) SETTINGS (rang, options, styles)                                 */
+/* ================================================================== */
 
+const PAGE_SIZE = 20; // ek baar mein kitne users dikhane hain
 const ROLES = ["admin", "manager", "worker"];
+const FILTER_CHIPS = ["all", ...ROLES, "banned"];
 
+const SORTS = [
+  { id: "newest", label: "Newest first" },
+  { id: "oldest", label: "Oldest first" },
+  { id: "name", label: "Name A–Z" },
+];
+
+// Role ke badge ke rang
 const ROLE_STYLE = {
   admin: "border-purple-500/25 bg-purple-500/10 text-purple-700",
   manager: "border-blue-500/25 bg-blue-600/10 text-blue-700",
   worker: "border-emerald-500/25 bg-emerald-500/10 text-emerald-700",
 };
 
+// Upar wale 3 stat boxes
 const TILES = [
   { id: "all", label: "All users", icon: Users, tone: "blue", hint: "Everyone registered" },
   { id: "verified", label: "Verified", icon: BadgeCheck, tone: "sage", hint: "Email confirmed" },
   { id: "unverified", label: "Not verified", icon: AlertCircle, tone: "amber", hint: "Awaiting verification" },
-];
-
-const FORM_FIELDS = [
-  { name: "name", label: "Name", type: "text" },
-  { name: "email", label: "Email", type: "email" },
-  { name: "phone", label: "Phone", type: "text", placeholder: "03001234567" },
-  {
-    name: "hourlyRate",
-    label: "Hourly rate (PKR)",
-    type: "number",
-    placeholder: "e.g. 30",
-  },
 ];
 
 const inputClass =
@@ -56,9 +58,12 @@ const inputClass =
 const badgeClass =
   "inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-[11px] font-medium capitalize";
 
-/* ------------------------------------------------------------------ */
-/* Helpers                                                              */
-/* ------------------------------------------------------------------ */
+const focusRing =
+  "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/40";
+
+/* ================================================================== */
+/* 2) CHHOTE HELPER FUNCTIONS                                          */
+/* ================================================================== */
 
 const formatDate = (date) =>
   date
@@ -77,23 +82,38 @@ const getInitials = (name) =>
     .map((word) => word[0].toUpperCase())
     .join("");
 
+// Ye user is filter mein aata hai ya nahi?
 const matchesFilter = (user, filter) => {
   if (filter === "all") return true;
   if (filter === "verified") return Boolean(user.isVerified);
   if (filter === "unverified") return !user.isVerified;
-  return user.role === filter;
+  if (filter === "banned") return Boolean(user.isBanned);
+  return user.role === filter; // admin / manager / worker
 };
 
-/* ------------------------------------------------------------------ */
-/* Small components                                                     */
-/* ------------------------------------------------------------------ */
+// List ko sort karo (newest, oldest ya naam se)
+const sortUsers = (users, sort) => {
+  const list = [...users];
+  const time = (user) => new Date(user.createdAt || 0).getTime();
 
+  if (sort === "name") {
+    return list.sort((a, b) => String(a.name || "").localeCompare(String(b.name || "")));
+  }
+  if (sort === "oldest") {
+    return list.sort((a, b) => time(a) - time(b));
+  }
+  return list.sort((a, b) => time(b) - time(a)); // newest
+};
+
+/* ================================================================== */
+/* 3) CHHOTE UI PIECES                                                 */
+/* ================================================================== */
+
+// Gol avatar (Pro/Basic/Enterprise users ke liye rangeen ring)
 function Avatar({ user, size = "h-10 w-10" }) {
   const plan = user?.subscription?.plan?.toLowerCase();
-
   const isPro = plan === "pro";
-  const isBasicOrEnterprise = ["basic", "enterprise"].includes(plan);
-  const hasPremiumRing = isPro || isBasicOrEnterprise;
+  const hasRing = isPro || ["basic", "enterprise"].includes(plan);
 
   const ringStyle = isPro
     ? "bg-[linear-gradient(135deg,var(--pv-avatar-ring-blue)_0%,var(--pv-avatar-ring-violet)_35%,var(--pv-avatar-ring-pink)_70%,var(--pv-avatar-ring-red)_100%)]"
@@ -102,10 +122,14 @@ function Avatar({ user, size = "h-10 w-10" }) {
   return (
     <div
       className={`${size} relative shrink-0 ${
-        hasPremiumRing ? `rounded-full ${ringStyle} p-[3px]` : ""
+        hasRing ? `rounded-full ${ringStyle} p-[3px]` : ""
       }`}
     >
-      <div className="flex h-full w-full items-center justify-center overflow-hidden rounded-full bg-[var(--color-white)]">
+      <div
+        className={`flex h-full w-full items-center justify-center overflow-hidden rounded-full bg-[var(--color-white)] ${
+          hasRing ? "" : "ring-1 ring-slate-200"
+        }`}
+      >
         {user?.avatar ? (
           <img
             src={user.avatar}
@@ -122,47 +146,39 @@ function Avatar({ user, size = "h-10 w-10" }) {
   );
 }
 
+// Role, Verified, Banned aur Plan ke badges
 function UserBadges({ user }) {
   return (
     <>
       <span
         className={`${badgeClass} ${
-          ROLE_STYLE[user.role] ||
-          "border-slate-300 bg-slate-100 text-slate-500"
+          ROLE_STYLE[user.role] || "border-slate-300 bg-slate-100 text-slate-500"
         }`}
       >
         {user.role || "user"}
       </span>
 
       {user.isVerified ? (
-        <span
-          className={`${badgeClass} border-emerald-500/25 bg-emerald-500/10 text-emerald-700`}
-        >
+        <span className={`${badgeClass} border-emerald-500/25 bg-emerald-500/10 text-emerald-700`}>
           <BadgeCheck className="h-3.5 w-3.5" />
           Verified
         </span>
       ) : (
-        <span
-          className={`${badgeClass} border-amber-500/25 bg-amber-500/10 text-amber-700`}
-        >
+        <span className={`${badgeClass} border-amber-500/25 bg-amber-500/10 text-amber-700`}>
           <AlertCircle className="h-3.5 w-3.5" />
           Not verified
         </span>
       )}
 
       {user.isBanned && (
-        <span
-          className={`${badgeClass} border-rose-500/30 bg-rose-500/10 text-rose-700`}
-        >
+        <span className={`${badgeClass} border-rose-500/30 bg-rose-500/10 text-rose-700`}>
           <Ban className="h-3.5 w-3.5" />
           Banned
         </span>
       )}
 
       {user.subscription?.plan && (
-        <span
-          className={`${badgeClass} border-blue-500/25 bg-blue-600/10 text-blue-700`}
-        >
+        <span className={`${badgeClass} border-blue-500/25 bg-blue-600/10 text-blue-700`}>
           <ShieldCheck className="h-3.5 w-3.5" />
           {user.subscription.plan}
         </span>
@@ -171,6 +187,7 @@ function UserBadges({ user }) {
   );
 }
 
+// Edit / Ban / Delete ka gol icon button
 function IconButton({ icon: Icon, label, onClick, disabled, hover }) {
   return (
     <button
@@ -179,13 +196,36 @@ function IconButton({ icon: Icon, label, onClick, disabled, hover }) {
       disabled={disabled}
       title={label}
       aria-label={label}
-      className={`flex h-9 w-9 items-center justify-center rounded-xl text-slate-500 transition disabled:cursor-not-allowed disabled:opacity-30 disabled:hover:bg-transparent disabled:hover:text-slate-500 ${hover}`}
+      className={`flex h-9 w-9 items-center justify-center rounded-xl text-slate-500 transition disabled:cursor-not-allowed disabled:opacity-30 disabled:hover:bg-transparent disabled:hover:text-slate-500 ${focusRing} ${hover}`}
     >
       <Icon className="h-4 w-4" />
     </button>
   );
 }
 
+// On/Off switch (Email verified ke liye)
+function Switch({ checked, onChange, labelledBy }) {
+  return (
+    <button
+      type="button"
+      role="switch"
+      aria-checked={checked}
+      aria-labelledby={labelledBy}
+      onClick={() => onChange(!checked)}
+      className={`relative h-6 w-11 shrink-0 rounded-full transition-colors ${focusRing} ${
+        checked ? "bg-blue-600" : "bg-slate-300"
+      }`}
+    >
+      <span
+        className={`absolute left-0.5 top-0.5 h-5 w-5 rounded-full bg-white shadow transition-transform ${
+          checked ? "translate-x-5" : ""
+        }`}
+      />
+    </button>
+  );
+}
+
+// List ki ek row (ek user)
 function UserRow({ user, isSelf, onEdit, onBan, onDelete }) {
   const details = [
     [Phone, user.phone || "No phone"],
@@ -193,30 +233,32 @@ function UserRow({ user, isSelf, onEdit, onBan, onDelete }) {
     [CalendarDays, `Joined ${formatDate(user.createdAt)}`],
   ];
 
+  const banLabel = isSelf
+    ? "You cannot ban your own account"
+    : user.isBanned
+    ? "Unban user"
+    : "Ban user";
+
   return (
-    <li className="flex flex-wrap items-center gap-x-4 gap-y-3 px-4 py-4 transition-colors hover:bg-slate-100 sm:px-6">
-      <div className="flex min-w-0 flex-1 basis-60 items-center gap-3">
+    <li
+      className={`grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-3 px-4 py-4 transition-colors hover:bg-slate-50 sm:px-6 lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1.3fr)_minmax(0,1.1fr)_auto] ${
+        user.isBanned ? "border-l-2 border-rose-500/50 bg-rose-500/[0.03]" : ""
+      }`}
+    >
+      {/* Avatar + naam + email */}
+      <div className="col-start-1 flex min-w-0 items-center gap-3">
         <Avatar user={user} />
         <div className="min-w-0">
           <p className="truncate text-sm font-medium text-slate-900">
             {user.name || "Unknown user"}
-            {isSelf && (
-              <span className="ml-2 text-xs font-normal text-slate-500">
-                (you)
-              </span>
-            )}
+            {isSelf && <span className="ml-2 text-xs font-normal text-slate-500">(you)</span>}
           </p>
-          <p className="truncate text-xs text-slate-500">
-            {user.email || "No email"}
-          </p>
+          <p className="truncate text-xs text-slate-500">{user.email || "No email"}</p>
         </div>
       </div>
 
-      <div className="flex flex-wrap items-center gap-2">
-        <UserBadges user={user} />
-      </div>
-
-      <div className="flex gap-1">
+      {/* Edit / Ban / Delete buttons */}
+      <div className="col-start-2 row-start-1 flex gap-1 lg:col-start-4">
         <IconButton
           icon={Pencil}
           label="Edit user"
@@ -224,11 +266,15 @@ function UserRow({ user, isSelf, onEdit, onBan, onDelete }) {
           hover="hover:bg-blue-700/10 hover:text-blue-700"
         />
         <IconButton
-          icon={Ban}
-          label={isSelf ? "You cannot ban your own account" : "Ban user"}
+          icon={user.isBanned ? UserCheck : Ban}
+          label={banLabel}
           onClick={() => onBan(user)}
           disabled={isSelf}
-          hover="hover:bg-amber-500/10 hover:text-amber-700"
+          hover={
+            user.isBanned
+              ? "hover:bg-emerald-500/10 hover:text-emerald-700"
+              : "hover:bg-amber-500/10 hover:text-amber-700"
+          }
         />
         <IconButton
           icon={Trash2}
@@ -239,11 +285,17 @@ function UserRow({ user, isSelf, onEdit, onBan, onDelete }) {
         />
       </div>
 
-      <div className="flex w-full flex-wrap gap-x-6 gap-y-1 text-xs text-slate-500 sm:pl-[52px]">
+      {/* Badges */}
+      <div className="col-span-2 flex flex-wrap items-center gap-2 lg:col-span-1 lg:col-start-2 lg:row-start-1">
+        <UserBadges user={user} />
+      </div>
+
+      {/* Phone, rate, joined */}
+      <div className="col-span-2 flex flex-wrap gap-x-6 gap-y-1 text-xs text-slate-500 lg:col-span-1 lg:col-start-3 lg:row-start-1 lg:flex-col lg:gap-x-0">
         {details.map(([Icon, text]) => (
           <span key={text} className="inline-flex items-center gap-1.5">
-            <Icon className="h-3.5 w-3.5 text-slate-500" />
-            {text}
+            <Icon className="h-3.5 w-3.5 shrink-0 text-slate-400" />
+            <span className="truncate">{text}</span>
           </span>
         ))}
       </div>
@@ -251,44 +303,56 @@ function UserRow({ user, isSelf, onEdit, onBan, onDelete }) {
   );
 }
 
-/* ------------------------------------------------------------------ */
-/* Page                                                                 */
-/* ------------------------------------------------------------------ */
+/* ================================================================== */
+/* 4) MAIN PAGE                                                        */
+/* ================================================================== */
 
 const AllUsers = () => {
-  const {
-    allUsers = [],
-    setAllUsers,
-    isLoading,
-    user: currentUser,
-  } = useContext(context);
+  // --- Data aur functions bahar se lo ---
+  const { allUsers = [], setAllUsers, isLoading, user: currentUser } = useContext(context);
   const { updateUserProfileByAdmin, handleBanUser } = useAdmin();
   const { deleteUser } = useAuth();
 
+  // --- State (jo cheezein screen par badalti hain) ---
   const [search, setSearch] = useState("");
   const [filter, setFilter] = useState("all");
+  const [sort, setSort] = useState("newest");
+  const [limit, setLimit] = useState(PAGE_SIZE); // abhi kitne users dikh rahe hain
 
-  const [action, setAction] = useState(null);
-  const [form, setForm] = useState({});
-  const [busy, setBusy] = useState(false);
+  const [action, setAction] = useState(null); // modal: { type: "edit" | "ban" | "delete", user }
+  const [form, setForm] = useState({}); // edit form ka data
+  const [busy, setBusy] = useState(false); // request chal rahi hai?
   const [error, setError] = useState("");
 
-  const isEdit = action?.type === "edit";
+  // Search/filter/sort badle to list dobara shuru se dikhao
+  useEffect(() => {
+    setLimit(PAGE_SIZE);
+  }, [search, filter, sort]);
 
+  // --- List tayyar karo: filter + search + sort ---
   const text = search.trim().toLowerCase();
 
-  const visibleUsers = allUsers.filter(
-    (user) =>
-      matchesFilter(user, filter) &&
-      `${user.name} ${user.email}`.toLowerCase().includes(text)
+  const filteredUsers = sortUsers(
+    allUsers.filter(
+      (user) =>
+        matchesFilter(user, filter) &&
+        `${user.name} ${user.email}`.toLowerCase().includes(text)
+    ),
+    sort
   );
+  const visibleUsers = filteredUsers.slice(0, limit);
 
-  const countFor = (key) =>
-    allUsers.filter((user) => matchesFilter(user, key)).length;
+  const countFor = (key) => allUsers.filter((user) => matchesFilter(user, key)).length;
+  const hasFilters = filter !== "all" || Boolean(text);
 
+  const clearFilters = () => {
+    setFilter("all");
+    setSearch("");
+  };
+
+  // --- Modal kholna / band karna ---
   const openEdit = (user) => {
     setError("");
-    setAction({ type: "edit", user });
     setForm({
       name: user.name || "",
       email: user.email || "",
@@ -297,101 +361,135 @@ const AllUsers = () => {
       role: user.role || "worker",
       isVerified: Boolean(user.isVerified),
     });
+    setAction({ type: "edit", user });
   };
 
-  const openDelete = (user) => {
+  const openConfirm = (type, user) => {
     setError("");
-    setAction({ type: "delete", user });
+    setAction({ type, user });
   };
 
-  const closeAction = () => setAction(null);
+  const closeModal = () => setAction(null);
 
-  const handleChange = (e) =>
-    setForm({ ...form, [e.target.name]: e.target.value });
+  const handleChange = (e) => setForm({ ...form, [e.target.name]: e.target.value });
 
-  const run = async (task, fallbackMessage) => {
+  // --- Save / Ban / Delete: teeno ka kaam ek hi function mein ---
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    const { type, user } = action;
+
+    if (type === "edit" && (!String(form.name).trim() || !String(form.email).trim())) {
+      setError("Name and email are required.");
+      return;
+    }
+
     setBusy(true);
     setError("");
 
     try {
-      await task();
-      closeAction();
+      if (type === "edit") {
+        const updated = await updateUserProfileByAdmin(
+          user._id,
+          form.name,
+          form.email,
+          form.phone,
+          form.hourlyRate,
+          form.role,
+          Boolean(form.isVerified)
+        );
+        setAllUsers((users) =>
+          users.map((u) => (u._id === user._id ? { ...u, ...updated } : u))
+        );
+      }
+
+      if (type === "ban") {
+        await handleBanUser(user._id);
+        setAllUsers((users) =>
+          users.map((u) => (u._id === user._id ? { ...u, isBanned: !u.isBanned } : u))
+        );
+      }
+
+      if (type === "delete") {
+        await deleteUser(user._id);
+        setAllUsers((users) => users.filter((u) => u._id !== user._id));
+      }
+
+      closeModal();
     } catch (err) {
-      setError(
-        err.response?.data?.message || err.message || fallbackMessage
-      );
+      setError(err.response?.data?.message || err.message || "Something went wrong.");
     } finally {
       setBusy(false);
     }
   };
 
-  const handleSave = (e) => {
-    e.preventDefault();
-
-    run(async () => {
-      const updated = await updateUserProfileByAdmin(
-        action.user._id,
-        form.name,
-        form.email,
-        form.phone,
-        form.hourlyRate,
-        form.role,
-        Boolean(form.isVerified)
-      );
-
-      setAllUsers((users) =>
-        users.map((user) =>
-          user._id === action.user._id ? { ...user, ...updated } : user
-        )
-      );
-    }, "Could not update this user.");
-  };
-
-  const handleDelete = (e) => {
-    e.preventDefault();
-
-    run(async () => {
-      await deleteUser(action.user._id);
-      setAllUsers((users) =>
-        users.filter((user) => user._id !== action.user._id)
-      );
-    }, "Could not delete this user.");
-  };
-
-  const handleBan = async (user) => {
-    run(async () => {
-      await handleBanUser(user._id);
-      setAllUsers((users) =>
-        users.map((u) =>
-          u._id === user._id ? { ...u, isBanned: !u.isBanned } : u
-        )
-      );
-    }, "Could not ban this user.");
-  };
-
+  // --- Loading ---
   if (isLoading) {
-    return (
-      <LoadingState message="Loading users" subtext="Syncing your workspace" />
-    );
+    return <LoadingState message="Loading users" subtext="Syncing your workspace" />;
   }
 
-  return (
-    <div className="min-h-screen  text-slate-900">
-      {/* Soft top glow */}
-      {/* <div className="pointer-events-none fixed inset-x-0 top-0 h-48 bg-gradient-to-b from-blue-600/[0.04] to-transparent" /> */}
+  // --- Modal ke texts aur button ka rang ---
+  const type = action?.type;
+  const banned = action?.user?.isBanned;
 
-      <div className="relative mx-auto max-w-5xl px-4 py-6 sm:px-6 sm:py-8 lg:px-8 lg:py-10">
+  const modalTitle =
+    type === "edit" ? "Update user" : type === "ban" ? (banned ? "Unban user" : "Ban user") : "Delete user";
+
+  const modalSubtitle =
+    type === "edit"
+      ? "Change details and role for this account."
+      : type === "ban"
+      ? banned
+        ? "Restore this account's access."
+        : "Block this account from using the platform."
+      : "This action cannot be undone.";
+
+  const modalMessage =
+    type === "delete"
+      ? "Are you sure you want to delete this user? This cannot be undone."
+      : banned
+      ? "This user will be able to use their account again."
+      : "This user will be blocked from using their account. You can unban them at any time.";
+
+  const messageColor =
+    type === "ban" && banned
+      ? "border-emerald-500/25 bg-emerald-500/10 text-emerald-800"
+      : type === "ban"
+      ? "border-amber-500/25 bg-amber-500/10 text-amber-800"
+      : "border-rose-500/25 bg-rose-500/10 text-rose-800";
+
+  const MessageIcon = type === "delete" ? Trash2 : banned ? UserCheck : Ban;
+
+  const confirmColor =
+    type === "edit"
+      ? "bg-blue-600 shadow-lg shadow-blue-600/20 hover:bg-blue-700"
+      : type === "delete"
+      ? "bg-rose-600 shadow-lg shadow-rose-600/20 hover:bg-rose-700"
+      : banned
+      ? "bg-emerald-600 shadow-lg shadow-emerald-600/20 hover:bg-emerald-700"
+      : "bg-amber-600 shadow-lg shadow-amber-600/20 hover:bg-amber-700";
+
+  /* ================================================================ */
+  /* 5) SCREEN                                                         */
+  /* ================================================================ */
+  return (
+    <div className="min-h-screen w-full min-w-0 overflow-x-clip text-slate-900">
+      <div className="relative mx-auto max-w-6xl px-4 py-6 sm:px-6 sm:py-8 lg:px-8 lg:py-10">
+        {/* Header */}
         <header className="mb-8 space-y-1.5">
-          <h1 className="text-2xl font-semibold tracking-tight text-slate-900 sm:text-3xl">
-            Users
-          </h1>
+          <div className="flex flex-wrap items-center gap-3">
+            <h1 className="text-2xl font-semibold tracking-tight text-slate-900 sm:text-3xl">
+              Users
+            </h1>
+            <span className="rounded-full border border-slate-200 bg-slate-100 px-2.5 py-0.5 text-xs font-semibold tabular-nums text-slate-600">
+              {allUsers.length}
+            </span>
+          </div>
           <p className="max-w-lg text-sm leading-relaxed text-slate-500">
-            See who is registered, who has verified their email, and manage
-            their accounts.
+            See who is registered, who has verified their email, and manage their accounts.
           </p>
         </header>
 
-        {/* ===== Stat tiles ===== */}
+        {/* Stat boxes */}
         <StatStrip columns={3} className="mb-6">
           {TILES.map(({ id, label, icon, tone, hint }) => (
             <StatTile
@@ -407,196 +505,244 @@ const AllUsers = () => {
           ))}
         </StatStrip>
 
-        {/* ===== Search + role tabs ===== */}
-        <div className="mb-5 flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
-          <div className="relative lg:w-80">
-            <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500" />
-            <input
-              type="search"
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              placeholder="Search by name or email"
-              aria-label="Search users"
-              className={`${inputClass} pl-10`}
-            />
+        {/* Search + Sort */}
+        <div className="mb-5 space-y-3">
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
+            <div className="relative sm:max-w-sm sm:flex-1">
+              <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500" />
+              <input
+                type="text"
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === "Escape") setSearch("");
+                }}
+                placeholder="Search by name or email"
+                aria-label="Search users"
+                className={`${inputClass} pl-10 pr-10`}
+              />
+              {search && (
+                <button
+                  type="button"
+                  onClick={() => setSearch("")}
+                  aria-label="Clear search"
+                  className={`absolute right-2.5 top-1/2 flex h-7 w-7 -translate-y-1/2 items-center justify-center rounded-lg text-slate-500 transition hover:bg-slate-100 hover:text-slate-800 ${focusRing}`}
+                >
+                  <X className="h-4 w-4" />
+                </button>
+              )}
+            </div>
+
+            <div className="relative sm:ml-auto">
+              <ArrowUpDown className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500" />
+              <select
+                value={sort}
+                onChange={(e) => setSort(e.target.value)}
+                aria-label="Sort users"
+                className={`${inputClass} cursor-pointer pl-10 pr-8 sm:w-48`}
+              >
+                {SORTS.map((option) => (
+                  <option key={option.id} value={option.id}>
+                    {option.label}
+                  </option>
+                ))}
+              </select>
+            </div>
           </div>
 
-          <div className="flex overflow-x-auto rounded-xl border border-slate-200 bg-[var(--color-white)] p-1">
-            {["all", ...ROLES].map((role) => {
-              const active = filter === role;
-              return (
-                <button
-                  key={role}
-                  type="button"
-                  onClick={() => setFilter(role)}
-                  className={`flex shrink-0 items-center gap-1.5 rounded-lg px-3 py-2 text-xs font-medium capitalize transition ${
-                    active
-                      ? "bg-slate-100 text-slate-900 shadow-sm"
-                      : "text-slate-500 hover:text-slate-400"
-                  }`}
-                >
-                  {role}
-                  <span
-                    className={`tabular-nums ${
-                      active ? "text-slate-500" : "text-slate-500"
-                    }`}
-                  >
-                    {countFor(role)}
-                  </span>
-                </button>
-              );
-            })}
+          {/* Filter chips */}
+          <div className="flex flex-wrap items-center gap-2">
+            {FILTER_CHIPS.map((chip) => (
+              <button
+                key={chip}
+                type="button"
+                aria-pressed={filter === chip}
+                onClick={() => setFilter(chip)}
+                className={`inline-flex h-9 items-center gap-1.5 rounded-full border px-3.5 text-xs font-medium capitalize transition ${focusRing} ${
+                  filter === chip
+                    ? "border-blue-500/40 bg-blue-600/10 text-blue-700"
+                    : "border-slate-200 bg-[var(--color-white)] text-slate-600 hover:bg-slate-50 hover:text-slate-900"
+                }`}
+              >
+                {chip}
+                <span className="tabular-nums text-slate-500">{countFor(chip)}</span>
+              </button>
+            ))}
+
+            {hasFilters && (
+              <button
+                type="button"
+                onClick={clearFilters}
+                className={`ml-auto inline-flex h-9 items-center gap-1.5 rounded-full px-3 text-xs font-medium text-slate-500 transition hover:text-slate-900 ${focusRing}`}
+              >
+                <FilterX className="h-3.5 w-3.5" />
+                Clear filters
+              </button>
+            )}
           </div>
         </div>
 
-        {/* ===== List ===== */}
+        {/* Users ki list */}
         <div className="overflow-hidden rounded-2xl border border-slate-200 bg-[var(--color-white)]">
           {visibleUsers.length > 0 ? (
-            <ul className="divide-y divide-slate-200">
-              {visibleUsers.map((user) => (
-                <UserRow
-                  key={user._id}
-                  user={user}
-                  isSelf={user._id === currentUser?._id}
-                  onEdit={openEdit}
-                  onBan={handleBan}
-                  onDelete={openDelete}
-                />
-              ))}
-            </ul>
+            <>
+              <ul className="divide-y divide-slate-200">
+                {visibleUsers.map((user) => (
+                  <UserRow
+                    key={user._id}
+                    user={user}
+                    isSelf={user._id === currentUser?._id}
+                    onEdit={openEdit}
+                    onBan={(u) => openConfirm("ban", u)}
+                    onDelete={(u) => openConfirm("delete", u)}
+                  />
+                ))}
+              </ul>
+
+              {/* Niche: kitne dikh rahe hain + Show more */}
+              <div className="flex flex-col items-center justify-between gap-3 border-t border-slate-200 px-4 py-3 text-xs text-slate-500 sm:flex-row sm:px-6">
+                <p>
+                  Showing{" "}
+                  <span className="font-medium tabular-nums text-slate-700">{visibleUsers.length}</span>{" "}
+                  of{" "}
+                  <span className="font-medium tabular-nums text-slate-700">{filteredUsers.length}</span>{" "}
+                  {filteredUsers.length === 1 ? "user" : "users"}
+                </p>
+
+                {filteredUsers.length > visibleUsers.length && (
+                  <button
+                    type="button"
+                    onClick={() => setLimit((n) => n + PAGE_SIZE)}
+                    className={`h-9 rounded-xl border border-slate-200 bg-slate-50 px-4 font-medium text-slate-700 transition hover:bg-slate-100 ${focusRing}`}
+                  >
+                    Show more
+                  </button>
+                )}
+              </div>
+            </>
           ) : (
             <div className="flex flex-col items-center px-6 py-20 text-center">
               <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-2xl border border-slate-200 bg-slate-100">
                 <Users className="h-5 w-5 text-slate-500" />
               </div>
-              <p className="text-sm font-medium text-slate-800">
-                No users found
-              </p>
-              <p className="mt-1.5 text-xs text-slate-500">
-                Try a different search or filter.
-              </p>
+              <p className="text-sm font-medium text-slate-800">No users found</p>
+              <p className="mt-1.5 text-xs text-slate-500">Try a different search or filter.</p>
+              {hasFilters && (
+                <button
+                  type="button"
+                  onClick={clearFilters}
+                  className={`mt-5 inline-flex h-10 items-center gap-2 rounded-xl border border-slate-200 bg-slate-50 px-4 text-xs font-medium text-slate-700 transition hover:bg-slate-100 ${focusRing}`}
+                >
+                  <FilterX className="h-4 w-4" />
+                  Clear filters
+                </button>
+              )}
             </div>
           )}
         </div>
       </div>
 
-      {/* ================= Edit / Delete modal ================= */}
+      {/* Modal: edit, ban ya delete */}
       <Modal
         isOpen={Boolean(action)}
-        onClose={busy ? () => {} : closeAction}
-        title={isEdit ? "Update user" : "Delete user"}
-        subtitle={
-          isEdit
-            ? "Change details and role for this account."
-            : "This action cannot be undone."
-        }
+        onClose={busy ? () => {} : closeModal}
+        title={modalTitle}
+        subtitle={modalSubtitle}
       >
         {action && (
-          <form
-            onSubmit={isEdit ? handleSave : handleDelete}
-            className="space-y-5"
-          >
+          <form onSubmit={handleSubmit} className="space-y-5" noValidate>
+            {/* User ka chhota card */}
             <div className="flex items-center gap-3 rounded-xl border border-slate-200 bg-[var(--color-white)] p-3.5">
               <Avatar user={action.user} size="h-11 w-11" />
               <div className="min-w-0 flex-1">
-                <p className="truncate text-sm font-semibold text-slate-900">
-                  {action.user.name}
-                </p>
-                <p className="truncate text-xs text-slate-500">
-                  {action.user.email}
-                </p>
+                <p className="truncate text-sm font-semibold text-slate-900">{action.user.name}</p>
+                <p className="truncate text-xs text-slate-500">{action.user.email}</p>
               </div>
             </div>
 
-            {isEdit ? (
+            {type === "edit" ? (
               <>
                 <div className="flex flex-wrap items-center gap-2">
                   <UserBadges user={action.user} />
                 </div>
 
                 <div className="grid gap-4 sm:grid-cols-2">
-                  {FORM_FIELDS.map((field) => (
-                    <label key={field.name} className="block">
-                      <span className="mb-2 block text-[11px] font-medium uppercase tracking-wider text-slate-500">
-                        {field.label}
-                      </span>
-                      <input
-                        name={field.name}
-                        type={field.type}
-                        value={form[field.name]}
-                        onChange={handleChange}
-                        placeholder={field.placeholder}
-                        min={field.type === "number" ? 0 : undefined}
-                        className={inputClass}
-                      />
-                    </label>
-                  ))}
+                  <label className="block">
+                    <span className="mb-2 block text-[11px] font-medium uppercase tracking-wider text-slate-500">Name</span>
+                    <input name="name" type="text" value={form.name} onChange={handleChange} className={inputClass} />
+                  </label>
 
                   <label className="block">
-                    <span className="mb-2 block text-[11px] font-medium uppercase tracking-wider text-slate-500">
-                      Role
-                    </span>
-                    <select
-                      name="role"
-                      value={form.role}
-                      onChange={handleChange}
-                      className={`${inputClass} cursor-pointer capitalize`}
-                    >
+                    <span className="mb-2 block text-[11px] font-medium uppercase tracking-wider text-slate-500">Email</span>
+                    <input name="email" type="email" value={form.email} onChange={handleChange} className={inputClass} />
+                  </label>
+
+                  <label className="block">
+                    <span className="mb-2 block text-[11px] font-medium uppercase tracking-wider text-slate-500">Phone</span>
+                    <input name="phone" type="text" value={form.phone} onChange={handleChange} placeholder="03001234567" className={inputClass} />
+                  </label>
+
+                  <label className="block">
+                    <span className="mb-2 block text-[11px] font-medium uppercase tracking-wider text-slate-500">Hourly rate</span>
+                    <div className="relative">
+                      <span className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-sm font-medium text-slate-500">Rs</span>
+                      <input
+                        name="hourlyRate"
+                        type="number"
+                        min={0}
+                        value={form.hourlyRate}
+                        onChange={handleChange}
+                        placeholder="e.g. 30"
+                        className={`${inputClass} pl-10`}
+                      />
+                    </div>
+                  </label>
+
+                  <label className="block sm:col-span-2">
+                    <span className="mb-2 block text-[11px] font-medium uppercase tracking-wider text-slate-500">Role</span>
+                    <select name="role" value={form.role} onChange={handleChange} className={`${inputClass} cursor-pointer capitalize`}>
                       {ROLES.map((role) => (
-                        <option key={role} value={role}>
-                          {role}
-                        </option>
+                        <option key={role} value={role}>{role}</option>
                       ))}
                     </select>
                   </label>
                 </div>
 
-                {/* Email verification — admin manual unlock (SMTP issue ka fix) */}
-                <label className="flex cursor-pointer items-center justify-between gap-3 rounded-xl border border-slate-200 bg-[var(--color-white)] p-3.5">
-                  <span className="min-w-0">
-                    <span className="block text-sm font-medium text-slate-800">
-                      Email verified
-                    </span>
-                    <span className="mt-0.5 block text-xs text-slate-500">
-                      If this is unchecked, the user will not be able to log in
-                      until they verify their email.
-                    </span>
-                  </span>
-
-                  <input
-                    type="checkbox"
-                    name="isVerified"
+                {/* Email verified switch */}
+                <div className="flex items-center justify-between gap-3 rounded-xl border border-slate-200 bg-[var(--color-white)] p-3.5">
+                  <div className="min-w-0">
+                    <p id="verify-label" className="text-sm font-medium text-slate-800">Email verified</p>
+                    <p className="mt-0.5 text-xs text-slate-500">
+                      If this is off, the user will not be able to log in until they verify their email.
+                    </p>
+                  </div>
+                  <Switch
                     checked={Boolean(form.isVerified)}
-                    onChange={(e) =>
-                      setForm({ ...form, isVerified: e.target.checked })
-                    }
-                    className="h-5 w-5 shrink-0 cursor-pointer accent-blue-600"
+                    onChange={(value) => setForm({ ...form, isVerified: value })}
+                    labelledBy="verify-label"
                   />
-                </label>
+                </div>
               </>
             ) : (
-              <p className="text-sm leading-relaxed text-slate-500">
-                Are you sure you want to delete this user? This cannot be
-                undone.
-              </p>
+              <div className={`flex items-start gap-3 rounded-xl border p-3.5 text-sm leading-relaxed ${messageColor}`}>
+                <MessageIcon className="mt-0.5 h-4 w-4 shrink-0" />
+                <p>{modalMessage}</p>
+              </div>
             )}
 
             {error && (
-              <div
-                role="alert"
-                className="flex items-start gap-2.5 rounded-xl border border-rose-500/25 bg-rose-500/10 px-3.5 py-3 text-xs text-rose-700"
-              >
+              <div role="alert" className="flex items-start gap-2.5 rounded-xl border border-rose-500/25 bg-rose-500/10 px-3.5 py-3 text-xs text-rose-700">
                 <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
                 <span>{error}</span>
               </div>
             )}
 
-            <div className="flex gap-2.5 border-t border-slate-200 pt-5">
+            <div className="flex flex-col-reverse gap-2.5 border-t border-slate-200 pt-5 sm:flex-row">
               <button
                 type="button"
-                onClick={closeAction}
+                onClick={closeModal}
                 disabled={busy}
-                className="h-11 flex-1 rounded-xl border border-slate-300 bg-slate-100 text-sm font-medium text-slate-400 transition hover:bg-slate-100 disabled:opacity-50"
+                className={`h-11 flex-1 rounded-xl border border-slate-300 bg-[var(--color-white)] text-sm font-medium text-slate-700 transition hover:bg-slate-100 disabled:opacity-50 ${focusRing}`}
               >
                 Cancel
               </button>
@@ -604,22 +750,10 @@ const AllUsers = () => {
               <button
                 type="submit"
                 disabled={busy}
-                className={`flex h-11 flex-1 items-center justify-center gap-2 rounded-xl text-sm font-medium text-slate-900 transition disabled:cursor-not-allowed disabled:opacity-60 ${
-                  isEdit
-                    ? "bg-blue-600 shadow-lg shadow-blue-600/20 hover:bg-blue-700"
-                    : "bg-rose-600 shadow-lg shadow-rose-600/20 hover:bg-rose-500"
-                }`}
+                className={`flex h-11 flex-1 items-center justify-center gap-2 rounded-xl text-sm font-medium text-white transition disabled:cursor-not-allowed disabled:opacity-60 ${focusRing} ${confirmColor}`}
               >
-                {busy ? (
-                  <>
-                    <Loader2 className="h-4 w-4 animate-spin" />
-                    {isEdit ? "Saving..." : "Deleting..."}
-                  </>
-                ) : isEdit ? (
-                  "Save changes"
-                ) : (
-                  "Yes, delete"
-                )}
+                {busy && <Loader2 className="h-4 w-4 animate-spin" />}
+                {type === "edit" ? "Save changes" : "Yes, confirm"}
               </button>
             </div>
           </form>
