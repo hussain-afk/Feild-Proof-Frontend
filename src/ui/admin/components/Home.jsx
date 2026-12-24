@@ -1,4 +1,10 @@
-import { Fragment, useContext, useState } from "react";
+import {
+  Fragment,
+  Suspense,
+  useContext,
+  useMemo,
+  useState,
+} from "react";
 import {
   Activity,
   Search,
@@ -8,7 +14,7 @@ import {
 } from "lucide-react";
 import { context } from "../../../context/context.jsx";
 import LoadingState from "../../LoadingState.jsx";
-import DashboardCharts from "./DashboardCharts.jsx";
+import { lazyWithRetry } from "../../../utils/LazyWithRetry.jsx";
 import {
   btnPrimary,
   btnGhost,
@@ -25,11 +31,39 @@ import {
 /* Settings                                                             */
 /* ------------------------------------------------------------------ */
 
+// Charts (recharts) are heavy, so they load as a separate chunk.
+const DashboardCharts = lazyWithRetry(() =>
+  import("./DashboardCharts.jsx")
+);
+
+// Render the activity table in pages so thousands of rows never hit the DOM.
+const ROW_PAGE = 100;
+
 const FILTERS = [
   { id: "all", label: "All" },
   { id: "today", label: "Today" },
   { id: "week", label: "Last 7 days" },
 ];
+
+function ChartsSkeleton() {
+  return (
+    <div className="flex flex-col gap-4" aria-hidden="true">
+      <div className="h-[86px] animate-pulse rounded-[14px] border border-line bg-card" />
+      <div className="grid grid-cols-1 gap-4 xl:grid-cols-[1.62fr_1fr]">
+        <div className="h-[272px] animate-pulse rounded-[14px] border border-line bg-card" />
+        <div className="h-[272px] animate-pulse rounded-[14px] border border-line bg-card" />
+      </div>
+      <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
+        {[0, 1, 2].map((item) => (
+          <div
+            key={item}
+            className="h-[272px] animate-pulse rounded-[14px] border border-line bg-card md:last:col-span-2 xl:last:col-span-1"
+          />
+        ))}
+      </div>
+    </div>
+  );
+}
 
 // Muted activity tones (soft mockup palette)
 const FEED_META = {
@@ -256,26 +290,58 @@ const Home = () => {
   const [filter, setFilter] = useState("all");
   const [newestFirst, setNewestFirst] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
+  // Query key ke saath page limit rakhi hai taake search/filter/sort
+  // badalne par dobara pehle page se rows dikhein (effect ke baghair).
+  const [pageState, setPageState] = useState({ key: "", limit: ROW_PAGE });
 
-  const activities = (Array.isArray(adminInfos) ? [...adminInfos] : []).sort(
-    (a, b) =>
-      newestFirst
-        ? new Date(b.createdAt) - new Date(a.createdAt)
-        : new Date(a.createdAt) - new Date(b.createdAt)
+  const activities = useMemo(
+    () =>
+      (Array.isArray(adminInfos) ? [...adminInfos] : []).sort((a, b) =>
+        newestFirst
+          ? new Date(b.createdAt) - new Date(a.createdAt)
+          : new Date(a.createdAt) - new Date(b.createdAt)
+      ),
+    [adminInfos, newestFirst]
   );
 
+  const filterCounts = useMemo(() => {
+    const result = {};
+
+    FILTERS.forEach(({ id }) => {
+      result[id] = activities.filter((info) =>
+        matchesFilter(info.createdAt, id)
+      ).length;
+    });
+
+    return result;
+  }, [activities]);
+
   const text = search.trim().toLowerCase();
+  const queryKey = `${filter}|${text}|${newestFirst ? "desc" : "asc"}`;
+  const visibleLimit =
+    pageState.key === queryKey ? pageState.limit : ROW_PAGE;
 
-  const visibleActivities = activities.filter((info) => {
-    const matchText = (info.message || "").toLowerCase().includes(text);
+  const visibleActivities = useMemo(
+    () =>
+      activities.filter((info) => {
+        const matchText = (info.message || "").toLowerCase().includes(text);
 
-    return matchText && matchesFilter(info.createdAt, filter);
-  });
+        return matchText && matchesFilter(info.createdAt, filter);
+      }),
+    [activities, filter, text]
+  );
 
-  const groups = groupByDay(visibleActivities);
+  const shownActivities = useMemo(
+    () => visibleActivities.slice(0, visibleLimit),
+    [visibleActivities, visibleLimit]
+  );
 
-  const countFor = (id) =>
-    activities.filter((info) => matchesFilter(info.createdAt, id)).length;
+  const groups = useMemo(
+    () => groupByDay(shownActivities),
+    [shownActivities]
+  );
+
+  const countFor = (id) => filterCounts[id] || 0;
 
   const isFiltering = text.length > 0 || filter !== "all";
 
@@ -328,7 +394,9 @@ const Home = () => {
         </PageHead>
 
         {/* ================= CHARTS ================= */}
-        <DashboardCharts />
+        <Suspense fallback={<ChartsSkeleton />}>
+          <DashboardCharts />
+        </Suspense>
 
         {/* ================= ACTIVITY LOG TABLE ================= */}
         <Card className="overflow-hidden">
@@ -451,6 +519,37 @@ const Home = () => {
                       ))}
                     </Fragment>
                   ))}
+
+                  {visibleActivities.length > shownActivities.length && (
+                    <tr>
+                      <td
+                        colSpan={3}
+                        className="border-t border-linesoft bg-card px-[18px] py-3 text-center"
+                      >
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setPageState({
+                              key: queryKey,
+                              limit: visibleLimit + ROW_PAGE,
+                            })
+                          }
+                          className={`${btnGhost} h-8 px-3 text-[11px]`}
+                        >
+                          Show{" "}
+                          {Math.min(
+                            ROW_PAGE,
+                            visibleActivities.length - shownActivities.length
+                          )}{" "}
+                          more events
+                        </button>
+                        <p className="mt-1 text-[10px] text-ink3">
+                          {visibleActivities.length - shownActivities.length}{" "}
+                          more matching events
+                        </p>
+                      </td>
+                    </tr>
+                  )}
                 </tbody>
               </table>
             </div>

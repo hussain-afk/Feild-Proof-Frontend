@@ -686,16 +686,26 @@ const ContextProvider = ({ children }) => {
       }
     });
 
-    const reloadAdmin = debounced(async () => {
+    const reloadAdminInfos = debounced(async () => {
       try {
-        const [infos, requests, payments] = await Promise.all([
-          getAdminInfos(),
-          getManagerRequests(),
-          getManualPayments({ limit: 1 }).catch(() => null),
-        ]);
+        setAdminInfos((await getAdminInfos()) || []);
+      } catch {
+        // silent
+      }
+    });
 
-        setAdminInfos(infos || []);
-        setManagerRequests(pendingOnly(requests));
+    const reloadManagerRequests = debounced(async () => {
+      try {
+        setManagerRequests(pendingOnly(await getManagerRequests()));
+        setAllUsers((await getAllUsers()) || []);
+      } catch {
+        // silent
+      }
+    });
+
+    const reloadPaymentCounts = debounced(async () => {
+      try {
+        const payments = await getManualPayments({ limit: 1 });
 
         if (payments?.counts) {
           setAdminPaymentCounts(payments.counts);
@@ -760,9 +770,9 @@ const ContextProvider = ({ children }) => {
     }
 
     if (role === "admin") {
-      socket.on("admin_info_updated", reloadAdmin);
-      socket.on("manager_requests_updated", reloadAdmin);
-      socket.on("manual_payments_updated", reloadAdmin);
+      socket.on("admin_info_updated", reloadAdminInfos);
+      socket.on("manager_requests_updated", reloadManagerRequests);
+      socket.on("manual_payments_updated", reloadPaymentCounts);
     }
 
     return () => {
@@ -773,7 +783,9 @@ const ContextProvider = ({ children }) => {
       reloadAvailable.cancel();
       reloadWorkerInvites.cancel();
       reloadManagerInvites.cancel();
-      reloadAdmin.cancel();
+      reloadAdminInfos.cancel();
+      reloadManagerRequests.cancel();
+      reloadPaymentCounts.cancel();
       reloadReviewedTasks.cancel();
       reloadPlans.cancel();
       reloadChatUnread.cancel();
@@ -792,9 +804,9 @@ const ContextProvider = ({ children }) => {
       socket.off("manager_invites_updated", reloadManagerInvites);
       socket.off("invite_updated", reloadManagerInvites);
       socket.off("invite_received", reloadWorkerInvites);
-      socket.off("admin_info_updated", reloadAdmin);
-      socket.off("manager_requests_updated", reloadAdmin);
-      socket.off("manual_payments_updated", reloadAdmin);
+      socket.off("admin_info_updated", reloadAdminInfos);
+      socket.off("manager_requests_updated", reloadManagerRequests);
+      socket.off("manual_payments_updated", reloadPaymentCounts);
       socket.off("chat:message", reloadChatUnread);
       socket.off("chat:message_deleted", reloadChatUnread);
       socket.off("chat:read", reloadChatUnread);

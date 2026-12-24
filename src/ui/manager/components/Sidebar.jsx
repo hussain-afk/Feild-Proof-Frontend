@@ -16,6 +16,7 @@ import {
   MessageCircle,
   Lock,
   CreditCard,
+  LifeBuoy,
 } from "lucide-react";
 import useAuth from "../../../hooks/useAuth";
 import { context } from "../../../context/context.jsx";
@@ -159,6 +160,13 @@ function ManagerSidebar() {
           label: "All Plans",
           path: "/manager/plans",
           icon: CreditCard,
+          end: false,
+        },
+        {
+          id: "support",
+          label: "Support",
+          path: "/manager/support",
+          icon: LifeBuoy,
           end: false,
         },
         {

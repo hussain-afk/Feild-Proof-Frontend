@@ -107,6 +107,14 @@ const WorkerPendingInvitesPage = lazyWithRetry(() =>
   import("../ui/worker/pages/MyInvitesPage.jsx")
 );
 
+const TicketSupportPage = lazyWithRetry(() =>
+  import("../ui/TicketSupport.jsx")
+);
+
+const AdminTicketsPage = lazyWithRetry(() =>
+  import("../ui/admin/pages/TicketsPage.jsx")
+);
+
 const DocsPage = lazyWithRetry(() =>
   import("../ui/docs/Docs.jsx")
 );
@@ -367,6 +375,15 @@ const Routing = () => {
         />
 
         <Route
+          path="support"
+          element={
+            <Page>
+              <TicketSupportPage />
+            </Page>
+          }
+        />
+
+        <Route
           path="chat"
           element={
             <Page>
@@ -485,6 +502,15 @@ const Routing = () => {
         />
 
         <Route
+          path="support"
+          element={
+            <Page>
+              <TicketSupportPage />
+            </Page>
+          }
+        />
+
+        <Route
           path="me/:id"
           element={
             <Page>
@@ -562,7 +588,16 @@ const Routing = () => {
             </Page>
           }
         />
-        
+
+        <Route
+          path="tickets"
+          element={
+            <Page>
+              <AdminTicketsPage />
+            </Page>
+          }
+        />
+
         <Route
           path="me/:id"
           element={

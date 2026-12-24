@@ -12,6 +12,7 @@ import {
   Menu,
   X,
   MessageCircle,
+  LifeBuoy,
 } from "lucide-react";
 import useAuth from "../../../hooks/useAuth";
 import { context } from "../../../context/context.jsx";
@@ -112,6 +113,14 @@ function WorkerSidebar() {
       {
         title: "Account",
         items: [
+          {
+            id: "support",
+            label: "Support",
+            path: "/worker/support",
+            icon: LifeBuoy,
+            end: false,
+            needsTeam: false,
+          },
           {
             id: "profile",
             label: "Profile",
