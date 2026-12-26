@@ -2,6 +2,7 @@
 import useAuth from "../hooks/useAuth";
 import { context } from "../context/context.jsx";
 import ProovixLogo from "./ProovixLogo.jsx";
+import WarningBanner from "./WarningBanner.jsx";
 
 import {
   Mail,
@@ -316,7 +317,10 @@ function AuthPage() {
   }
 
   return (
-    <div className="relative flex min-h-screen w-full items-center justify-center overflow-x-hidden bg-[var(--pv-marketing-page)] px-4 py-6 text-slate-900">
+    <div className="relative flex min-h-screen w-full flex-col overflow-x-hidden bg-[var(--pv-marketing-page)] text-slate-900">
+      <WarningBanner />
+
+      <div className="relative flex flex-1 items-center justify-center px-4 py-6">
       {/* Background glow */}
       <div aria-hidden="true" className="pointer-events-none fixed inset-0 overflow-hidden">
         <div className="absolute -left-40 -top-40 h-80 w-80 rounded-full bg-blue-600/[0.08] blur-[100px]" />
@@ -470,6 +474,7 @@ function AuthPage() {
             </p>
           </div>
         </main>
+      </div>
       </div>
     </div>
   );

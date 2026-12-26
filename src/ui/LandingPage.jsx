@@ -4,6 +4,7 @@ import { Link } from "react-router-dom";
 import gsap from "gsap";
 import usePageMeta from "../hooks/usePageMeta.jsx";
 import { theme } from "../config/theme.js";
+import WarningBanner from "./WarningBanner.jsx";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import {
   ShieldCheck,
@@ -457,6 +458,9 @@ export default function LandingPage() {
 
       <div className="scroll-progress fixed inset-x-0 top-0 z-[60] h-0.5 origin-left scale-x-0 bg-blue-600" />
 
+      {/* Site-wide warnings — sabse upar, page flow me (kuch cover nahi karta) */}
+      <WarningBanner />
+
       <Header menuOpen={menuOpen} setMenuOpen={setMenuOpen} scrolled={scrolled} activeNav={activeNav} />
 
       <main id="main">
@@ -538,7 +542,7 @@ function Header({ menuOpen, setMenuOpen, scrolled, activeNav }) {
 
   return (
     <header
-      className={`site-header fixed inset-x-0 top-0 z-50 border-b border-transparent ${
+      className={`site-header sticky top-0 z-50 border-b border-transparent ${
         scrolled || menuOpen ? "is-scrolled" : ""
       }`}
     >
@@ -659,7 +663,7 @@ function Header({ menuOpen, setMenuOpen, scrolled, activeNav }) {
 
 function Hero() {
   return (
-    <section id="top" className="relative overflow-hidden pt-28 sm:pt-32">
+    <section id="top" className="relative scroll-mt-16 overflow-hidden pt-10 sm:pt-14">
       {/* Soft glows and a faint grid behind everything (decoration only) */}
       <div
         aria-hidden="true"

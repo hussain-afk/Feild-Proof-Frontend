@@ -1,5 +1,6 @@
 import { Ban, LogOut, ShieldAlert, Mail } from "lucide-react";
 import usePageMeta from "../../hooks/usePageMeta.jsx";
+import WarningBanner from "../WarningBanner.jsx";
 
 const Banned = ({
   onLogout,
@@ -15,8 +16,11 @@ const Banned = ({
   return (
     <div
       role="alert"
-      className="fixed inset-0 z-[2000] flex min-h-screen w-full flex-col items-center justify-center overflow-y-auto bg-[var(--pv-marketing-page)] px-4 py-10 text-slate-900"
+      className="fixed inset-0 z-[2000] flex min-h-screen w-full flex-col overflow-y-auto bg-[var(--pv-marketing-page)] text-slate-900"
     >
+      <WarningBanner />
+
+      <div className="relative flex flex-1 flex-col items-center justify-center px-4 py-10">
       <div
         aria-hidden="true"
         className="pointer-events-none absolute left-1/2 top-1/2 h-64 w-64 -translate-x-1/2 -translate-y-1/2 rounded-full bg-red-500/[0.06] blur-[100px]"
@@ -85,6 +89,7 @@ const Banned = ({
         <p className="mt-6 text-xs text-slate-500">
           Account security · Access control
         </p>
+      </div>
       </div>
     </div>
   );

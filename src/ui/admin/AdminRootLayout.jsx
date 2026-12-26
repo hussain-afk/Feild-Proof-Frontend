@@ -2,6 +2,7 @@ import { Outlet, useLocation } from "react-router-dom";
 import { useContext } from "react";
 import Sidebar from "../admin/components/Sidebar";
 import { DashboardTopBar } from "../DashboardKit.jsx";
+import WarningBanner from "../WarningBanner.jsx";
 import { context } from "../../context/context.jsx";
 import usePageMeta from "../../hooks/usePageMeta.jsx";
 
@@ -75,6 +76,7 @@ function AdminRootLayout() {
           searchPlaceholder="Search users, events..."
           className="hidden lg:flex"
         />
+        <WarningBanner />
         <div className="min-w-0 flex-1">
           <Outlet />
         </div>

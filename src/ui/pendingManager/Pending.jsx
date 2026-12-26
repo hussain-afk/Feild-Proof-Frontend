@@ -3,6 +3,7 @@ import { context } from "../../context/context.jsx";
 import useAuth from "../../hooks/useAuth.jsx";
 import { LogOut, ShieldCheck, Clock3, Info } from "lucide-react";
 import usePageMeta from "../../hooks/usePageMeta.jsx";
+import WarningBanner from "../WarningBanner.jsx";
 
 function Pending() {
   const { user } = useContext(context);
@@ -28,8 +29,11 @@ function Pending() {
   return (
     <div
       role="status"
-      className="fixed inset-0 z-[2000] flex min-h-screen w-full flex-col items-center justify-center overflow-y-auto bg-[var(--pv-marketing-page)] px-4 py-10 text-slate-900"
+      className="fixed inset-0 z-[2000] flex min-h-screen w-full flex-col overflow-y-auto bg-[var(--pv-marketing-page)] text-slate-900"
     >
+      <WarningBanner />
+
+      <div className="relative flex flex-1 flex-col items-center justify-center px-4 py-10">
       {/* soft background */}
       <div
         aria-hidden="true"
@@ -108,6 +112,7 @@ function Pending() {
         <p className="mt-5 text-xs text-slate-500">
           Thank you for your patience.
         </p>
+      </div>
       </div>
     </div>
   );

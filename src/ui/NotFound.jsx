@@ -10,6 +10,7 @@ import {
 } from "lucide-react";
 
 import ProovixLogo from "./ProovixLogo.jsx";
+import WarningBanner from "./WarningBanner.jsx";
 import { context } from "../context/context.jsx";
 import usePageMeta from "../hooks/usePageMeta.jsx";
 
@@ -42,6 +43,8 @@ function NotFound() {
 
   return (
     <main className="relative flex min-h-[100dvh] flex-col overflow-hidden bg-[var(--pv-marketing-page)] text-slate-900">
+      <WarningBanner />
+
       {/* Ambient background */}
       <div aria-hidden="true" className="pointer-events-none absolute inset-0">
         <div className="absolute inset-0 bg-[linear-gradient(to_right,var(--pv-marketing-grid-line-soft)_1px,transparent_1px),linear-gradient(to_bottom,var(--pv-marketing-grid-line-soft)_1px,transparent_1px)] [background-size:52px_52px] [mask-image:radial-gradient(ellipse_65%_60%_at_50%_45%,var(--color-black)_55%,transparent_100%)]" />

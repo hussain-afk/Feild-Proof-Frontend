@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import usePageMeta from "../../hooks/usePageMeta.jsx";
+import WarningBanner from "../WarningBanner.jsx";
 import {
   ShieldCheck,
   Users,
@@ -38,7 +39,6 @@ import {
   Receipt,
   BarChart3,
   LogOut,
-  Check,
   Eye,
   Bell,
   RefreshCw,
@@ -215,6 +215,8 @@ function DocumentationPage() {
           </div>
         </div>
       </header>
+
+      <WarningBanner />
 
       <div className="mx-auto flex max-w-7xl gap-10 px-4 py-8 sm:px-6 lg:py-10">
         {/* Side nav — desktop */}

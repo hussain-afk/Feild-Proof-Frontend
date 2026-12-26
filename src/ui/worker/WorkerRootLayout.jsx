@@ -2,6 +2,7 @@ import { Outlet, useLocation } from "react-router-dom";
 import { useContext } from "react";
 import WorkerSidebar from "./components/Sidebar";
 import { DashboardTopBar } from "../DashboardKit.jsx";
+import WarningBanner from "../WarningBanner.jsx";
 import { context } from "../../context/context.jsx";
 import usePageMeta from "../../hooks/usePageMeta.jsx";
 
@@ -70,6 +71,7 @@ function WorkerLayout() {
           user={user}
           searchPlaceholder="Search my tasks..."
         />
+        <WarningBanner />
         <div className="min-w-0 flex-1">
           <Outlet />
         </div>

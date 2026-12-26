@@ -115,6 +115,10 @@ const AdminTicketsPage = lazyWithRetry(() =>
   import("../ui/admin/pages/TicketsPage.jsx")
 );
 
+const AdminWarningsPage = lazyWithRetry(() =>
+  import("../ui/admin/pages/WarningsPage.jsx")
+);
+
 const DocsPage = lazyWithRetry(() =>
   import("../ui/docs/Docs.jsx")
 );
@@ -594,6 +598,15 @@ const Routing = () => {
           element={
             <Page>
               <AdminTicketsPage />
+            </Page>
+          }
+        />
+
+        <Route
+          path="warnings"
+          element={
+            <Page>
+              <AdminWarningsPage />
             </Page>
           }
         />

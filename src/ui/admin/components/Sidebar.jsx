@@ -14,6 +14,7 @@ import {
   Banknote,
   Plus,
   Ticket,
+  Megaphone,
 } from "lucide-react";
 import useAuth from "../../../hooks/useAuth";
 import { context } from "../../../context/context.jsx";
@@ -115,6 +116,13 @@ function AdminSidebar() {
           label: "Support tickets",
           path: "/admin/tickets",
           icon: Ticket,
+          end: false,
+        },
+        {
+          id: "warnings",
+          label: "Warnings",
+          path: "/admin/warnings",
+          icon: Megaphone,
           end: false,
         },
         {
