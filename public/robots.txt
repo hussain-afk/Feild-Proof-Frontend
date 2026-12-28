@@ -3,6 +3,7 @@ User-agent: *
 Allow: /$
 Allow: /docs
 Disallow: /worker
+Disallow: /request
 Disallow: /manager
 Disallow: /admin
 Disallow: /pending

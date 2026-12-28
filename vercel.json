@@ -3,6 +3,8 @@
   "rewrites": [
     { "source": "/auth", "destination": "/index.html" },
     { "source": "/docs", "destination": "/index.html" },
+    { "source": "/request", "destination": "/index.html" },
+    { "source": "/request/(.*)", "destination": "/index.html" },
     { "source": "/pending", "destination": "/index.html" },
     { "source": "/banned", "destination": "/index.html" },
     { "source": "/offline", "destination": "/index.html" },
@@ -105,6 +107,10 @@
     },
     {
       "source": "/auth",
+      "headers": [{ "key": "X-Robots-Tag", "value": "noindex, nofollow" }]
+    },
+    {
+      "source": "/request/(.*)",
       "headers": [{ "key": "X-Robots-Tag", "value": "noindex, nofollow" }]
     },
     {
