@@ -17,9 +17,12 @@ import {
   Lock,
   CreditCard,
   LifeBuoy,
+  Inbox,
 } from "lucide-react";
 import useAuth from "../../../hooks/useAuth";
 import { context } from "../../../context/context.jsx";
+import { socket } from "../../../services/socket.js";
+import { getMyRequests } from "../../../api/customerRequest.api.js";
 import { NavLink } from "react-router-dom";
 import { canUseChatPlan, canUseReports } from "../../../utils/PlanAccess.jsx";
 import { initialsOf, focusRing } from "../../DashboardKit.jsx";
@@ -47,6 +50,7 @@ function UserAvatar({ user, className = "" }) {
 function ManagerSidebar() {
   const [isCollapsed, setIsCollapsed] = useState(false);
   const [isMobileOpen, setIsMobileOpen] = useState(false);
+  const [requestUnread, setRequestUnread] = useState(0);
 
   const {
     user,
@@ -73,6 +77,7 @@ function ManagerSidebar() {
     "pending-invites":
       (managerInvitations || []).length +
       (managerReceivedInvitations || []).length,
+    requests: requestUnread,
     chat: chatOpen ? Number(chatUnread?.total) || 0 : 0,
   };
 
@@ -102,6 +107,13 @@ function ManagerSidebar() {
     {
       title: "Work",
       items: [
+        {
+          id: "requests",
+          label: "Customer Requests",
+          path: "/manager/requests",
+          icon: Inbox,
+          end: false,
+        },
         {
           id: "verification",
           label: "Verification & Approval",
@@ -208,6 +220,36 @@ function ManagerSidebar() {
       document.body.style.overflow = prev;
     };
   }, [isMobileOpen]);
+
+  // Customer request unread badge — page khud bhi fetch karta hai, ye sirf count sync karta hai.
+  useEffect(() => {
+    let alive = true;
+
+    const refreshRequests = async () => {
+      try {
+        const data = await getMyRequests();
+        if (alive) setRequestUnread(Number(data?.unreadCount) || 0);
+      } catch {
+        // Badge best-effort hai; failure par purana count rehta hai.
+      }
+    };
+
+    const onRefresh = () => void refreshRequests();
+
+    void refreshRequests();
+    socket.on("customer-request:new", onRefresh);
+    socket.on("customer-request:read", onRefresh);
+    socket.on("connect", onRefresh);
+    window.addEventListener("customer-requests:changed", onRefresh);
+
+    return () => {
+      alive = false;
+      socket.off("customer-request:new", onRefresh);
+      socket.off("customer-request:read", onRefresh);
+      socket.off("connect", onRefresh);
+      window.removeEventListener("customer-requests:changed", onRefresh);
+    };
+  }, []);
 
   const rolePill = (
     <span className="inline-flex items-center gap-1.5 rounded-full border border-line bg-card px-2.5 py-0.5 text-[11px] font-medium text-ink2">

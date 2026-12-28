@@ -123,6 +123,14 @@ const DocsPage = lazyWithRetry(() =>
   import("../ui/docs/Docs.jsx")
 );
 
+const CustomerRequestForm = lazyWithRetry(() =>
+  import("../ui/public/CustomerRequestForm.jsx")
+);
+
+const CustomerRequestsPage = lazyWithRetry(() =>
+  import("../ui/manager/pages/CustomerRequests.jsx")
+);
+
 const NotFoundPage = lazyWithRetry(() =>
   import("../ui/NotFound.jsx")
 );
@@ -296,6 +304,17 @@ const Routing = () => {
         }
       />
 
+      {/* PUBLIC — customer request form (unique link per manager) */}
+
+      <Route
+        path="/request/:managerId"
+        element={
+          <Page>
+            <CustomerRequestForm />
+          </Page>
+        }
+      />
+
       {/* BANNED */}
 
       <Route
@@ -447,6 +466,15 @@ const Routing = () => {
           element={
             <Page>
               <VerificationPage />
+            </Page>
+          }
+        />
+
+        <Route
+          path="requests"
+          element={
+            <Page>
+              <CustomerRequestsPage />
             </Page>
           }
         />
