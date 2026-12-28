@@ -2,7 +2,7 @@ import { useContext, useMemo, useState } from "react";
 import { ArrowLeft, MessageCircle, Search, Users, X } from "lucide-react";
 import { context } from "../../../context/context.jsx";
 import ChatPanel from "../../ChatPannel.jsx";
-import { canUseChatPlan } from '../../../utils/PlanAccess.jsx';
+import { canUseChatPlan } from "../../../utils/PlanAccess.jsx";
 import ChatLocked from "../../ChatLocked.jsx";
 
 const AVATAR_COLORS = [
@@ -33,7 +33,7 @@ function ManagerChatPage() {
   const [search, setSearch] = useState("");
   const chatOpen = canUseChatPlan(mySubscription);
 
-  if (!chatOpen) return <ChatLocked />;
+  if (!chatOpen) return <ChatLocked isManager />;
 
   const selected = workers.find(
     (w) => String(w._id || w.id) === String(selectedId)

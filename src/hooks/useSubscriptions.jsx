@@ -4,11 +4,10 @@ import { cancelMySubscription, createCheckoutSession } from "../api/billing.api.
 import { context } from "../context/context.jsx";
 
 const useSubscriptions = () => {
-  const { setIsLoading, setMySubscription } = useContext(context);
+  const { setMySubscription } = useContext(context);
 
   const handleCancelSubscription = async () => {
     try {
-      setIsLoading(true);
       const response = await cancelMySubscription();
       setMySubscription(response?.data ?? null);
       toast.success("Subscription canceled successfully");
@@ -17,8 +16,6 @@ const useSubscriptions = () => {
         error.response?.data?.message || "Error canceling subscription"
       );
       throw error;
-    } finally {
-      setIsLoading(false);
     }
   };
 

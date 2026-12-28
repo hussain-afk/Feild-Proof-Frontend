@@ -139,6 +139,7 @@ function PlanCard({
   onPayManual,
   manualEnabled,
   safepayEnabled,
+  busy = false,
 }) {
   const [showAll, setShowAll] = useState(false);
 
@@ -227,9 +228,9 @@ function PlanCard({
           ) : free || safepayEnabled || !available ? (
             <button
               type="button"
-              disabled={!available}
+              disabled={!available || busy}
               onClick={() => onChoose(plan)}
-              className={`flex h-10 w-full items-center justify-center rounded-lg text-sm font-semibold disabled:cursor-not-allowed disabled:border-slate-200 disabled:bg-slate-100 disabled:text-slate-500 ${focusRing} ${
+              className={`flex h-10 w-full items-center justify-center gap-2 rounded-lg text-sm font-semibold disabled:cursor-not-allowed disabled:border-slate-200 disabled:bg-slate-100 disabled:text-slate-500 ${focusRing} ${
                 isBestValue
                   ? "bg-blue-600 text-white hover:bg-blue-700"
                   : free
@@ -237,11 +238,20 @@ function PlanCard({
                     : "border border-slate-300 bg-transparent text-slate-900 hover:bg-slate-100"
               }`}
             >
-              {available
-                ? free
-                  ? "Get started free"
-                  : "Choose this plan"
-                : "Not available"}
+              {busy ? (
+                <>
+                  <Loader2 size={16} className="animate-spin" />
+                  Redirecting...
+                </>
+              ) : available ? (
+                free ? (
+                  "Get started free"
+                ) : (
+                  "Choose this plan"
+                )
+              ) : (
+                "Not available"
+              )}
             </button>
           ) : (
             <div className="flex min-h-10 w-full items-center justify-center rounded-lg border border-dashed border-slate-200 bg-[var(--color-white)] px-3 text-center text-xs text-slate-500">
@@ -328,28 +338,38 @@ function PlanCard({
 /* Cancel Modal                                                         */
 /* ------------------------------------------------------------------ */
 
-function ConfirmCancel({ plan, onClose, onConfirm }) {
+function ConfirmCancel({ plan, onClose, onConfirm, busy = false }) {
   useEffect(() => {
-    const onKey = (e) => e.key === "Escape" && onClose();
+    const onKey = (e) => e.key === "Escape" && !busy && onClose();
+
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
 
     window.addEventListener("keydown", onKey);
 
-    return () => window.removeEventListener("keydown", onKey);
-  }, [onClose]);
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      window.removeEventListener("keydown", onKey);
+    };
+  }, [busy, onClose]);
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 px-4"
-      onClick={onClose}
+      className="fixed inset-0 z-[100] flex items-end justify-center bg-black/70 p-0 backdrop-blur-sm sm:items-center sm:p-4"
+      onClick={busy ? undefined : onClose}
     >
       <div
         role="dialog"
         aria-modal="true"
         aria-labelledby="cancel-title"
         onClick={(e) => e.stopPropagation()}
-        className="w-full max-w-sm overflow-hidden rounded-xl border border-slate-200 bg-[var(--color-white)] shadow-xl"
+        className="max-h-[calc(100vh-0.75rem)] w-full max-w-md overflow-y-auto overscroll-contain rounded-t-[22px] border border-slate-200 bg-[var(--color-white)] text-slate-900 shadow-2xl sm:max-h-[88vh] sm:rounded-2xl"
       >
-        <div className="p-6">
+        <div className="px-4 pb-1.5 pt-2.5 sm:hidden">
+          <span className="mx-auto block h-1 w-10 rounded-full bg-slate-200" />
+        </div>
+
+        <div className="p-5 sm:p-6">
           <div className="flex items-start justify-between">
             <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-rose-500/10 text-rose-600">
               <X size={18} />
@@ -358,31 +378,33 @@ function ConfirmCancel({ plan, onClose, onConfirm }) {
             <button
               type="button"
               onClick={onClose}
+              disabled={busy}
               aria-label="Close dialog"
-              className={`rounded-md p-1.5 text-slate-500 hover:bg-slate-100 hover:text-slate-900 ${focusRing}`}
+              className={`-mr-1.5 -mt-1.5 flex h-10 w-10 items-center justify-center rounded-xl text-slate-500 hover:bg-slate-100 hover:text-slate-900 disabled:cursor-not-allowed disabled:opacity-50 sm:m-0 sm:h-8 sm:w-8 sm:rounded-md ${focusRing}`}
             >
-              <X size={16} />
+              <X size={17} />
             </button>
           </div>
 
           <h2
             id="cancel-title"
-            className="mt-4 text-lg font-semibold capitalize text-slate-900"
+            className="mt-4 text-base font-semibold capitalize text-slate-900 sm:text-lg"
           >
             Cancel {plan.plan} plan?
           </h2>
 
-          <p className="mt-2 text-sm leading-6 text-slate-500">
+          <p className="mt-2 text-[13px] leading-6 text-slate-500 sm:text-sm">
             Your team will lose this plan&apos;s limits and benefits. You can
             subscribe again at any time.
           </p>
         </div>
 
-        <div className="flex flex-col-reverse gap-2 border-t border-slate-200 p-4 sm:flex-row sm:justify-end">
+        <div className="flex flex-col-reverse gap-2 border-t border-slate-200 px-4 pb-[max(1rem,env(safe-area-inset-bottom))] pt-4 sm:flex-row sm:justify-end sm:px-4 sm:pb-4">
           <button
             type="button"
             onClick={onClose}
-            className={`h-9 rounded-lg border border-slate-300 px-4 text-sm font-medium text-slate-400 hover:bg-slate-100 ${focusRing}`}
+            disabled={busy}
+            className={`h-11 w-full rounded-xl border border-slate-300 px-4 text-sm font-medium text-slate-500 hover:bg-slate-100 disabled:cursor-not-allowed disabled:opacity-50 sm:h-9 sm:w-auto sm:rounded-lg sm:text-slate-400 ${focusRing}`}
           >
             Keep my plan
           </button>
@@ -390,9 +412,17 @@ function ConfirmCancel({ plan, onClose, onConfirm }) {
           <button
             type="button"
             onClick={onConfirm}
-            className={`h-9 rounded-lg bg-rose-600 px-4 text-sm font-semibold text-white hover:bg-rose-500 ${focusRing}`}
+            disabled={busy}
+            className={`inline-flex h-11 w-full items-center justify-center gap-2 rounded-xl bg-rose-600 px-4 text-sm font-semibold text-white hover:bg-rose-500 disabled:cursor-not-allowed disabled:opacity-60 sm:h-9 sm:w-auto sm:rounded-lg ${focusRing}`}
           >
-            Yes, cancel
+            {busy ? (
+              <>
+                <Loader2 size={16} className="animate-spin" />
+                Canceling...
+              </>
+            ) : (
+              "Yes, cancel"
+            )}
           </button>
         </div>
       </div>
@@ -523,18 +553,18 @@ function ManualPaymentModal({ plan, config, onClose, onSubmitted }) {
         aria-modal="true"
         aria-labelledby="manual-payment-title"
         onClick={(event) => event.stopPropagation()}
-        className="max-h-[92vh] w-full max-w-xl overflow-y-auto rounded-t-2xl border border-slate-200 bg-[var(--color-white)] shadow-2xl sm:rounded-2xl"
+        className="flex max-h-[calc(100vh-0.75rem)] w-full max-w-xl flex-col overflow-hidden rounded-t-[22px] border border-slate-200 bg-[var(--color-white)] text-slate-900 shadow-2xl sm:max-h-[92dvh] sm:rounded-2xl"
       >
-        <div className="flex items-start justify-between gap-3 border-b border-slate-200 p-5">
-          <div>
+        <div className="flex shrink-0 items-start justify-between gap-3 border-b border-slate-200 p-4 sm:p-5">
+          <div className="min-w-0">
             <h2
               id="manual-payment-title"
-              className="text-lg font-semibold capitalize text-slate-900"
+              className="break-words text-base font-semibold capitalize text-slate-900 sm:text-lg"
             >
               Pay for {plan.plan} — {formatPrice(plan.price)}
             </h2>
 
-            <p className="mt-1 text-xs text-slate-500">
+            <p className="mt-1 text-[11.5px] leading-relaxed text-slate-500 sm:text-xs">
               Send the payment, then submit the transaction ID. An admin will
               verify it and activate your plan.
             </p>
@@ -545,13 +575,16 @@ function ManualPaymentModal({ plan, config, onClose, onSubmitted }) {
             onClick={onClose}
             disabled={submitting}
             aria-label="Close dialog"
-            className={`rounded-md p-1.5 text-slate-500 hover:bg-slate-100 hover:text-slate-900 disabled:opacity-50 ${focusRing}`}
+            className={`-mr-1 -mt-1 flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-slate-500 hover:bg-slate-100 hover:text-slate-900 disabled:opacity-50 sm:m-0 sm:h-8 sm:w-8 sm:rounded-md ${focusRing}`}
           >
-            <X size={16} />
+            <X size={18} />
           </button>
         </div>
 
-        <form onSubmit={handleSubmit} className="space-y-5 p-5">
+        <form
+          onSubmit={handleSubmit}
+          className="min-h-0 flex-1 touch-pan-y space-y-4 overflow-y-auto overscroll-contain p-4 pb-[max(1.25rem,env(safe-area-inset-bottom))] sm:space-y-5 sm:p-5"
+        >
           <fieldset>
             <legend className="text-[11px] font-medium uppercase tracking-wide text-slate-500">
               Payment method
@@ -743,7 +776,7 @@ function ManualPaymentModal({ plan, config, onClose, onSubmitted }) {
               type="button"
               onClick={onClose}
               disabled={submitting}
-              className={`h-10 rounded-lg border border-slate-300 px-4 text-sm font-medium text-slate-400 hover:bg-slate-100 disabled:opacity-50 ${focusRing}`}
+              className={`h-11 w-full rounded-xl border border-slate-300 px-4 text-sm font-medium text-slate-500 hover:bg-slate-100 disabled:opacity-50 sm:h-10 sm:w-auto sm:rounded-lg sm:text-slate-400 ${focusRing}`}
             >
               Cancel
             </button>
@@ -751,7 +784,7 @@ function ManualPaymentModal({ plan, config, onClose, onSubmitted }) {
             <button
               type="submit"
               disabled={submitting || methods.length === 0}
-              className={`inline-flex h-10 items-center justify-center gap-2 rounded-lg bg-amber-500 px-5 text-sm font-semibold text-slate-950 transition hover:bg-amber-500 disabled:cursor-not-allowed disabled:opacity-60 ${focusRing}`}
+              className={`inline-flex h-11 w-full items-center justify-center gap-2 rounded-xl bg-amber-500 px-5 text-sm font-semibold text-slate-950 transition hover:bg-amber-500 disabled:cursor-not-allowed disabled:opacity-60 sm:h-10 sm:w-auto sm:rounded-lg ${focusRing}`}
             >
               {submitting ? (
                 <Loader2 size={16} className="animate-spin" />
@@ -792,6 +825,8 @@ function AllPlans() {
   const [manualPlan, setManualPlan] = useState(null);
   const [myPayments, setMyPayments] = useState([]);
   const [safepayEnabled, setSafepayEnabled] = useState(true);
+  const [checkoutPlanId, setCheckoutPlanId] = useState(null);
+  const [canceling, setCanceling] = useState(false);
 
   useEffect(() => {
     let cancelled = false;
@@ -898,6 +933,8 @@ function AllPlans() {
   }, [searchParams, setSearchParams, setMySubscription, syncUser, refresh]);
 
   const handleChoosePlan = async (plan) => {
+    if (checkoutPlanId) return;
+
     if (isFreePlan(plan)) {
       toast("The Free plan is available on every account.");
       return;
@@ -910,16 +947,29 @@ function AllPlans() {
       return;
     }
 
+    setCheckoutPlanId(plan._id);
+
     try {
       await handleCreateCheckoutSession(plan._id);
     } catch (error) {
       console.error("Checkout Frontend Error:", error);
+      setCheckoutPlanId(null);
     }
   };
 
   const handleConfirmCancel = async () => {
-    await handleCancelSubscription();
-    setPlanToCancel(null);
+    if (canceling) return;
+
+    setCanceling(true);
+
+    try {
+      await handleCancelSubscription();
+      setPlanToCancel(null);
+    } catch {
+      // Error toast hook se aa chuka hai; modal khula rehta hai
+    } finally {
+      setCanceling(false);
+    }
   };
 
   const visiblePlans = useMemo(
@@ -1102,6 +1152,7 @@ function AllPlans() {
                   onPayManual={setManualPlan}
                   manualEnabled={manualEnabled}
                   safepayEnabled={safepayEnabled}
+                  busy={checkoutPlanId === plan._id}
                 />
               );
             })}
@@ -1133,8 +1184,9 @@ function AllPlans() {
       {planToCancel && (
         <ConfirmCancel
           plan={planToCancel}
-          onClose={() => setPlanToCancel(null)}
+          onClose={() => !canceling && setPlanToCancel(null)}
           onConfirm={handleConfirmCancel}
+          busy={canceling}
         />
       )}
 

@@ -1,5 +1,5 @@
 import { useContext, useEffect, useId, useRef, useState } from "react";
-import { Bell, MapPin, Trash2, Volume2 } from "lucide-react";
+import { Bell, Loader2, MapPin, Trash2, Volume2 } from "lucide-react";
 
 import { context } from "../context/context";
 import useNotification from "../hooks/useNotification";
@@ -25,7 +25,7 @@ const formatTimeAgo = (isoString) => {
 /* One notification row                                                 */
 /* ------------------------------------------------------------------ */
 
-function NotificationItem({ notification, onDelete }) {
+function NotificationItem({ notification, onDelete, deleting }) {
   const id = notification._id || notification.id;
   const unread = !notification.isRead;
   const location = notification.task?.siteLocation?.name;
@@ -63,11 +63,16 @@ function NotificationItem({ notification, onDelete }) {
           <button
             type="button"
             onClick={(event) => onDelete(event, id)}
+            disabled={deleting}
             title="Delete notification"
             aria-label="Delete notification"
-            className={`-mr-1 -mt-1 flex h-7 w-7 shrink-0 items-center justify-center rounded-lg text-ink3 transition hover:bg-rosebg hover:text-[var(--pv-dashboard-rose-text)] sm:opacity-0 sm:group-hover:opacity-100 sm:focus-visible:opacity-100 ${focusRing}`}
+            className={`-mr-1 -mt-1 flex h-7 w-7 shrink-0 items-center justify-center rounded-lg text-ink3 transition hover:bg-rosebg hover:text-[var(--pv-dashboard-rose-text)] disabled:cursor-not-allowed disabled:opacity-50 sm:opacity-0 sm:group-hover:opacity-100 sm:focus-visible:opacity-100 ${focusRing}`}
           >
-            <Trash2 className="h-3.5 w-3.5" strokeWidth={1.7} />
+            {deleting ? (
+              <Loader2 className="h-3.5 w-3.5 animate-spin" />
+            ) : (
+              <Trash2 className="h-3.5 w-3.5" strokeWidth={1.7} />
+            )}
           </button>
         </div>
 
@@ -110,6 +115,7 @@ function NotificationDropdown() {
 
   const [notifOpen, setNotifOpen] = useState(false);
   const [panelTop, setPanelTop] = useState(72);
+  const [deletingId, setDeletingId] = useState(null);
 
   const notifRef = useRef(null);
   const bellRef = useRef(null);
@@ -180,19 +186,33 @@ function NotificationDropdown() {
     };
   }, [notifOpen]);
 
-  const handleDelete = (event, notificationId) => {
+  const handleDelete = async (event, notificationId) => {
     event.stopPropagation();
-    handleDeleteNotification(notificationId);
+
+    if (!notificationId || deletingId) return;
+
+    setDeletingId(notificationId);
+
+    try {
+      await handleDeleteNotification(notificationId);
+    } finally {
+      setDeletingId(null);
+    }
   };
 
   const renderItems = (items) =>
-    items.map((notification) => (
-      <NotificationItem
-        key={notification._id || notification.id}
-        notification={notification}
-        onDelete={handleDelete}
-      />
-    ));
+    items.map((notification) => {
+      const id = notification._id || notification.id;
+
+      return (
+        <NotificationItem
+          key={id}
+          notification={notification}
+          onDelete={handleDelete}
+          deleting={deletingId === id}
+        />
+      );
+    });
 
   return (
     <>

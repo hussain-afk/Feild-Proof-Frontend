@@ -4,11 +4,10 @@ import { context } from "../context/context.jsx";
 import toast from "react-hot-toast";
 
 const useTasks = () => {
-  const { setIsCreateTaskModalOpen, setIsLoading } = useContext(context);
+  const { setIsCreateTaskModalOpen } = useContext(context);
 
   const handleCreateTask = async (taskData) => {
     try {
-      setIsLoading(true);
       const response = await createTask(taskData);
       setIsCreateTaskModalOpen(false);
       toast.success("Task created successfully");
@@ -20,14 +19,11 @@ const useTasks = () => {
           "Failed to create task"
       );
       console.error("Error creating task:", error);
-    } finally {
-      setIsLoading(false);
     }
   };
 
   const handleDeleteTask = async (taskId) => {
     try {
-      setIsLoading(true);
       const response = await deleteTask(taskId);
       toast.success("Task deleted successfully");
       return response;
@@ -38,8 +34,6 @@ const useTasks = () => {
           "Failed to delete task"
       );
       console.error("Error deleting task:", error);
-    } finally {
-      setIsLoading(false);
     }
   };
 

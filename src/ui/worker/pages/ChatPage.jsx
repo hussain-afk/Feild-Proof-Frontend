@@ -1,42 +1,20 @@
-import { useContext, useEffect, useState } from "react";
+import { useContext } from "react";
 import { Link } from "react-router-dom";
 import { context } from "../../../context/context.jsx";
 import ChatPanel from "../../ChatPannel.jsx";
-import ChatLocked from "../../ChatLocked.jsx"; // apna path set karo
-import { getMessages } from "../../../api/chat.api.js"; // apna api path
+import ChatLocked from "../../ChatLocked.jsx";
+import { canUseChatPlan } from "../../../utils/PlanAccess.jsx";
 import { ArrowRight, MessageCircle, Users } from "lucide-react";
 
 function WorkerChatPage() {
   const { user } = useContext(context);
-  const [locked, setLocked] = useState(false);
 
   const managerId = user?.managerId?._id || user?.managerId;
   const managerName = user?.managerId?.name || "Your manager";
   const managerAvatar =
     user?.managerId?.avatar || user?.managerId?.profilePic || "";
   const myUserId = user?._id || user?.id;
-
-  // Plan check: free team → 403 → lock screen
-  useEffect(() => {
-    if (!managerId) return;
-
-    let stop = false;
-
-    (async () => {
-      try {
-        await getMessages(managerId);
-      } catch (err) {
-        if (stop) return;
-        if (err?.response?.status === 403) {
-          setLocked(true);
-        }
-      }
-    })();
-
-    return () => {
-      stop = true;
-    };
-  }, [managerId]);
+  const chatOpen = canUseChatPlan(user?.managerId?.subscription);
 
   if (!managerId) {
     return (
@@ -59,7 +37,9 @@ function WorkerChatPage() {
     );
   }
 
-  if (locked) {
+  // Team chat Pro/Enterprise/Trial plan par hi milta hai. Manager Free/Basic
+  // ya expired plan par ho to worker bhi message nahi bhej sakta.
+  if (!chatOpen) {
     return <ChatLocked isManager={false} />;
   }
 

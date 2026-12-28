@@ -18,6 +18,24 @@ export const getWorkerInvitations = async () => {
     }
 }
 
+export const getWorkerSentInvitations = async () => {
+    try {
+        const res = await api.get("/worker-sent-invitations");
+        return res.data;
+    } catch (error) {
+        throw error.response?.data || error;
+    }
+}
+
+export const getAvailableManagers = async () => {
+    try {
+        const res = await api.get("/available-managers");
+        return res.data;
+    } catch (error) {
+        throw error.response?.data || error;
+    }
+}
+
 export const getManagerInvitations = async () => {
     try {
         const res = await api.get("/manager-invitations");
@@ -27,9 +45,27 @@ export const getManagerInvitations = async () => {
     }
 }
 
+export const getManagerReceivedInvitations = async () => {
+    try {
+        const res = await api.get("/manager-received-invitations");
+        return res.data;
+    } catch (error) {
+        throw error.response?.data || error;
+    }
+}
+
 export const inviteWorker = async (workerId) => {
     try {
         const res = await api.post("/invite", { workerId });
+        return res.data;
+    } catch (error) {
+        throw error.response?.data || error;
+    }
+}
+
+export const inviteManager = async (managerId) => {
+    try {
+        const res = await api.post("/invite", { managerId });
         return res.data;
     } catch (error) {
         throw error.response?.data || error;

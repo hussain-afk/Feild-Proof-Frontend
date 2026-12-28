@@ -5,6 +5,7 @@ import {
   CalendarDays,
   LayoutGrid,
   List,
+  Loader2,
   Mail,
   Phone,
   Search,
@@ -82,18 +83,27 @@ function WorkerAvatar({ worker, size = "h-14 w-14" }) {
   );
 }
 
-function InviteButton({ worker, onInvite, compact }) {
+function InviteButton({ worker, onInvite, compact, loading, disabled }) {
   return (
     <button
       type="button"
       onClick={() => onInvite(worker)}
+      disabled={disabled}
       aria-label={`Invite ${worker.name || "worker"}`}
-      className={`inline-flex shrink-0 items-center justify-center gap-2 rounded-xl bg-blue-600 text-sm font-medium text-white transition hover:bg-blue-700 active:scale-[0.98] ${focusRing} ${
+      className={`inline-flex shrink-0 items-center justify-center gap-2 rounded-xl bg-blue-600 text-sm font-medium text-white transition hover:bg-blue-700 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-60 ${focusRing} ${
         compact ? "h-9 px-4" : "h-11 w-full px-4"
       }`}
     >
-      <UserPlus className="h-4 w-4" />
-      {compact ? "Invite" : "Invite to my team"}
+      {loading ? (
+        <Loader2 className="h-4 w-4 animate-spin" />
+      ) : (
+        <UserPlus className="h-4 w-4" />
+      )}
+      {loading
+        ? "Sending..."
+        : compact
+          ? "Invite"
+          : "Invite to my team"}
     </button>
   );
 }
@@ -125,6 +135,7 @@ function AvalaibleWorkers() {
 
   const [search, setSearch] = useState("");
   const [view, setView] = useState("grid");
+  const [invitingId, setInvitingId] = useState(null);
 
   if (isLoading) {
     return (
@@ -140,8 +151,16 @@ function AvalaibleWorkers() {
     ? availableWorkers
     : availableWorkers?.workers || [];
 
-  const handleInvite = (worker) => {
-    handleInviteWorker(worker._id);
+  const handleInvite = async (worker) => {
+    if (!worker?._id || invitingId) return;
+
+    setInvitingId(worker._id);
+
+    try {
+      await handleInviteWorker(worker._id);
+    } finally {
+      setInvitingId(null);
+    }
   };
 
   // Search sirf screen par list chhoti karti hai (koi API call nahi)
@@ -307,7 +326,12 @@ function AvalaibleWorkers() {
                     )}
 
                     <div className="mt-5 flex-1" />
-                    <InviteButton worker={worker} onInvite={handleInvite} />
+                    <InviteButton
+                      worker={worker}
+                      onInvite={handleInvite}
+                      loading={invitingId === worker._id}
+                      disabled={Boolean(invitingId)}
+                    />
                   </li>
                 ))}
               </ul>
@@ -335,7 +359,13 @@ function AvalaibleWorkers() {
                       {worker.createdAt ? timeAgo(worker.createdAt) : ""}
                     </div>
 
-                    <InviteButton worker={worker} onInvite={handleInvite} compact />
+                    <InviteButton
+                      worker={worker}
+                      onInvite={handleInvite}
+                      compact
+                      loading={invitingId === worker._id}
+                      disabled={Boolean(invitingId)}
+                    />
                   </li>
                 ))}
               </ul>

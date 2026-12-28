@@ -328,10 +328,10 @@ function Lightbox({ media, onClose }) {
       aria-modal="true"
       aria-label={`Preview of ${media.name}`}
       onClick={onClose}
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/85 p-4 backdrop-blur-sm"
+      className="fixed inset-0 z-[100] flex items-center justify-center bg-black/85 p-3 pt-[max(0.75rem,env(safe-area-inset-top))] backdrop-blur-sm"
     >
       <div
-        className="absolute right-4 top-4 flex gap-2"
+        className="absolute right-3 top-[max(0.75rem,env(safe-area-inset-top))] flex gap-2"
         onClick={(e) => e.stopPropagation()}
       >
         <a
@@ -353,7 +353,7 @@ function Lightbox({ media, onClose }) {
         src={media.url}
         alt={media.name}
         onClick={(e) => e.stopPropagation()}
-        className="max-h-[90vh] max-w-[95vw] rounded-xl object-contain shadow-2xl"
+        className="max-h-[85vh] max-h-[85dvh] max-w-[96vw] rounded-xl object-contain shadow-2xl"
       />
     </div>
   );

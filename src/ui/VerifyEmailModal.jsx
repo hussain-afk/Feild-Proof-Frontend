@@ -13,7 +13,7 @@ const RESEND_SECONDS = 60;
 const CODE_LENGTH = 6;
 
 const inputClass =
-  "w-full h-10 rounded-lg bg-[var(--color-white)] border border-slate-200 px-3 text-sm text-slate-900 placeholder:text-slate-500 outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 disabled:cursor-not-allowed disabled:opacity-50";
+  "w-full h-11 rounded-xl bg-[var(--color-white)] border border-slate-200 px-3 text-sm text-slate-900 placeholder:text-slate-500 outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 disabled:cursor-not-allowed disabled:opacity-50 sm:h-10 sm:rounded-lg";
 
 const getErrorMessage = (error, fallback) =>
   error?.response?.data?.message || error?.message || fallback;
@@ -25,6 +25,7 @@ function VerifyEmailModal({ isOpen, onClose, email, onVerified }) {
       onClose={onClose}
       title="Verify your email"
       subtitle="We will send a 6 digit code to confirm this email is yours."
+      maxWidth="max-w-lg"
     >
       {/* Band hone par form hat jata hai, is liye har baar fresh shuru hota hai */}
       {isOpen && <VerifyForm email={email} onClose={onClose} onVerified={onVerified} />}
@@ -102,18 +103,18 @@ function VerifyForm({ email, onClose, onVerified }) {
   const canVerify = codeSent && code.length === CODE_LENGTH && !isVerifying;
 
   return (
-    <form onSubmit={handleVerify} className="space-y-4">
+    <form onSubmit={handleVerify} className="space-y-3.5 sm:space-y-4">
       {/* ===== Step 1: email aur "Send code" ===== */}
       <div>
-        <label htmlFor="verify-email" className="mb-1.5 block text-sm font-medium text-slate-800">
+        <label htmlFor="verify-email" className="mb-1.5 block text-[13px] font-medium text-slate-800 sm:text-sm">
           Email address
         </label>
         <div className="relative">
           <Mail className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500" />
           {/* Sirf aapki apni account wali email verify hoti hai, is liye ye badli nahi ja sakti */}
-          <input id="verify-email" type="email" value={email} disabled className={`${inputClass} pl-10`} />
+          <input id="verify-email" type="email" value={email || ""} disabled className={`${inputClass} pl-10`} />
         </div>
-        <p className="mt-1.5 text-xs text-slate-500">
+        <p className="mt-1.5 text-[11.5px] leading-relaxed text-slate-500 sm:text-xs">
           To verify a different email, change it in your profile and save first.
         </p>
       </div>
@@ -122,7 +123,7 @@ function VerifyForm({ email, onClose, onVerified }) {
         type="button"
         onClick={handleSendCode}
         disabled={!canSend}
-        className="flex h-10 w-full items-center justify-center gap-2 rounded-lg bg-blue-600 text-sm font-medium text-white transition hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-50"
+        className="flex h-11 w-full items-center justify-center gap-2 rounded-xl bg-blue-600 text-sm font-medium text-white transition active:scale-[0.99] hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-50 sm:h-10 sm:rounded-lg"
       >
         {isSending ? (
           <>
@@ -138,7 +139,7 @@ function VerifyForm({ email, onClose, onVerified }) {
 
       {/* ===== Step 2: code aur "Verify" (code bhejne ke baad khulte hain) ===== */}
       <div className="border-t border-slate-200 pt-4">
-        <label htmlFor="verify-code" className="mb-1.5 block text-sm font-medium text-slate-800">
+        <label htmlFor="verify-code" className="mb-1.5 block text-[13px] font-medium text-slate-800 sm:text-sm">
           Verification code
         </label>
         <div className="relative">
@@ -147,6 +148,7 @@ function VerifyForm({ email, onClose, onVerified }) {
             id="verify-code"
             type="text"
             inputMode="numeric"
+            pattern="[0-9]*"
             autoComplete="one-time-code"
             maxLength={CODE_LENGTH}
             value={code}
@@ -160,27 +162,27 @@ function VerifyForm({ email, onClose, onVerified }) {
       </div>
 
       {info && !error && (
-        <p className="flex items-start gap-2 rounded-lg border border-blue-500/20 bg-blue-600/10 px-3 py-2.5 text-xs text-blue-700">
+        <p className="flex items-start gap-2 rounded-xl border border-blue-500/20 bg-blue-600/10 px-3 py-2.5 text-xs leading-relaxed text-blue-700 sm:rounded-lg">
           <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0" />
-          <span>{info}</span>
+          <span className="min-w-0 break-words">{info}</span>
         </p>
       )}
 
       {error && (
         <p
           role="alert"
-          className="flex items-start gap-2 rounded-lg border border-red-500/20 bg-red-500/10 px-3 py-2.5 text-xs text-red-700"
+          className="flex items-start gap-2 rounded-xl border border-red-500/20 bg-red-500/10 px-3 py-2.5 text-xs leading-relaxed text-red-700 sm:rounded-lg"
         >
           <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
-          <span>{error}</span>
+          <span className="min-w-0 break-words">{error}</span>
         </p>
       )}
 
-      <div className="flex gap-2">
+      <div className="flex flex-col-reverse gap-2 pt-1 sm:flex-row">
         <button
           type="button"
           onClick={handleCancel}
-          className="h-10 flex-1 rounded-lg border border-slate-300 bg-slate-100 text-sm font-medium text-slate-400 transition hover:bg-slate-200"
+          className="h-11 flex-1 rounded-xl border border-slate-300 bg-slate-100 text-sm font-medium text-slate-500 transition hover:bg-slate-200 active:scale-[0.99] sm:h-10 sm:rounded-lg sm:text-slate-400"
         >
           Cancel
         </button>
@@ -188,7 +190,7 @@ function VerifyForm({ email, onClose, onVerified }) {
         <button
           type="submit"
           disabled={!canVerify}
-          className="flex h-10 flex-1 items-center justify-center gap-2 rounded-lg bg-emerald-600 text-sm font-medium text-white transition hover:bg-emerald-500 disabled:cursor-not-allowed disabled:opacity-50"
+          className="flex h-11 flex-1 items-center justify-center gap-2 rounded-xl bg-emerald-600 text-sm font-medium text-white transition active:scale-[0.99] hover:bg-emerald-500 disabled:cursor-not-allowed disabled:opacity-50 sm:h-10 sm:rounded-lg"
         >
           {isVerifying ? (
             <>

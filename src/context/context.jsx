@@ -29,7 +29,10 @@ import { getUnreadCounts } from "../api/chat.api.js";
 
 import {
   getWorkerInvitations,
+  getWorkerSentInvitations,
+  getAvailableManagers,
   getManagerInvitations,
+  getManagerReceivedInvitations,
 } from "../api/invitation.api.js";
 
 import { getMySubscription } from "../api/billing.api.js";
@@ -81,7 +84,10 @@ const ContextProvider = ({ children }) => {
   const [myRejectedTasks, setMyRejectedTasks] = useState([]);
   const [availableWorkers, setAvailableWorkers] = useState([]);
   const [myInvitations, setMyInvitations] = useState([]);
+  const [mySentInvitations, setMySentInvitations] = useState([]);
+  const [availableManagers, setAvailableManagers] = useState([]);
   const [managerInvitations, setManagerInvitations] = useState([]);
+  const [managerReceivedInvitations, setManagerReceivedInvitations] = useState([]);
 
   const [mySubscription, setMySubscription] = useState(null);
   const [allPlans, setAllPlans] = useState([]);
@@ -201,16 +207,12 @@ const ContextProvider = ({ children }) => {
   }, []);
 
   const fetchRoleData = useCallback(
-    async (userRole, options = {}) => {
+    async (userRole) => {
       if (!userRole) return;
 
       // Requests shuru hone se PEHLE time stamp — warna socket connect
       // (jo load ke doran hota hai) isi data ko dobara fetch kar deta hai.
       lastFetch.current = Date.now();
-
-      if (options.showLoader) {
-        setIsLoading(true);
-      }
 
       try {
         if (userRole === "manager") {
@@ -224,6 +226,7 @@ const ContextProvider = ({ children }) => {
             getAllPlans(),
             getNotifications(),
             getUnreadCounts(),
+            getManagerReceivedInvitations(),
           ]);
 
           setAllTasks(ok(res[0]) || []);
@@ -249,6 +252,8 @@ const ContextProvider = ({ children }) => {
             });
           }
 
+          setManagerReceivedInvitations(ok(res[9]) || []);
+
           await fetchReviewedTasks();
         }
 
@@ -258,6 +263,8 @@ const ContextProvider = ({ children }) => {
             getNotifications(),
             getWorkerInvitations(),
             getUnreadCounts(),
+            getWorkerSentInvitations(),
+            getAvailableManagers(),
           ]);
 
           setMyTasks(ok(res[0]) || []);
@@ -271,6 +278,9 @@ const ContextProvider = ({ children }) => {
               byUser: unread.byUser || {},
             });
           }
+
+          setMySentInvitations(ok(res[4]) || []);
+          setAvailableManagers(ok(res[5]) || []);
 
           await fetchReviewedTasks();
         }
@@ -292,10 +302,6 @@ const ContextProvider = ({ children }) => {
         lastFetch.current = Date.now();
       } catch {
         // silent
-      } finally {
-        if (options.showLoader) {
-          setIsLoading(false);
-        }
       }
     },
     [fetchReviewedTasks]
@@ -614,6 +620,12 @@ const ContextProvider = ({ children }) => {
       }
 
       syncRef.current?.(data.user);
+
+      // Worker ka manager badla (invite accept) to tasks/team data turant refresh karo.
+      if (roleRef.current === "worker" && data.user?.managerId) {
+        lastFetch.current = 0;
+        refreshRef.current?.({ force: true });
+      }
     };
 
     const debounced = (fn) => {
@@ -659,9 +671,12 @@ const ContextProvider = ({ children }) => {
 
     const reloadWorkerInvites = debounced(async () => {
       try {
-        setMyInvitations(
-          (await getWorkerInvitations()) || []
-        );
+        const [incoming, sent] = await Promise.all([
+          getWorkerInvitations(),
+          getWorkerSentInvitations(),
+        ]);
+        setMyInvitations(incoming || []);
+        setMySentInvitations(sent || []);
       } catch {
         // silent
       }
@@ -669,9 +684,12 @@ const ContextProvider = ({ children }) => {
 
     const reloadManagerInvites = debounced(async () => {
       try {
-        setManagerInvitations(
-          (await getManagerInvitations()) || []
-        );
+        const [sent, received] = await Promise.all([
+          getManagerInvitations(),
+          getManagerReceivedInvitations(),
+        ]);
+        setManagerInvitations(sent || []);
+        setManagerReceivedInvitations(received || []);
       } catch {
         // silent
       }
@@ -721,6 +739,29 @@ const ContextProvider = ({ children }) => {
 
     const handleSubscriptionUpdate = (data) => {
       if (!data) return;
+
+      // Worker ke liye ye uske manager ki subscription hai — usi se team chat
+      // ka lock/unlock decide hota hai.
+      if (roleRef.current === "worker") {
+        setUser((prev) => {
+          if (!prev?.managerId) return prev;
+
+          const manager =
+            typeof prev.managerId === "object"
+              ? prev.managerId
+              : { _id: prev.managerId };
+
+          return {
+            ...prev,
+            managerId: {
+              ...manager,
+              subscription: data,
+            },
+          };
+        });
+        return;
+      }
+
       setMySubscription(data);
     };
 
@@ -753,6 +794,7 @@ const ContextProvider = ({ children }) => {
       socket.on("my_workers_updated", reloadWorkers);
       socket.on("available_workers_updated", reloadAvailable);
       socket.on("manager_invites_updated", reloadManagerInvites);
+      socket.on("invite_received", reloadManagerInvites);
       socket.on("invite_updated", reloadManagerInvites);
       socket.on("subscription", handleSubscriptionUpdate);
       socket.on("plans_updated", reloadPlans);
@@ -761,6 +803,7 @@ const ContextProvider = ({ children }) => {
     if (role === "worker") {
       socket.on("invite_received", reloadWorkerInvites);
       socket.on("invite_updated", reloadWorkerInvites);
+      socket.on("subscription", handleSubscriptionUpdate);
     }
 
     if (role === "manager" || role === "worker") {
@@ -803,6 +846,8 @@ const ContextProvider = ({ children }) => {
       socket.off("available_workers_updated", reloadAvailable);
       socket.off("manager_invites_updated", reloadManagerInvites);
       socket.off("invite_updated", reloadManagerInvites);
+      socket.off("invite_updated", reloadWorkerInvites);
+      socket.off("invite_received", reloadManagerInvites);
       socket.off("invite_received", reloadWorkerInvites);
       socket.off("admin_info_updated", reloadAdminInfos);
       socket.off("manager_requests_updated", reloadManagerRequests);
@@ -866,8 +911,8 @@ const ContextProvider = ({ children }) => {
           verificationStatus,
           setVerificationStatus,
 
+          // Sirf app boot ke liye — har action apna local loader rakhta hai.
           isLoading,
-          setIsLoading,
 
           isRefreshing,
           setIsRefreshing,
@@ -896,8 +941,17 @@ const ContextProvider = ({ children }) => {
           myInvitations,
           setMyInvitations,
 
+          mySentInvitations,
+          setMySentInvitations,
+
+          availableManagers,
+          setAvailableManagers,
+
           managerInvitations,
           setManagerInvitations,
+
+          managerReceivedInvitations,
+          setManagerReceivedInvitations,
 
           mySubscription,
           setMySubscription,
@@ -923,22 +977,23 @@ const ContextProvider = ({ children }) => {
         onClose={dismissVerifyModal}
         title="Verify your email"
         subtitle="Confirm your email to unlock all features."
+        maxWidth="max-w-lg"
       >
         <div className="flex flex-col items-center text-center">
-          <div className="mb-4 flex h-14 w-14 items-center justify-center rounded-2xl border border-blue-500/20 bg-blue-600/10">
-            <MailWarning className="h-7 w-7 text-blue-600" />
+          <div className="mb-3.5 flex h-12 w-12 items-center justify-center rounded-2xl border border-blue-500/20 bg-blue-600/10 sm:mb-4 sm:h-14 sm:w-14">
+            <MailWarning className="h-6 w-6 text-blue-600 sm:h-7 sm:w-7" />
           </div>
 
-          <h2 className="text-lg font-semibold text-slate-900">
+          <h2 className="text-base font-semibold text-slate-900 sm:text-lg">
             Email verification required
           </h2>
 
-          <p className="mt-2 max-w-sm text-sm leading-relaxed text-slate-500">
+          <p className="mt-2 max-w-sm text-[13px] leading-relaxed text-slate-500 sm:text-sm">
             Please verify your email address to unlock all features of your
             account. Go to your profile to verify.
           </p>
 
-          <div className="mt-5 w-full rounded-xl border border-slate-200 bg-[var(--color-white)] px-4 py-3 text-left">
+          <div className="mt-4 w-full rounded-xl border border-slate-200 bg-[var(--color-white)] px-3.5 py-3 text-left sm:mt-5 sm:px-4">
             <p className="text-xs font-medium text-slate-400">
               Can&apos;t find the email?
             </p>

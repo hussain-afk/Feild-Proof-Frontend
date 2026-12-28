@@ -17,6 +17,7 @@ import {
 import useAuth from "../../../hooks/useAuth";
 import { context } from "../../../context/context.jsx";
 import { NavLink } from "react-router-dom";
+import { canUseChatPlan } from "../../../utils/PlanAccess.jsx";
 import { initialsOf, focusRing } from "../../DashboardKit.jsx";
 
 function UserAvatar({ user, className = "" }) {
@@ -47,6 +48,8 @@ function WorkerSidebar() {
   const { logout } = useAuth();
 
   const isFreeWorker = !user?.managerId;
+  // Chat tabhi unlocked hai jab manager ke paas active chat-capable plan ho.
+  const chatOpen = !isFreeWorker && canUseChatPlan(user?.managerId?.subscription);
   const profilePath = user?._id ? `/worker/me/${user._id}` : "/worker";
 
   // Sidebar badges (sirf real pending/unread numbers)
@@ -55,7 +58,7 @@ function WorkerSidebar() {
       (t) => t?.status === "pending" || t?.status === "rejected"
     ).length,
     "my-invites": (myInvitations || []).length,
-    chat: isFreeWorker ? 0 : Number(chatUnread?.total) || 0,
+    chat: chatOpen ? Number(chatUnread?.total) || 0 : 0,
   };
 
   const onLogout = async () => {
@@ -276,16 +279,23 @@ function WorkerSidebar() {
               <ul className="space-y-0.5">
                 {section.items.map((item) => {
                   const Icon = item.icon;
-                  const locked = isFreeWorker && item.needsTeam;
+                  const teamLocked = isFreeWorker && item.needsTeam;
+                  const planLocked =
+                    !isFreeWorker && item.id === "chat" && !chatOpen;
+                  const locked = teamLocked || planLocked;
 
                   if (locked) {
                     return (
                       <li key={item.id}>
                         <div
                           title={
-                            showLabels
-                              ? "Join a team to unlock"
-                              : `${item.label} · Join a team`
+                            planLocked
+                              ? showLabels
+                                ? "Ask your manager to upgrade the team plan"
+                                : `${item.label} · Pro only`
+                              : showLabels
+                                ? "Join a team to unlock"
+                                : `${item.label} · Join a team`
                           }
                           aria-disabled="true"
                           className={`flex min-h-[36px] cursor-not-allowed items-center gap-2.5 rounded-[9px] text-[12.5px] font-medium text-ink3 ${
@@ -303,7 +313,13 @@ function WorkerSidebar() {
                               <span className="min-w-0 flex-1 leading-[1.3]">
                                 {item.label}
                               </span>
-                              <Lock className="h-3.5 w-3.5 shrink-0" />
+                              {planLocked ? (
+                                <span className="shrink-0 rounded-full bg-amberbg px-1.5 py-px text-[10px] font-semibold text-[var(--pv-dashboard-amber-text)]">
+                                  Pro
+                                </span>
+                              ) : (
+                                <Lock className="h-3.5 w-3.5 shrink-0" />
+                              )}
                             </>
                           )}
                           {!showLabels && (

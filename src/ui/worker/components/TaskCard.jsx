@@ -95,6 +95,7 @@ const WorkerTaskCard = ({ task, onCheckIn, onCheckOut }) => {
   const taskDone = task?.status === "completed";
   const taskRejected = task?.status === "rejected";
   const taskApproved = task?.status === "approved";
+  const taskOverdue = task?.status === "overdue";
 
   const hasCheckedOut = myProgress ? myProgress === "checked_out" : taskDone;
 
@@ -104,8 +105,9 @@ const WorkerTaskCard = ({ task, onCheckIn, onCheckOut }) => {
       task?.status === "in_progress" ||
       Boolean(task?.isCheckedIn);
 
-  // A rejected task is not locked: the worker can check in again with a new photo
-  const isLocked = hasCheckedOut || taskApproved;
+  // A rejected task is not locked: the worker can check in again with a new photo.
+  // An expired task (due date passed) is locked for good.
+  const isLocked = hasCheckedOut || taskApproved || taskOverdue;
 
   const rejectionReason = taskRejected ? task?.rejectionReason || "" : "";
 
@@ -148,6 +150,17 @@ const WorkerTaskCard = ({ task, onCheckIn, onCheckOut }) => {
         >
           <X className="h-3.5 w-3.5" />
           Rejected
+        </span>
+      );
+    }
+
+    if (taskOverdue) {
+      return (
+        <span
+          className={`${BADGE_STYLE} border-transparent bg-rosebg text-[var(--pv-dashboard-rose-text)]`}
+        >
+          <AlertCircle className="h-3.5 w-3.5" />
+          Expired
         </span>
       );
     }
@@ -295,6 +308,22 @@ const WorkerTaskCard = ({ task, onCheckIn, onCheckOut }) => {
               </p>
               <p className="mt-1.5 break-words text-xs leading-relaxed text-[var(--pv-dashboard-rose-deep)]">
                 {rejectionReason}
+              </p>
+            </div>
+          </div>
+        )}
+
+        {/* EXPIRED */}
+        {taskOverdue && (
+          <div className="px-5 pt-4">
+            <div className="rounded-[10px] border border-[var(--pv-dashboard-rose-border)] bg-rosebg p-3">
+              <p className="flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-[0.08em] text-[var(--pv-dashboard-rose-text)]">
+                <AlertCircle className="h-3.5 w-3.5 shrink-0" />
+                Task expired
+              </p>
+              <p className="mt-1.5 break-words text-xs leading-relaxed text-[var(--pv-dashboard-rose-deep)]">
+                The due date has passed, so check-in and check-out are no longer
+                available for this task.
               </p>
             </div>
           </div>
@@ -522,7 +551,12 @@ const WorkerTaskCard = ({ task, onCheckIn, onCheckOut }) => {
                       : "border border-btnborder bg-btn text-[var(--pv-dashboard-button-text)] hover:bg-accentdeep active:scale-[0.99]"
               }`}
             >
-              {taskApproved ? (
+              {taskOverdue ? (
+                <>
+                  <AlertCircle className="h-4 w-4 text-[var(--pv-dashboard-rose-text)]" />
+                  Expired
+                </>
+              ) : taskApproved ? (
                 <>
                   <CheckCircle2 className="h-4 w-4 text-[var(--pv-dashboard-sage-text)]" />
                   Approved
@@ -535,7 +569,7 @@ const WorkerTaskCard = ({ task, onCheckIn, onCheckOut }) => {
               ) : isProcessing ? (
                 <>
                   <Navigation className="h-4 w-4 animate-spin" />
-                  Locating...
+                  {isCheckedIn ? "Checking out..." : "Checking in..."}
                 </>
               ) : !imageFile ? (
                 <>

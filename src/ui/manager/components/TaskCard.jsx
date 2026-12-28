@@ -8,6 +8,7 @@ import {
   Navigation,
   ExternalLink,
   Trash2,
+  Loader2,
   Mail,
   Radio,
   Users,
@@ -32,6 +33,7 @@ const hasCoordinates = (loc) => {
 
 function ManagerTaskCard({ task, onViewDetails, onSeeLive }) {
   const [isWorkersOpen, setIsWorkersOpen] = useState(false);
+  const [isDeleting, setIsDeleting] = useState(false);
 
   const {
     _id,
@@ -90,6 +92,15 @@ function ManagerTaskCard({ task, onViewDetails, onSeeLive }) {
       );
     }
 
+    if (status === "overdue") {
+      return (
+        <span className="inline-flex items-center gap-1.5 rounded-lg border border-rose-500/25 bg-rose-500/10 px-2.5 py-1 text-[11px] font-medium text-rose-700">
+          <AlertCircle className="h-3.5 w-3.5" />
+          Expired
+        </span>
+      );
+    }
+
     if (status === "in-progress") {
       return (
         <span className="inline-flex items-center gap-1.5 rounded-lg border border-blue-500/25 bg-blue-600/10 px-2.5 py-1 text-[11px] font-medium text-blue-700">
@@ -111,7 +122,7 @@ function ManagerTaskCard({ task, onViewDetails, onSeeLive }) {
   // Delete Task
   // -----------------------------
   const onDeleteTask = async (taskId) => {
-    if (!taskId) return;
+    if (!taskId || isDeleting) return;
 
     const confirmed = window.confirm(
       "Are you sure you want to delete this task?"
@@ -119,7 +130,13 @@ function ManagerTaskCard({ task, onViewDetails, onSeeLive }) {
 
     if (!confirmed) return;
 
-    await handleDeleteTask(taskId);
+    setIsDeleting(true);
+
+    try {
+      await handleDeleteTask(taskId);
+    } finally {
+      setIsDeleting(false);
+    }
   };
 
   // -----------------------------
@@ -384,10 +401,16 @@ function ManagerTaskCard({ task, onViewDetails, onSeeLive }) {
           <button
             type="button"
             onClick={() => onDeleteTask(_id || task.id)}
+            disabled={isDeleting}
             title="Delete Task"
-            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-rose-500/20 bg-rose-500/10 text-rose-600 transition hover:bg-rose-500/20"
+            aria-label="Delete task"
+            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-rose-500/20 bg-rose-500/10 text-rose-600 transition hover:bg-rose-500/20 disabled:cursor-not-allowed disabled:opacity-50"
           >
-            <Trash2 className="h-4 w-4" />
+            {isDeleting ? (
+              <Loader2 className="h-4 w-4 animate-spin" />
+            ) : (
+              <Trash2 className="h-4 w-4" />
+            )}
           </button>
         </div>
       </div>

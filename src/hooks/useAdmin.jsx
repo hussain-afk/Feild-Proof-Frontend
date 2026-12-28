@@ -5,12 +5,9 @@ import {
   addPlan
 } from "../api/admin.api.js";
 import toast from "react-hot-toast";
-import { useContext } from "react";
-import { context } from "../context/context.jsx";
 
+// Admin actions ka loader unke apne button/item par hota hai (component state).
 const useAdmin = () => {
-  const { setIsLoading } = useContext(context);
-
   const updateUserProfileByAdmin = async (
     userId,
     name,
@@ -21,7 +18,6 @@ const useAdmin = () => {
     isVerified
   ) => {
     try {
-      setIsLoading(true);
       const response = await updateProfileByAdmin(
         userId,
         name,
@@ -41,14 +37,11 @@ const useAdmin = () => {
       );
       console.error("Error updating user profile:", error);
       throw error;
-    } finally {
-      setIsLoading(false);
     }
   };
 
   const updateManagerRequestStatus = async (requestId, status) => {
     try {
-      setIsLoading(true);
       const response = await updateRequestStatus(requestId, status);
       toast.success("Request status updated successfully");
       return response;
@@ -59,14 +52,11 @@ const useAdmin = () => {
           "Failed to update request status"
       );
       console.error("Error updating request status:", error);
-    } finally {
-      setIsLoading(false);
     }
   };
 
   const handleBanUser = async (userId) => {
     try {
-      setIsLoading(true);
       const response = await banUser(userId);
       toast.success("User banned successfully");
       return response;
@@ -77,14 +67,11 @@ const useAdmin = () => {
           "Failed to ban user"
       );
       console.error("Error banning user:", error);
-    } finally {
-      setIsLoading(false);
     }
   };
 
   const handleAddPlan = async (planData) => {
     try {
-      setIsLoading(true);
       const response = await addPlan(planData);
       toast.success("Plan added successfully");
       return response;
@@ -95,10 +82,8 @@ const useAdmin = () => {
           "Failed to add plan"
       );
       console.error("Error adding plan:", error);
-    } finally {
-      setIsLoading(false);
     }
-  }
+  };
 
   return {
     updateUserProfileByAdmin,

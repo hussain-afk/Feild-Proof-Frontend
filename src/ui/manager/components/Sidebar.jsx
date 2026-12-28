@@ -55,6 +55,7 @@ function ManagerSidebar() {
     verificationStatus,
     myApprovedTasks,
     managerInvitations,
+    managerReceivedInvitations,
     chatUnread,
   } = useContext(context);
   const chatOpen = canUseChatPlan(mySubscription);
@@ -69,7 +70,9 @@ function ManagerSidebar() {
     reviewed: (myApprovedTasks || []).filter(
       (item) => item?.payslip && item.payslip.status === "unpaid"
     ).length,
-    "pending-invites": (managerInvitations || []).length,
+    "pending-invites":
+      (managerInvitations || []).length +
+      (managerReceivedInvitations || []).length,
     chat: chatOpen ? Number(chatUnread?.total) || 0 : 0,
   };
 

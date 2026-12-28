@@ -40,6 +40,8 @@ const VerificationCard = ({
   const [reason, setReason] = useState("");
   const [reasonError, setReasonError] = useState("");
   const [submitting, setSubmitting] = useState(false);
+  const [approving, setApproving] = useState(false);
+  const [deleting, setDeleting] = useState(false);
 
   // Image Modal States
   const [isImageModalOpen, setIsImageModalOpen] = useState(false);
@@ -157,6 +159,36 @@ const VerificationCard = ({
     }
   };
 
+  const busy = submitting || approving || deleting;
+
+  const handleApprove = async () => {
+    if (!isEligibleForReview || busy) return;
+
+    setApproving(true);
+
+    try {
+      await (onApprove && onApprove(data));
+    } catch {
+      // Error toast hook se aa chuka hai
+    } finally {
+      setApproving(false);
+    }
+  };
+
+  const handleDelete = async () => {
+    if (busy) return;
+
+    setDeleting(true);
+
+    try {
+      await (onDeleteVerification && onDeleteVerification(data));
+    } catch {
+      // Error toast hook se aa chuka hai
+    } finally {
+      setDeleting(false);
+    }
+  };
+
   return (
     <>
       <div className="mx-auto my-3 w-full max-w-3xl overflow-hidden rounded-2xl border border-slate-200 bg-[var(--color-white)] transition-all duration-200 hover:border-slate-300">
@@ -205,14 +237,18 @@ const VerificationCard = ({
             )}
 
             <button
-              onClick={() =>
-                onDeleteVerification && onDeleteVerification(data)
-              }
+              onClick={handleDelete}
               type="button"
+              disabled={busy}
               title="Delete Verification"
-              className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-rose-500/20 bg-rose-500/10 text-rose-600 transition hover:bg-rose-500/20 active:scale-95"
+              aria-label="Delete verification"
+              className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-rose-500/20 bg-rose-500/10 text-rose-600 transition hover:bg-rose-500/20 active:scale-95 disabled:cursor-not-allowed disabled:opacity-50"
             >
-              <Trash2 className="h-3.5 w-3.5" />
+              {deleting ? (
+                <Loader2 className="h-3.5 w-3.5 animate-spin" />
+              ) : (
+                <Trash2 className="h-3.5 w-3.5" />
+              )}
             </button>
           </div>
         </div>
@@ -494,9 +530,9 @@ const VerificationCard = ({
               <button
                 type="button"
                 onClick={openRejectForm}
-                disabled={!isEligibleForReview}
+                disabled={!isEligibleForReview || approving || deleting}
                 className={`flex h-10 items-center justify-center gap-1.5 rounded-xl border text-xs font-medium transition ${
-                  !isEligibleForReview
+                  !isEligibleForReview || approving || deleting
                     ? "cursor-not-allowed border-slate-200 bg-slate-100 text-slate-500"
                     : "border-rose-500/25 bg-rose-500/10 text-rose-700 hover:bg-rose-500/20 active:scale-[0.99]"
                 }`}
@@ -507,16 +543,25 @@ const VerificationCard = ({
 
               <button
                 type="button"
-                onClick={() => onApprove && onApprove(data)}
-                disabled={!isEligibleForReview}
+                onClick={handleApprove}
+                disabled={!isEligibleForReview || busy}
                 className={`flex h-10 items-center justify-center gap-1.5 rounded-xl text-xs font-medium transition ${
-                  !isEligibleForReview
+                  !isEligibleForReview || busy
                     ? "cursor-not-allowed bg-slate-100 text-slate-500"
                     : "bg-emerald-600 text-white shadow-lg shadow-emerald-600/20 hover:bg-emerald-500 active:scale-[0.99]"
                 }`}
               >
-                <CheckCircle2 className="h-4 w-4" />
-                Approve Verification
+                {approving ? (
+                  <>
+                    <Loader2 className="h-4 w-4 animate-spin" />
+                    Approving...
+                  </>
+                ) : (
+                  <>
+                    <CheckCircle2 className="h-4 w-4" />
+                    Approve Verification
+                  </>
+                )}
               </button>
             </div>
           )}
@@ -529,16 +574,16 @@ const VerificationCard = ({
         onClose={closeImageModal}
         title={selectedImageType || "Verification Photo"}
         subtitle="Proovix • Verification Evidence"
-        maxWidth="w-full"
+        maxWidth="max-w-4xl"
       >
-        <div className="relative flex min-h-full flex-col items-center justify-center gap-5">
+        <div className="relative flex min-h-full flex-col items-center justify-center gap-4 sm:gap-5">
 
           {/* Image */}
           {selectedImage && (
             <img
               src={selectedImage}
               alt={selectedImageType || "Verification Evidence"}
-              className="max-h-[75vh] w-full rounded-xl border border-slate-200 bg-[var(--pv-marketing-page)] object-contain"
+              className="max-h-[62dvh] w-full rounded-xl border border-slate-200 bg-[var(--pv-marketing-page)] object-contain sm:max-h-[75dvh]"
             />
           )}
 

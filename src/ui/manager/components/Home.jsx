@@ -95,6 +95,7 @@ const STATUS = {
   completed: { label: "Completed", tone: "sage" },
   approved: { label: "Approved", tone: "sage" },
   rejected: { label: "Rejected", tone: "rose" },
+  overdue: { label: "Expired", tone: "rose" },
 };
 
 const FILTERS = [
@@ -104,6 +105,7 @@ const FILTERS = [
   { key: "completed", label: "Completed" },
   { key: "approved", label: "Approved" },
   { key: "rejected", label: "Rejected" },
+  { key: "overdue", label: "Expired" },
 ];
 
 const RANGE_OPTIONS = [
@@ -134,8 +136,6 @@ const isManager = (user) => user?.role?.toLowerCase() === "manager";
 
 const normalizeStatus = (status) =>
   String(status || "pending").toLowerCase().replace(/_/g, "-");
-
-const statusMeta = (status) => STATUS[normalizeStatus(status)] || STATUS.pending;
 
 const formatDateTime = (value) =>
   value
@@ -223,6 +223,7 @@ function Home() {
       completed: 0,
       approved: 0,
       rejected: 0,
+      overdue: 0,
     };
 
     allTasks.forEach((t) => {

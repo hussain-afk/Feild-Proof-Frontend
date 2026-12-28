@@ -76,6 +76,7 @@ const STATUS_META = {
   completed: { label: "Completed", tone: "sage" },
   approved: { label: "Approved", tone: "sage" },
   rejected: { label: "Rejected", tone: "rose" },
+  overdue: { label: "Expired", tone: "rose" },
 };
 
 const normalizeStatus = (status) =>
@@ -172,6 +173,7 @@ function WorkerDashboard() {
       pending: 0,
       "in-progress": 0,
       completed: 0,
+      overdue: 0,
     };
 
     tasks.forEach((task) => {
@@ -430,7 +432,9 @@ function WorkerDashboard() {
               tone="slate"
               label="Total"
               value={tasks.length}
-              hint={`${counts.completed} completed`}
+              hint={`${counts.completed} completed${
+                counts.overdue ? ` · ${counts.overdue} expired` : ""
+              }`}
             />
             <StatTile
               icon={Clock3}

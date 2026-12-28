@@ -1267,26 +1267,39 @@ function WorkerInvitesSection() {
         Workers register without a manager. To start receiving tasks, a manager must invite
         you and you must accept. A worker can belong to only <B>one manager at a time</B>.
       </P>
+      <Callout type="info" title="Workers can invite managers too">
+        On <B>My invites</B> any worker can send a join request to any manager, even while
+        already on a team. When the manager approves, the worker&apos;s manager is switched to
+        that manager. Managers see join requests on <B>Pending Invites</B> with Accept and
+        Reject buttons.
+      </Callout>
 
       <SubTitle icon={Mail}>The My invites page</SubTitle>
       <Bullets
         items={[
           <>
-            Heading <B>My invites</B> with a count badge and the subtitle “Managers who want
-            you on their team. Accept or reject each invite.”
+            Heading <B>My invites</B> with a count badge and the subtitle “Managers who invited
+            you, requests you sent, and managers you can invite to be your manager.”
           </>,
           <>
-            Each invite card shows the manager’s name, email, when you received it and a
-            status badge. Pending invites show the line “If you accept, you join [manager
-            name]’s team.” with <B>Reject</B> and <B>Accept</B> buttons.
+            <B>Invitations from managers</B> lists incoming invites. Each card shows the
+            manager’s name, email, when you received it and a status badge. Pending invites
+            show <B>Reject</B> and <B>Accept</B> buttons.
           </>,
           <>
-            When you have 6 or more invites, a search box appears: <B>Search by manager name
-            or email</B>. Invites are sorted newest first.
+            <B>Sent requests</B> lists managers you invited, with a status badge showing your
+            pending, accepted or rejected request.
           </>,
           <>
-            With no invites the page shows <B>No invites yet</B>: “When a manager invites you
-            to their team, it will show up here.”
+            <B>Find a manager</B> lists every manager you can invite. Your current manager
+            shows “Your manager”; a manager you already invited shows “Request sent”; a manager
+            who already invited you shows “Invite pending”; everyone else has an <B>Invite</B>{" "}
+            button. You can invite a new manager even while you already have one — if they
+            approve, they become your manager.
+          </>,
+          <>
+            When you have 6 or more entries, a search box appears: <B>Search by manager name
+            or email</B>. Entries are sorted newest first.
           </>,
         ]}
       />
@@ -1303,8 +1316,9 @@ function WorkerInvitesSection() {
         </Step>
         <Step n={3} title="Press Accept">
           The button shows <B>Accepting...</B> while it works. On success the invite is
-          accepted, you join that manager’s team, and your sidebar unlocks My tasks, Reviewed
-          tasks and Chat (chat depends on the manager’s plan).
+          accepted, you join that manager’s team, and your sidebar unlocks My tasks and Reviewed
+          tasks. Chat unlocks only when the manager’s active plan includes chat (Trial, Pro or
+          Enterprise).
         </Step>
         <Step n={4} title="Or press Reject">
           The button shows <B>Rejecting...</B>. The invite is declined and you stay free to
@@ -1511,8 +1525,9 @@ function WorkerChatSection() {
           </>,
           <>
             <B>Plan lock:</B> team chat needs an active chat-capable plan on your manager&apos;s
-            subscription (Trial, Pro or Enterprise). If it is not included, the page shows{" "}
-            <B>Chat is locked</B> and asks you to have your manager upgrade the team plan.
+            subscription (Trial, Pro or Enterprise). On Free, Basic or an expired plan the Chat
+            sidebar item shows a Pro badge and the page shows <B>Chat is locked</B>, asking your
+            manager to upgrade the team plan. Workers cannot bypass this lock.
           </>,
           <>
             Type in <B>Type a message...</B> and press Send. Messages are limited to 2000
@@ -1681,8 +1696,12 @@ function WorkerHelpSection() {
       "Open My invites. If it is not there, the invite may have been rejected or sent to another email. Ask the manager to invite your registered email again.",
     ],
     [
+      "Chat shows “No manager yet”",
+      "Chat opens once you are linked to a manager. Open My invites and accept a manager's invite (or send a request to a manager and wait for approval).",
+    ],
+    [
       "Chat is locked",
-      "Chat depends on your manager’s plan. Ask your manager to upgrade to a plan that includes chat. Until then keep using notifications and tasks.",
+      "Chat depends on your manager’s plan. Ask your manager to upgrade to an active Trial, Pro or Enterprise plan. Until then keep using notifications and tasks.",
     ],
     [
       "Video or audio attachment fails in Chat",
@@ -1788,7 +1807,7 @@ function ManagerBasicsSection() {
           ["Work", "Reports", "Monthly work report with hours, amounts, worker and site breakdowns. Pro-locked."],
           ["Team", "Chat", "Message your assigned workers. Pro-locked."],
           ["Team", "Available Workers", "Find workers without a manager and invite them to your team."],
-          ["Team", "Pending Invites", "See invitations you sent that are still waiting for an answer."],
+          ["Team", "Pending Invites", "Approve worker join requests and see invitations you sent."],
           ["Account", "All Plans", "Plans, limits, upgrades, manual payment and cancel subscription."],
           ["Account", "Profile", "Your details, password, email verification, subscription summary and account ID."],
         ]}
@@ -2022,17 +2041,23 @@ function ManagerTeamSection() {
       <Bullets
         items={[
           <>
-            Heading <B>Pending invites</B> with the subtitle “Invites you sent. Waiting for the
-            worker to accept or reject.” Shows a count and lists invitations newest first.
+            Heading <B>Pending invites</B> with the subtitle “Join requests from workers and
+            invites you sent. Approve a request to add that worker to your team.” Shows a
+            count and lists newest first.
           </>,
           <>
-            Each row shows the worker’s details, when it was sent (“Sent ... ago”) and a status
-            badge. With 6 or more pending invites a search box appears:{" "}
-            <B>Search by name or email</B>.
+            <B>Join requests</B> are requests workers sent to you from their My invites page.
+            Each card shows the worker’s name, email, when it was requested and a status
+            badge, with <B>Reject</B> and <B>Accept</B> buttons. Accepting links that worker
+            to you as their manager, replacing their previous manager if they had one.
           </>,
           <>
-            This page is read-only. There is currently <B>no cancel or withdraw button</B> for
-            a pending invitation; the worker must accept or reject it.
+            <B>Sent invites</B> lists invitations you sent that the worker has not answered
+            yet, with “Sent ... ago” and a status badge.
+          </>,
+          <>
+            With 6 or more entries a search box appears: <B>Search by name or email</B>.
+            Sent invites are read-only; the worker accepts or rejects them from My invites.
           </>,
         ]}
       />
@@ -2754,6 +2779,8 @@ function ManagerChatSection() {
         or <B>Trial</B>. On Free, Basic, expired or inactive plans the sidebar item is locked
         with a Pro badge. If you open <K>/manager/chat</K> directly without access, the page
         shows <B>Chat is locked</B>; open <B>All Plans</B> from the sidebar to upgrade.
+        Your workers follow the same team plan: on Free, Basic or expired plans their Chat
+        sidebar item is locked too and they cannot message you until the team plan is upgraded.
       </Callout>
 
       <SubTitle icon={MessageCircle}>Layout and starting a chat</SubTitle>

@@ -361,9 +361,16 @@ function PreviewCard({ message, minutes }) {
 function ConfirmDialog({ confirm, minutes, message, busy, onCancel, onConfirm }) {
   useEffect(() => {
     if (!confirm) return undefined;
+
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+
     const onKey = (e) => e.key === "Escape" && !busy && onCancel();
     document.addEventListener("keydown", onKey);
-    return () => document.removeEventListener("keydown", onKey);
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      document.removeEventListener("keydown", onKey);
+    };
   }, [confirm, busy, onCancel]);
 
   if (!confirm) return null;
@@ -371,14 +378,17 @@ function ConfirmDialog({ confirm, minutes, message, busy, onCancel, onConfirm })
   const enabling = confirm.enabling;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
-      <div className="absolute inset-0 bg-black/70 backdrop-blur-sm" onClick={busy ? undefined : onCancel} />
+    <div className="fixed inset-0 z-[100] flex items-end justify-center sm:items-center sm:p-4">
+      <div
+        className="absolute inset-0 bg-black/70 backdrop-blur-sm"
+        onClick={busy ? undefined : onCancel}
+      />
 
       <div
         role="dialog"
         aria-modal="true"
         aria-labelledby="confirm-title"
-        className="relative w-full max-w-md rounded-3xl border border-slate-200 bg-[var(--color-white)] p-6 shadow-2xl"
+        className="relative max-h-[calc(100vh-0.75rem)] w-full max-w-md overflow-y-auto overscroll-contain rounded-t-[22px] border border-slate-200 bg-[var(--color-white)] p-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] text-slate-900 shadow-2xl sm:max-h-[88dvh] sm:rounded-3xl sm:p-6"
       >
         <div
           className={`mb-4 flex h-12 w-12 items-center justify-center rounded-2xl ${
@@ -388,7 +398,7 @@ function ConfirmDialog({ confirm, minutes, message, busy, onCancel, onConfirm })
           {enabling ? <Power className="h-6 w-6" /> : <CheckCircle2 className="h-6 w-6" />}
         </div>
 
-        <h3 id="confirm-title" className="text-xl font-semibold">
+        <h3 id="confirm-title" className="text-lg font-semibold sm:text-xl">
           {enabling ? "Turn maintenance on?" : "Turn maintenance off?"}
         </h3>
 
@@ -420,12 +430,12 @@ function ConfirmDialog({ confirm, minutes, message, busy, onCancel, onConfirm })
           )}
         </ul>
 
-        <div className="mt-6 flex gap-3">
+        <div className="mt-5 flex gap-2.5 sm:mt-6 sm:gap-3">
           <button
             type="button"
             onClick={onCancel}
             disabled={busy}
-            className="h-11 flex-1 rounded-xl border border-slate-200 bg-slate-100 text-sm font-medium text-slate-400 transition hover:bg-slate-100 disabled:opacity-50"
+            className="h-11 flex-1 rounded-xl border border-slate-200 bg-slate-100 text-sm font-medium text-slate-500 transition hover:bg-slate-100 disabled:opacity-50"
           >
             Cancel
           </button>

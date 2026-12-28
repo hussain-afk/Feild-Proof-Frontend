@@ -164,18 +164,18 @@ function ReviewDialog({ payment, onClose, onDecided }) {
         aria-modal="true"
         aria-labelledby="review-payment-title"
         onClick={(event) => event.stopPropagation()}
-        className="max-h-[92vh] w-full max-w-lg overflow-y-auto rounded-t-2xl border border-slate-200 bg-[var(--color-white)] shadow-2xl sm:rounded-2xl"
+        className="flex max-h-[calc(100vh-0.75rem)] w-full max-w-lg flex-col overflow-hidden rounded-t-[22px] border border-slate-200 bg-[var(--color-white)] text-slate-900 shadow-2xl sm:max-h-[92dvh] sm:rounded-2xl"
       >
-        <div className="flex items-start justify-between gap-3 border-b border-slate-200 p-5">
-          <div>
+        <div className="flex shrink-0 items-start justify-between gap-3 border-b border-slate-200 p-4 sm:p-5">
+          <div className="min-w-0">
             <h2
               id="review-payment-title"
-              className="text-lg font-semibold text-slate-900"
+              className="break-words text-base font-semibold text-slate-900 sm:text-lg"
             >
               Review manual payment
             </h2>
 
-            <p className="mt-1 text-xs text-slate-500">
+            <p className="mt-1 text-[11.5px] leading-relaxed text-slate-500 sm:text-xs">
               Verify the transfer in your bank or wallet app before approving.
             </p>
           </div>
@@ -185,13 +185,13 @@ function ReviewDialog({ payment, onClose, onDecided }) {
             onClick={onClose}
             disabled={Boolean(busy)}
             aria-label="Close dialog"
-            className="rounded-lg p-1.5 text-slate-500 transition hover:bg-slate-100 hover:text-slate-900 disabled:opacity-50"
+            className="-mr-1 -mt-1 flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-slate-500 transition hover:bg-slate-100 hover:text-slate-900 disabled:opacity-50 sm:m-0 sm:h-8 sm:w-8 sm:rounded-md"
           >
             <X className="h-4 w-4" />
           </button>
         </div>
 
-        <div className="space-y-4 p-5">
+        <div className="min-h-0 flex-1 touch-pan-y space-y-4 overflow-y-auto overscroll-contain p-4 sm:p-5">
           <div className="rounded-xl border border-slate-200 bg-[var(--color-white)] p-4">
             <dl className="space-y-2 text-sm">
               <div className="flex items-center justify-between gap-3">
@@ -332,12 +332,12 @@ function ReviewDialog({ payment, onClose, onDecided }) {
           ) : null}
         </div>
 
-        <div className="flex flex-col-reverse gap-2 border-t border-slate-200 p-4 sm:flex-row sm:justify-end">
+        <div className="flex shrink-0 flex-col-reverse gap-2 border-t border-slate-200 px-4 pb-[max(1rem,env(safe-area-inset-bottom))] pt-4 sm:flex-row sm:justify-end sm:p-4">
           <button
             type="button"
             onClick={onClose}
             disabled={Boolean(busy)}
-            className="h-10 rounded-lg border border-slate-300 px-4 text-sm font-medium text-slate-400 transition hover:bg-slate-100 disabled:opacity-50"
+            className="h-11 w-full rounded-xl border border-slate-300 px-4 text-sm font-medium text-slate-500 transition hover:bg-slate-100 disabled:opacity-50 sm:h-10 sm:w-auto sm:rounded-lg sm:text-slate-400"
           >
             Close
           </button>
@@ -347,7 +347,7 @@ function ReviewDialog({ payment, onClose, onDecided }) {
               type="button"
               onClick={reject}
               disabled={Boolean(busy)}
-              className="inline-flex h-10 items-center justify-center gap-2 rounded-lg border border-rose-500/30 bg-rose-500/10 px-4 text-sm font-semibold text-rose-700 transition hover:bg-rose-500/20 disabled:opacity-60"
+              className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-xl border border-rose-500/30 bg-rose-500/10 px-4 text-sm font-semibold text-rose-700 transition hover:bg-rose-500/20 disabled:opacity-60 sm:h-10 sm:w-auto sm:rounded-lg"
             >
               {busy === "reject" ? (
                 <Loader2 className="h-4 w-4 animate-spin" />
@@ -363,7 +363,7 @@ function ReviewDialog({ payment, onClose, onDecided }) {
               type="button"
               onClick={approve}
               disabled={Boolean(busy)}
-              className="inline-flex h-10 items-center justify-center gap-2 rounded-lg bg-emerald-600 px-4 text-sm font-semibold text-white transition hover:bg-emerald-500 disabled:opacity-60"
+              className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-xl bg-emerald-600 px-4 text-sm font-semibold text-white transition hover:bg-emerald-500 disabled:opacity-60 sm:h-10 sm:w-auto sm:rounded-lg"
             >
               {busy === "approve" ? (
                 <Loader2 className="h-4 w-4 animate-spin" />
