@@ -132,6 +132,14 @@ const hasCoordinates = (loc) =>
     (v) => v !== "" && v != null && Number.isFinite(Number(v))
   );
 
+// datetime-local me timezone nahi hota. Yahan browser ke local time (PKT) ko
+// ISO UTC me bhejte hain taake UTC server par bhi wahi waqt store ho.
+const toDueDateISO = (value) => {
+  if (!value) return value;
+  const date = new Date(value);
+  return Number.isNaN(date.getTime()) ? value : date.toISOString();
+};
+
 const isManager = (user) => user?.role?.toLowerCase() === "manager";
 
 const normalizeStatus = (status) =>
@@ -378,6 +386,9 @@ function Home() {
     setFormError("");
     setIsSubmitting(true);
 
+    // Server UTC par chalta hai — local datetime ko timezone ke saath bhejo.
+    const dueDateISO = toDueDateISO(formData.dueDate);
+
     try {
       // images hain to FormData, warna normal object
       if (taskImages.length > 0) {
@@ -385,7 +396,7 @@ function Home() {
 
         data.append("title", formData.title);
         data.append("description", formData.description || "");
-        data.append("dueDate", formData.dueDate);
+        data.append("dueDate", dueDateISO);
 
         formData.assignedWorker.forEach((id) => {
           data.append("assignedWorker", id);
@@ -413,9 +424,10 @@ function Home() {
 
         await handleCreateTask(data);
       } else {
-        const taskWithoutLocation = { ...formData };
+        const taskWithDueDate = { ...formData, dueDate: dueDateISO };
+        const taskWithoutLocation = { ...taskWithDueDate };
         delete taskWithoutLocation.siteLocation;
-        const payload = addLocation ? formData : taskWithoutLocation;
+        const payload = addLocation ? taskWithDueDate : taskWithoutLocation;
         await handleCreateTask(payload);
       }
 
