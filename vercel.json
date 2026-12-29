@@ -7,7 +7,6 @@
     { "source": "/request/(.*)", "destination": "/index.html" },
     { "source": "/pending", "destination": "/index.html" },
     { "source": "/banned", "destination": "/index.html" },
-    { "source": "/offline", "destination": "/index.html" },
     { "source": "/maintenance", "destination": "/index.html" },
     { "source": "/worker", "destination": "/index.html" },
     { "source": "/worker/(.*)", "destination": "/index.html" },
@@ -119,10 +118,6 @@
     },
     {
       "source": "/banned",
-      "headers": [{ "key": "X-Robots-Tag", "value": "noindex, nofollow" }]
-    },
-    {
-      "source": "/offline",
       "headers": [{ "key": "X-Robots-Tag", "value": "noindex, nofollow" }]
     },
     {

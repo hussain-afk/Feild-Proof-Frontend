@@ -11,7 +11,6 @@ Disallow: /banned
 Disallow: /auth
 Disallow: /api/
 Disallow: /maintenance
-Disallow: /offline
 Disallow: /_vercel/
 
 # ---- AI crawlers: blocked (they crawl endlessly and eat data transfer) ----

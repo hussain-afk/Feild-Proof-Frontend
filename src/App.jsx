@@ -3,23 +3,17 @@ import { Toaster } from "react-hot-toast";
 import { useContext } from "react";
 import { context } from "./context/context.jsx";
 import LoadingState from "./ui/LoadingState.jsx";
-import useOnlineStatus from "./hooks/useOnlineStatus.jsx";
-import OfflinePage from "./ui/OfflinePage.jsx";
+import OfflineBanner from "./ui/OfflineBanner.jsx";
 
 import "leaflet/dist/leaflet.css";
 
 function App() {
   const { isLoading, isRefreshing } = useContext(context);
-  const isOnline = useOnlineStatus();
-
-  const handleRetry = () => {
-    if (navigator.onLine) {
-      window.location.reload();
-    }
-  };
 
   return (
     <div>
+      <OfflineBanner />
+
       <Toaster
         position="top-center"
         reverseOrder={false}
@@ -54,19 +48,13 @@ function App() {
       />
 
       {/* Soft refresh — page rehni chahiye */}
-      {isOnline && isRefreshing && !isLoading && (
+      {isRefreshing && !isLoading && (
         <div className="fixed left-0 right-0 top-0 z-[9998] h-0.5 overflow-hidden bg-[var(--color-accentsoft)]">
           <div className="h-full w-1/3 animate-pulse bg-[var(--color-accent)]" />
         </div>
       )}
 
-      {!isOnline ? (
-        <OfflinePage onRetry={handleRetry} />
-      ) : isLoading ? (
-        <LoadingState />
-      ) : (
-        <Routing />
-      )}
+      {isLoading ? <LoadingState /> : <Routing />}
     </div>
   );
 }

@@ -91,7 +91,7 @@ The project is organized as a monorepo:
 ### Product Experience
 - Separate, role-protected dashboards for **Admin**, **Manager**, and **Worker**.
 - Responsive layout for desktop and mobile.
-- Installable PWA with offline fallback and automatic service-worker updates.
+- Installable PWA with automatic service-worker updates.
 - Accessible forms, keyboard-friendly modals, and consistent soft UI system.
 - Media uploads and optimization through ImageKit.
 
