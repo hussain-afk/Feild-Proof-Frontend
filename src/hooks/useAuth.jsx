@@ -1,4 +1,5 @@
 import { registerUser, loginUser, logoutUser, updatePaymentMethod, updateUserProfile, sendVerificationCode, verifyEmailCode, deleteUserByAdmin } from "../api/auth.api.js"
+import { detachPushSubscription } from "../services/push.js"
 import Toast from 'react-hot-toast'
 import { useContext } from 'react'
 import { context } from '../context/context.jsx'
@@ -63,6 +64,8 @@ const useAuth = () => {
 
     const logout = async () => {
         try {
+            // Is device ki push subscription server se hata do (shared device safety).
+            await detachPushSubscription().catch(() => {})
             await logoutUser()
             Toast.success('User logged out successfully')
         } catch (error) {

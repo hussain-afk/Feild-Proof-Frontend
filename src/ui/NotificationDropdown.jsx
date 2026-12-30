@@ -1,8 +1,10 @@
 import { useContext, useEffect, useId, useRef, useState } from "react";
-import { Bell, Loader2, MapPin, Trash2, Volume2 } from "lucide-react";
+import { Bell, BellRing, Loader2, MapPin, Trash2, Volume2 } from "lucide-react";
+import toast from "react-hot-toast";
 
 import { context } from "../context/context";
 import useNotification from "../hooks/useNotification";
+import usePushNotifications from "../hooks/usePushNotifications.jsx";
 import { markNotificationsRead } from "../api/notification.api.js";
 import { focusRing } from "./DashboardKit.jsx";
 
@@ -112,6 +114,8 @@ function NotificationDropdown() {
   const { notifications, setNotifications, enableNotificationSound } =
     useContext(context);
   const { handleDeleteNotification } = useNotification();
+  const { supported, permission, subscribed, busy, enable } =
+    usePushNotifications();
 
   const [notifOpen, setNotifOpen] = useState(false);
   const [panelTop, setPanelTop] = useState(72);
@@ -200,6 +204,28 @@ function NotificationDropdown() {
     }
   };
 
+  const handleEnablePush = async () => {
+    if (!supported) {
+      toast.error("Push notifications are not supported on this device.");
+      return;
+    }
+
+    if (permission === "denied") {
+      toast.error(
+        "Notifications are blocked. Allow them from browser site settings."
+      );
+      return;
+    }
+
+    const result = await enable();
+
+    if (result.ok) {
+      toast.success("Notifications enabled for this device.");
+    } else if (result.message) {
+      toast.error(result.message);
+    }
+  };
+
   const renderItems = (items) =>
     items.map((notification) => {
       const id = notification._id || notification.id;
@@ -272,16 +298,48 @@ function NotificationDropdown() {
                 </p>
               </div>
 
-              <button
-                type="button"
-                onClick={enableNotificationSound}
-                title="Enable notification sound"
-                className={`flex h-[30px] items-center gap-1.5 rounded-lg border border-line bg-card px-2.5 text-[11px] font-medium text-ink2 transition hover:bg-card2 hover:text-ink ${focusRing}`}
-              >
-                <Volume2 className="h-3.5 w-3.5 text-ink3" strokeWidth={1.7} />
-                Sound
-              </button>
+              <div className="flex shrink-0 items-center gap-1.5">
+                <button
+                  type="button"
+                  onClick={handleEnablePush}
+                  disabled={busy || !supported}
+                  title={
+                    !supported
+                      ? "Push notifications not supported on this device"
+                      : permission === "denied"
+                        ? "Notifications blocked in browser settings"
+                        : subscribed
+                          ? "Notifications are on for this device"
+                          : "Get alerts even when Proovix is closed"
+                  }
+                  className={`flex h-[30px] items-center gap-1.5 rounded-lg border border-line bg-card px-2.5 text-[11px] font-medium text-ink2 transition hover:bg-card2 hover:text-ink disabled:cursor-not-allowed disabled:opacity-50 ${focusRing}`}
+                >
+                  {busy ? (
+                    <Loader2 className="h-3.5 w-3.5 animate-spin" strokeWidth={1.7} />
+                  ) : (
+                    <BellRing className="h-3.5 w-3.5 text-ink3" strokeWidth={1.7} />
+                  )}
+                  {subscribed ? "Alerts on" : "Alerts"}
+                </button>
+
+                <button
+                  type="button"
+                  onClick={enableNotificationSound}
+                  title="Enable notification sound"
+                  className={`flex h-[30px] items-center gap-1.5 rounded-lg border border-line bg-card px-2.5 text-[11px] font-medium text-ink2 transition hover:bg-card2 hover:text-ink ${focusRing}`}
+                >
+                  <Volume2 className="h-3.5 w-3.5 text-ink3" strokeWidth={1.7} />
+                  Sound
+                </button>
+              </div>
             </div>
+
+            {!subscribed && supported && permission !== "denied" && (
+              <p className="border-b border-linesoft bg-card2/40 px-4 py-2 text-[10.5px] leading-relaxed text-ink3">
+                Turn on alerts to get notified on this device even when Proovix
+                is closed.
+              </p>
+            )}
 
             {/* List */}
             <div className="max-h-[min(26rem,65vh)] overflow-y-auto [scrollbar-color:var(--pv-dashboard-scrollbar)_transparent] [scrollbar-width:thin]">
