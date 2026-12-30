@@ -15,12 +15,14 @@ import {
   MapPin,
   MessageCircle,
   Phone,
+  QrCode,
   RefreshCw,
   Sparkles,
 } from "lucide-react";
 
 import { context } from "../../../context/context.jsx";
 import { socket } from "../../../services/socket.js";
+import RequestQrPoster from "../components/RequestQrPoster.jsx";
 import {
   getMyRequests,
   markRequestRead,
@@ -111,6 +113,7 @@ function CustomerRequests() {
   const [loadError, setLoadError] = useState("");
   const [markingId, setMarkingId] = useState(null);
   const [copied, setCopied] = useState(false);
+  const [posterOpen, setPosterOpen] = useState(false);
   const [filter, setFilter] = useState("all");
   const [thisWeekCount, setThisWeekCount] = useState(0);
 
@@ -337,7 +340,7 @@ function CustomerRequests() {
                 className="h-10 min-w-0 flex-1 truncate rounded-[9px] border border-line bg-card2/60 px-3 text-xs text-ink2 outline-none focus:border-accent sm:text-[13px]"
               />
 
-              <div className="flex shrink-0 gap-2">
+              <div className="flex shrink-0 flex-wrap gap-2">
                 <button
                   type="button"
                   onClick={() => void handleCopy()}
@@ -360,6 +363,15 @@ function CustomerRequests() {
                   <MessageCircle className="h-4 w-4" />
                   WhatsApp
                 </a>
+
+                <button
+                  type="button"
+                  onClick={() => setPosterOpen(true)}
+                  className={`inline-flex h-10 flex-1 items-center justify-center gap-2 rounded-[9px] border border-line bg-card px-4 text-xs font-semibold text-ink2 transition hover:bg-card2 hover:text-ink sm:flex-none ${focusRing}`}
+                >
+                  <QrCode className="h-4 w-4" />
+                  QR poster
+                </button>
               </div>
             </div>
           )}
@@ -547,6 +559,13 @@ function CustomerRequests() {
           )}
         </section>
       </div>
+
+      <RequestQrPoster
+        open={posterOpen}
+        onClose={() => setPosterOpen(false)}
+        formLink={formLink}
+        businessName={user?.name || ""}
+      />
     </div>
   );
 }
