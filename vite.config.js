@@ -57,10 +57,6 @@ export default defineConfig({
     tailwindcss(),
     babel({ presets: [reactCompilerPreset()] }),
     VitePWA({
-      // Custom service worker (src/sw.js) — push notifications ke liye.
-      strategies: "injectManifest",
-      srcDir: "src",
-      filename: "sw.js",
       registerType: "autoUpdate",
       // SW registration src/pwa.js se hoti hai (update checks ke saath).
       injectRegister: null,
@@ -98,10 +94,47 @@ export default defineConfig({
           },
         ],
       },
-      injectManifest: {
+      workbox: {
+        cleanupOutdatedCaches: true,
+        clientsClaim: true,
+        skipWaiting: true,
+
         // index.html precache NAHI karte. Purana SW cached HTML serve kar ke
         // naya UI chhupa deta tha. HTML hamesha network se aayega.
         globPatterns: ["**/*.{js,css,ico,png,svg,woff2}"],
+        navigateFallback: null,
+
+        runtimeCaching: [
+          // Page navigations - network first, offline par cached copy.
+          {
+            urlPattern: ({ request }) => request.mode === "navigate",
+            handler: "NetworkFirst",
+            options: {
+              cacheName: "proovix-pages",
+              networkTimeoutSeconds: 4,
+            },
+          },
+          // API - hamesha network (cache nahi)
+          {
+            urlPattern: ({ url }) =>
+              url.pathname.startsWith("/api") ||
+              url.hostname.includes("onrender.com"),
+            handler: "NetworkOnly",
+          },
+          // Hashed JS/CSS chunks - cache first (filename badalne par miss)
+          {
+            urlPattern: ({ request }) =>
+              request.destination === "script" || request.destination === "style",
+            handler: "CacheFirst",
+            options: {
+              cacheName: "proovix-static-assets",
+              expiration: {
+                maxEntries: 64,
+                maxAgeSeconds: 60 * 60 * 24 * 30,
+              },
+            },
+          },
+        ],
       },
     }),
   ],
