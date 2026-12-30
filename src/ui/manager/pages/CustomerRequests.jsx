@@ -5,6 +5,7 @@ import {
   CalendarDays,
   Check,
   CheckCircle2,
+  ChevronDown,
   Clock,
   Copy,
   ExternalLink,
@@ -114,6 +115,7 @@ function CustomerRequests() {
   const [markingId, setMarkingId] = useState(null);
   const [copied, setCopied] = useState(false);
   const [posterOpen, setPosterOpen] = useState(false);
+  const [openIds, setOpenIds] = useState(() => new Set()); // jo requests khuli hain
   const [filter, setFilter] = useState("all");
   const [thisWeekCount, setThisWeekCount] = useState(0);
 
@@ -237,6 +239,16 @@ function CustomerRequests() {
     } finally {
       setMarkingId(null);
     }
+  };
+
+  // Request ko kholna / band karna
+  const toggleOpen = (id) => {
+    setOpenIds((prev) => {
+      const next = new Set(prev);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      return next;
+    });
   };
 
   const whatsappUrl = formLink
@@ -448,27 +460,37 @@ function CustomerRequests() {
                 const id = String(request._id);
                 const isMarking = markingId === id;
                 const unread = !request.isRead;
+                const isOpen = openIds.has(id);
+                const preview = String(request.message || "")
+                  .replace(/\s+/g, " ")
+                  .trim();
 
                 return (
                   <li
                     key={id}
-                    className={`rounded-[14px] border bg-card p-4 transition sm:p-5 ${
+                    className={`overflow-hidden rounded-[14px] border bg-card transition ${
                       unread
                         ? "border-accent/40"
                         : "border-line hover:border-accent/25"
                     }`}
                   >
-                    <div className="flex items-start gap-3">
+                    {/* Hamesha dikhne wali (band) row: click karo to khule / band ho */}
+                    <button
+                      type="button"
+                      onClick={() => toggleOpen(id)}
+                      aria-expanded={isOpen}
+                      aria-controls={`request-${id}`}
+                      className={`flex w-full items-start gap-3 p-4 text-left transition hover:bg-card2/40 sm:px-5 ${focusRing}`}
+                    >
                       <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-chip font-display text-sm font-semibold text-chiptext">
                         {initialsOf(request.name)}
                       </span>
 
-                      <div className="min-w-0 flex-1">
-                        {/* Name, status, time */}
-                        <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
-                          <h3 className="truncate font-display text-[15px] font-semibold text-ink">
+                      <span className="min-w-0 flex-1">
+                        <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
+                          <span className="truncate font-display text-[15px] font-semibold text-ink">
                             {request.name || "Unknown customer"}
-                          </h3>
+                          </span>
 
                           {unread ? (
                             <span className="inline-flex items-center gap-1.5 rounded-full bg-accentsoft px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-[var(--pv-dashboard-accent-strong)]">
@@ -489,67 +511,103 @@ function CustomerRequests() {
                             <Clock className="h-3 w-3" />
                             {formatTimeAgo(request.createdAt)}
                           </span>
-                        </div>
+                        </span>
 
-                        {/* Contact details */}
-                        {(request.phone || request.email) && (
-                          <div className="mt-1.5 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs">
-                            {request.phone && (
-                              <a
-                                href={`tel:${request.phone}`}
-                                className={`inline-flex items-center gap-1.5 rounded text-ink2 transition hover:text-[var(--pv-dashboard-accent-strong)] ${focusRing}`}
-                              >
-                                <Phone className="h-3.5 w-3.5 text-ink3" />
-                                {request.phone}
-                              </a>
-                            )}
-                            {request.email && (
-                              <a
-                                href={`mailto:${request.email}`}
-                                className={`inline-flex min-w-0 items-center gap-1.5 rounded text-ink2 transition hover:text-[var(--pv-dashboard-accent-strong)] ${focusRing}`}
-                              >
-                                <Mail className="h-3.5 w-3.5 shrink-0 text-ink3" />
-                                <span className="truncate">{request.email}</span>
-                              </a>
-                            )}
-                          </div>
+                        {/* Band hone par message ki ek line ka preview */}
+                        {!isOpen && preview && (
+                          <span className="mt-1 block truncate text-xs text-ink3">
+                            {preview}
+                          </span>
                         )}
+                      </span>
 
-                        {/* Message */}
-                        <p className="mt-3 whitespace-pre-line break-words rounded-xl bg-card2/60 px-3.5 py-3 text-[13px] leading-6 text-ink2">
-                          {request.message}
-                        </p>
+                      <span className="mt-0.5 inline-flex shrink-0 items-center gap-1 text-[11px] font-medium text-ink3">
+                        <span className="hidden sm:inline">
+                          {isOpen ? "Hide" : "View"}
+                        </span>
+                        <ChevronDown
+                          className={`h-4 w-4 transition-transform duration-300 ${
+                            isOpen ? "rotate-180" : ""
+                          }`}
+                        />
+                      </span>
+                    </button>
 
-                        {request.address && (
-                          <p className="mt-2.5 flex items-start gap-1.5 text-xs leading-5 text-ink3">
-                            <MapPin className="mt-0.5 h-3.5 w-3.5 shrink-0" />
-                            <span className="break-words">{request.address}</span>
-                          </p>
-                        )}
-
-                        {/* Action (only for unread) */}
-                        {unread && (
-                          <div className="mt-3 flex justify-end">
-                            <button
-                              type="button"
-                              onClick={() => void handleMarkRead(request._id)}
-                              disabled={Boolean(markingId)}
-                              className={`inline-flex h-9 items-center justify-center gap-1.5 rounded-[9px] border border-line bg-card px-3.5 text-xs font-medium text-ink2 transition hover:bg-card2 hover:text-ink disabled:cursor-not-allowed disabled:opacity-60 ${focusRing}`}
-                            >
-                              {isMarking ? (
-                                <>
-                                  <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                                  Marking...
-                                </>
-                              ) : (
-                                <>
-                                  <Check className="h-3.5 w-3.5" />
-                                  Mark as read
-                                </>
+                    {/* Khulne wala hissa */}
+                    <div
+                      id={`request-${id}`}
+                      className={`grid transition-[grid-template-rows,visibility] duration-300 ease-out ${
+                        isOpen
+                          ? "visible grid-rows-[1fr]"
+                          : "invisible grid-rows-[0fr]"
+                      }`}
+                    >
+                      <div className="overflow-hidden">
+                        <div className="border-t border-linesoft px-4 pb-4 pt-3 sm:pl-[72px] sm:pr-5">
+                          {/* Contact details */}
+                          {(request.phone || request.email) && (
+                            <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs">
+                              {request.phone && (
+                                <a
+                                  href={`tel:${request.phone}`}
+                                  className={`inline-flex items-center gap-1.5 rounded text-ink2 transition hover:text-[var(--pv-dashboard-accent-strong)] ${focusRing}`}
+                                >
+                                  <Phone className="h-3.5 w-3.5 text-ink3" />
+                                  {request.phone}
+                                </a>
                               )}
-                            </button>
+                              {request.email && (
+                                <a
+                                  href={`mailto:${request.email}`}
+                                  className={`inline-flex min-w-0 items-center gap-1.5 rounded text-ink2 transition hover:text-[var(--pv-dashboard-accent-strong)] ${focusRing}`}
+                                >
+                                  <Mail className="h-3.5 w-3.5 shrink-0 text-ink3" />
+                                  <span className="truncate">{request.email}</span>
+                                </a>
+                              )}
+                            </div>
+                          )}
+
+                          {/* Poora message */}
+                          <p className="mt-3 whitespace-pre-line break-words rounded-xl bg-card2/60 px-3.5 py-3 text-[13px] leading-6 text-ink2">
+                            {request.message}
+                          </p>
+
+                          {request.address && (
+                            <p className="mt-2.5 flex items-start gap-1.5 text-xs leading-5 text-ink3">
+                              <MapPin className="mt-0.5 h-3.5 w-3.5 shrink-0" />
+                              <span className="break-words">{request.address}</span>
+                            </p>
+                          )}
+
+                          <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
+                            <span className="inline-flex items-center gap-1.5 text-[11px] text-ink3">
+                              <CalendarDays className="h-3.5 w-3.5" />
+                              {fullDate(request.createdAt)}
+                            </span>
+
+                            {unread && (
+                              <button
+                                type="button"
+                                onClick={() => void handleMarkRead(request._id)}
+                                disabled={Boolean(markingId)}
+                                className={`inline-flex h-9 items-center justify-center gap-1.5 rounded-[9px] border border-line bg-card px-3.5 text-xs font-medium text-ink2 transition hover:bg-card2 hover:text-ink disabled:cursor-not-allowed disabled:opacity-60 ${focusRing}`}
+                              >
+                                {isMarking ? (
+                                  <>
+                                    <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                                    Marking...
+                                  </>
+                                ) : (
+                                  <>
+                                    <Check className="h-3.5 w-3.5" />
+                                    Mark as read
+                                  </>
+                                )}
+                              </button>
+                            )}
                           </div>
-                        )}
+                        </div>
                       </div>
                     </div>
                   </li>
