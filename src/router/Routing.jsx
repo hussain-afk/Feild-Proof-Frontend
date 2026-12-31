@@ -131,6 +131,14 @@ const CustomerRequestsPage = lazyWithRetry(() =>
   import("../ui/manager/pages/CustomerRequests.jsx")
 );
 
+const WorkerLeavePage = lazyWithRetry(() =>
+  import("../ui/worker/pages/LeavePage.jsx")
+);
+
+const ManagerLeaveRequestsPage = lazyWithRetry(() =>
+  import("../ui/manager/pages/LeaveRequests.jsx")
+);
+
 const NotFoundPage = lazyWithRetry(() =>
   import("../ui/NotFound.jsx")
 );
@@ -433,6 +441,15 @@ const Routing = () => {
               </Page>
             }
           />
+
+          <Route
+            path="leave"
+            element={
+              <Page>
+                <WorkerLeavePage />
+              </Page>
+            }
+          />
         </Route>
       </Route>
 
@@ -475,6 +492,15 @@ const Routing = () => {
           element={
             <Page>
               <CustomerRequestsPage />
+            </Page>
+          }
+        />
+
+        <Route
+          path="leave"
+          element={
+            <Page>
+              <ManagerLeaveRequestsPage />
             </Page>
           }
         />

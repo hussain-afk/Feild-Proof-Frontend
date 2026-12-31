@@ -142,6 +142,9 @@ const toDueDateISO = (value) => {
 
 const isManager = (user) => user?.role?.toLowerCase() === "manager";
 
+// Approved leave par maujood worker ko assign nahi kiya ja sakta.
+const isOnLeave = (user) => Boolean(user?.onLeaveNow);
+
 const normalizeStatus = (status) =>
   String(status || "pending").toLowerCase().replace(/_/g, "-");
 
@@ -342,16 +345,24 @@ function Home() {
     [formData.assignedWorker]
   );
 
-  const toggleWorker = useCallback((id) => {
-    setFormError("");
-    setFormData((prev) => {
-      const set = new Set(prev.assignedWorker);
-      set.has(id) ? set.delete(id) : set.add(id);
-      return { ...prev, assignedWorker: [...set] };
-    });
-  }, []);
+  const toggleWorker = useCallback(
+    (id) => {
+      const target = myWorkers.find((u) => getId(u) === id);
+      if (isManager(target) || isOnLeave(target)) return;
 
-  const selectableUsers = filteredUsers.filter((u) => !isManager(u));
+      setFormError("");
+      setFormData((prev) => {
+        const set = new Set(prev.assignedWorker);
+        set.has(id) ? set.delete(id) : set.add(id);
+        return { ...prev, assignedWorker: [...set] };
+      });
+    },
+    [myWorkers]
+  );
+
+  const selectableUsers = filteredUsers.filter(
+    (u) => !isManager(u) && !isOnLeave(u)
+  );
 
   const allSelected =
     selectableUsers.length > 0 &&
@@ -375,6 +386,17 @@ function Home() {
 
     if (formData.assignedWorker.length === 0) {
       setFormError("Select at least one worker to assign this task.");
+      return;
+    }
+
+    if (
+      formData.assignedWorker.some((id) =>
+        isOnLeave(myWorkers.find((u) => getId(u) === id))
+      )
+    ) {
+      setFormError(
+        "A selected worker is on leave. Remove them before assigning this task."
+      );
       return;
     }
 
@@ -710,10 +732,13 @@ function Home() {
                   {teamPreview.map((worker, index) => {
                     const id = getId(worker) || index;
                     const role = String(worker.role || "worker").toLowerCase();
+                    const onLeave = isOnLeave(worker);
                     return (
                       <li
                         key={id}
-                        className="flex items-center gap-2.5 border-t border-linesoft py-2 first:border-t-0"
+                        className={`flex items-center gap-2.5 border-t border-linesoft py-2 first:border-t-0 ${
+                          onLeave ? "opacity-80" : ""
+                        }`}
                       >
                         <InitialsAvatar
                           name={worker.name}
@@ -729,9 +754,15 @@ function Home() {
                             {worker.email || "Field worker"}
                           </p>
                         </div>
-                        <Pill tone={role === "manager" ? "blue" : "sage"}>
-                          {role.charAt(0).toUpperCase() + role.slice(1)}
-                        </Pill>
+                        {onLeave ? (
+                          <Pill tone="amber" dot>
+                            On Leave
+                          </Pill>
+                        ) : (
+                          <Pill tone={role === "manager" ? "blue" : "sage"}>
+                            {role.charAt(0).toUpperCase() + role.slice(1)}
+                          </Pill>
+                        )}
                       </li>
                     );
                   })}
@@ -1483,7 +1514,8 @@ function Home() {
 
 const WorkerRow = memo(function WorkerRow({ user, checked, onToggle }) {
   const id = getId(user);
-  const disabled = isManager(user);
+  const onLeave = isOnLeave(user);
+  const disabled = isManager(user) || onLeave;
 
   return (
     <tr
@@ -1529,7 +1561,12 @@ const WorkerRow = memo(function WorkerRow({ user, checked, onToggle }) {
 
       <td className="px-3 py-2 capitalize text-[11px] text-ink3">
         {user.role || "Worker"}
-        {disabled && (
+        {onLeave && (
+          <span className="mt-0.5 inline-flex items-center gap-1 rounded-full bg-amberbg px-2 py-0.5 text-[9.5px] font-semibold normal-case tracking-normal text-[var(--pv-dashboard-amber-text)]">
+            On Leave
+          </span>
+        )}
+        {isManager(user) && (
           <span className="block text-[10px] normal-case text-ink3">
             Managers can&apos;t be assigned
           </span>

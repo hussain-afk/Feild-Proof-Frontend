@@ -118,7 +118,9 @@ const useAuth = () => {
             formData.append('password', password)
             if (avatar) formData.append('avatar', avatar)
             const response = await updateUserProfile(userId, formData)
-            setUser(response)
+            // Merge karo taake response me koi field missing ho to purani
+            // user state (jaise managerId.subscription) na ude.
+            setUser((prev) => ({ ...prev, ...response }))
             Toast.success('User profile updated successfully')
             return response
         } catch (error) {

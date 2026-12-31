@@ -18,11 +18,13 @@ import {
   CreditCard,
   LifeBuoy,
   Inbox,
+  CalendarDays,
 } from "lucide-react";
 import useAuth from "../../../hooks/useAuth";
 import { context } from "../../../context/context.jsx";
 import { socket } from "../../../services/socket.js";
 import { getMyRequests } from "../../../api/customerRequest.api.js";
+import { getTeamLeaves } from "../../../api/leave.api.js";
 import { NavLink } from "react-router-dom";
 import { canUseChatPlan, canUseReports } from "../../../utils/PlanAccess.jsx";
 import { initialsOf, focusRing } from "../../DashboardKit.jsx";
@@ -51,6 +53,7 @@ function ManagerSidebar() {
   const [isCollapsed, setIsCollapsed] = useState(false);
   const [isMobileOpen, setIsMobileOpen] = useState(false);
   const [requestUnread, setRequestUnread] = useState(0);
+  const [leavePending, setLeavePending] = useState(0);
 
   const {
     user,
@@ -78,6 +81,7 @@ function ManagerSidebar() {
       (managerInvitations || []).length +
       (managerReceivedInvitations || []).length,
     requests: requestUnread,
+    leave: leavePending,
     chat: chatOpen ? Number(chatUnread?.total) || 0 : 0,
   };
 
@@ -112,6 +116,13 @@ function ManagerSidebar() {
           label: "Customer Requests",
           path: "/manager/requests",
           icon: Inbox,
+          end: false,
+        },
+        {
+          id: "leave",
+          label: "Leave Requests",
+          path: "/manager/leave",
+          icon: CalendarDays,
           end: false,
         },
         {
@@ -248,6 +259,34 @@ function ManagerSidebar() {
       socket.off("customer-request:read", onRefresh);
       socket.off("connect", onRefresh);
       window.removeEventListener("customer-requests:changed", onRefresh);
+    };
+  }, []);
+
+  // Pending leave requests badge - page khud bhi fetch karta hai, ye sirf count sync karta hai.
+  useEffect(() => {
+    let alive = true;
+
+    const refreshLeaves = async () => {
+      try {
+        const data = await getTeamLeaves();
+        if (alive) setLeavePending((data?.pending || []).length);
+      } catch {
+        // Badge best-effort hai; failure par purana count rehta hai.
+      }
+    };
+
+    const onRefresh = () => void refreshLeaves();
+
+    void refreshLeaves();
+    socket.on("leave:updated", onRefresh);
+    socket.on("connect", onRefresh);
+    window.addEventListener("leave:changed", onRefresh);
+
+    return () => {
+      alive = false;
+      socket.off("leave:updated", onRefresh);
+      socket.off("connect", onRefresh);
+      window.removeEventListener("leave:changed", onRefresh);
     };
   }, []);
 

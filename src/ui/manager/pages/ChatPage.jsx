@@ -121,16 +121,20 @@ function ManagerChatPage() {
               visibleWorkers.map((w) => {
                 const id = w._id || w.id;
                 const active = String(id) === String(selectedId);
+                const onLeave = Boolean(w.onLeaveNow);
                 return (
                   <li key={id}>
                     <button
                       type="button"
-                      onClick={() => setSelectedId(id)}
+                      onClick={() => !onLeave && setSelectedId(id)}
+                      disabled={onLeave}
                       aria-current={active ? "true" : undefined}
                       className={`relative flex w-full items-center gap-3 rounded-2xl px-3 py-2.5 text-left transition ${focusRing} ${
-                        active
-                          ? "bg-blue-600/10 ring-1 ring-inset ring-blue-500/20"
-                          : "hover:bg-slate-100"
+                        onLeave
+                          ? "cursor-not-allowed opacity-60"
+                          : active
+                            ? "bg-blue-600/10 ring-1 ring-inset ring-blue-500/20"
+                            : "hover:bg-slate-100"
                       }`}
                     >
                       <span
@@ -146,7 +150,7 @@ function ManagerChatPage() {
                           (w.name || "?").charAt(0).toUpperCase()
                         )}
                       </span>
-                      <span className="min-w-0">
+                      <span className="min-w-0 flex-1">
                         <span
                           className={`block truncate text-sm font-medium ${
                             active ? "text-blue-700" : "text-slate-800"
@@ -158,6 +162,11 @@ function ManagerChatPage() {
                           {w.email || ""}
                         </span>
                       </span>
+                      {onLeave && (
+                        <span className="shrink-0 rounded-full bg-amber-500/15 px-2 py-0.5 text-[10px] font-semibold text-amber-700">
+                          On Leave
+                        </span>
+                      )}
                     </button>
                   </li>
                 );
